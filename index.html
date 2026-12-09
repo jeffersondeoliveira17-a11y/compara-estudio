@@ -38,7 +38,7 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .hero.land .mid{justify-self:center}
 .hero.land .wing{flex-direction:row;flex-wrap:wrap;width:100%;max-height:none;align-items:stretch}
 .hero.land .wb{flex:1 1 220px}
-#wr .gal{grid-template-columns:repeat(3,1fr)}#wr .states{gap:10px 4px}#wr .wb h5 .sub{float:right;margin:-2px 0 0}#wr{overflow:auto;scrollbar-width:thin}#wr::-webkit-scrollbar{width:4px}
+#wr .gal{grid-template-columns:repeat(3,1fr)}#wr .states,.states{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}.states .st b{white-space:nowrap}.states .st{display:flex;flex-direction:column;align-items:center;text-align:center}.states select{width:100%;max-width:120px}.inf{display:inline-block;width:14px;height:14px;line-height:14px;border:1px solid var(--ink2);border-radius:50%;font-size:9px;font-style:normal;text-align:center;cursor:help;margin-left:3px;vertical-align:middle}#wr .wb h5 .sub{float:right;margin:-2px 0 0}#wr{overflow:auto;scrollbar-width:thin}#wr::-webkit-scrollbar{width:4px}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:16px}
 .hero{background:#EFEBE0;border-radius:26px;min-height:0;position:relative}
 #fitbox{position:relative}
@@ -182,12 +182,11 @@ $("palRes").onclick=function(){localStorage.removeItem("st_pal_"+cur());palUI(St
 function fitSide(){}
 function slotsUI(){var d=Studio.games[cur()],box=$("sl");box.innerHTML="";var sv=slotVals();
  (d.slots||[]).forEach(function(s,i){
-  if(i)box.insertAdjacentHTML("beforeend",'<span class="arrow">→</span>');
   var w=document.createElement("div");w.className="st";
-  var o=Studio.assets.map(function(a){return'<option value="'+a.id+'"'+(sv[s.k]===a.id?" selected":"")+'>'+a.nome.replace(/ — .*/,"")+'</option>'}).join("");
+  var o=Studio.assets.map(function(a){return'<option value="'+a.id+'"'+(sv[s.k]===a.id?" selected":"")+'>'+a.nome.replace(/ — .*/,"").replace(/^Sapo /,"")+'</option>'}).join("");
   function src(id){var a=Studio.assets.filter(function(x){return x.id===id})[0];return a?Studio.res(a.src):""}
-  w.innerHTML='<div class="th"><img src="'+src(sv[s.k])+'"></div><b>'+s.nome+'</b><select>'+o+'</select>';
-  w.querySelector("select").onchange=function(e){var x=slotVals();x[s.k]=e.target.value;localStorage.setItem("st_s_"+cur(),JSON.stringify(x));w.querySelector("img").src=src(e.target.value);play()};
+  w.innerHTML='<div class="th"><img src="'+src(sv[s.k])+'"></div><b>'+s.nome+(s.info?' <i class="inf" tabindex="0" title="'+s.info+'">i</i>':'')+'</b><select>'+o+'</select>';
+  var ii=w.querySelector(".inf");if(ii)ii.onclick=function(){say(s.nome+": "+s.info)};w.querySelector("select").onchange=function(e){var x=slotVals();x[s.k]=e.target.value;localStorage.setItem("st_s_"+cur(),JSON.stringify(x));w.querySelector("img").src=src(e.target.value);play()};
   box.appendChild(w)});
  if(!(d.slots||[]).length)box.innerHTML='<span class="mute">Este jogo não tem imagens para escolher.</span>';
  $("gal").innerHTML=Studio.assets.map(function(a){return'<div><img src="'+Studio.res(a.src)+'" title="'+a.nome+'">'+a.id.replace("sapo-","Sapo ")+'</div>'}).join("")}

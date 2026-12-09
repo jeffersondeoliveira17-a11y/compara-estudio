@@ -72,5 +72,149 @@ Studio.assets = (Studio.assets || []).concat([
   "w": 28,
   "h": 22,
   "olha": "frente"
- }
+ },
+{
+ "id": "sapo-1-azul",
+ "nome": "Sapo 1 azul — De frente, tranquilo",
+ "src": "assets/sapos/cores/sapo-1-azul.svg",
+ "w": 23,
+ "h": 23,
+ "olha": "frente"
+},
+{
+ "id": "sapo-1-laranja",
+ "nome": "Sapo 1 laranja — De frente, tranquilo",
+ "src": "assets/sapos/cores/sapo-1-laranja.svg",
+ "w": 23,
+ "h": 23,
+ "olha": "frente"
+},
+{
+ "id": "sapo-2-azul",
+ "nome": "Sapo 2 azul — De frente, 3/4 olhando para cima",
+ "src": "assets/sapos/cores/sapo-2-azul.svg",
+ "w": 23,
+ "h": 23,
+ "olha": "frente"
+},
+{
+ "id": "sapo-2-laranja",
+ "nome": "Sapo 2 laranja — De frente, 3/4 olhando para cima",
+ "src": "assets/sapos/cores/sapo-2-laranja.svg",
+ "w": 23,
+ "h": 23,
+ "olha": "frente"
+},
+{
+ "id": "sapo-3-azul",
+ "nome": "Sapo 3 azul — De lado, olhando para cima",
+ "src": "assets/sapos/cores/sapo-3-azul.svg",
+ "w": 23,
+ "h": 23,
+ "olha": "dir"
+},
+{
+ "id": "sapo-3-laranja",
+ "nome": "Sapo 3 laranja — De lado, olhando para cima",
+ "src": "assets/sapos/cores/sapo-3-laranja.svg",
+ "w": 23,
+ "h": 23,
+ "olha": "dir"
+},
+{
+ "id": "sapo-4-azul",
+ "nome": "Sapo 4 azul — 3/4 olhando para a direita",
+ "src": "assets/sapos/cores/sapo-4-azul.svg",
+ "w": 25,
+ "h": 22,
+ "olha": "dir"
+},
+{
+ "id": "sapo-4-laranja",
+ "nome": "Sapo 4 laranja — 3/4 olhando para a direita",
+ "src": "assets/sapos/cores/sapo-4-laranja.svg",
+ "w": 25,
+ "h": 22,
+ "olha": "dir"
+},
+{
+ "id": "sapo-5-azul",
+ "nome": "Sapo 5 azul — De costas",
+ "src": "assets/sapos/cores/sapo-5-azul.svg",
+ "w": 22,
+ "h": 23,
+ "olha": "costas"
+},
+{
+ "id": "sapo-5-laranja",
+ "nome": "Sapo 5 laranja — De costas",
+ "src": "assets/sapos/cores/sapo-5-laranja.svg",
+ "w": 22,
+ "h": 23,
+ "olha": "costas"
+},
+{
+ "id": "sapo-6-azul",
+ "nome": "Sapo 6 azul — Feliz, olhos fechados e língua",
+ "src": "assets/sapos/cores/sapo-6-azul.svg",
+ "w": 26,
+ "h": 23,
+ "olha": "frente"
+},
+{
+ "id": "sapo-6-laranja",
+ "nome": "Sapo 6 laranja — Feliz, olhos fechados e língua",
+ "src": "assets/sapos/cores/sapo-6-laranja.svg",
+ "w": 26,
+ "h": 23,
+ "olha": "frente"
+},
+{
+ "id": "sapo-7-azul",
+ "nome": "Sapo 7 azul — Pulando (de lado)",
+ "src": "assets/sapos/cores/sapo-7-azul.svg",
+ "w": 29,
+ "h": 25,
+ "olha": "esq"
+},
+{
+ "id": "sapo-7-laranja",
+ "nome": "Sapo 7 laranja — Pulando (de lado)",
+ "src": "assets/sapos/cores/sapo-7-laranja.svg",
+ "w": 29,
+ "h": 25,
+ "olha": "esq"
+},
+{
+ "id": "sapo-8-azul",
+ "nome": "Sapo 8 azul — De frente, sentado",
+ "src": "assets/sapos/cores/sapo-8-azul.svg",
+ "w": 24,
+ "h": 21,
+ "olha": "frente"
+},
+{
+ "id": "sapo-8-laranja",
+ "nome": "Sapo 8 laranja — De frente, sentado",
+ "src": "assets/sapos/cores/sapo-8-laranja.svg",
+ "w": 24,
+ "h": 21,
+ "olha": "frente"
+},
+{
+ "id": "sapo-9-azul",
+ "nome": "Sapo 9 azul — Acenando, sorrindo",
+ "src": "assets/sapos/cores/sapo-9-azul.svg",
+ "w": 28,
+ "h": 22,
+ "olha": "frente"
+},
+{
+ "id": "sapo-9-laranja",
+ "nome": "Sapo 9 laranja — Acenando, sorrindo",
+ "src": "assets/sapos/cores/sapo-9-laranja.svg",
+ "w": 28,
+ "h": 22,
+ "olha": "frente"
+}
 ]);
