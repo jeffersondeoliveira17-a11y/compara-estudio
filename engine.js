@@ -1,0 +1,167 @@
+/* ===== Estúdio de jogos · Compara =====
+   Motor mínimo: área de jogo no mesmo formato da landing (largura da tela x 378px),
+   fonte pixel, HUD (moedas + recorde), tela de game over e painel de ajustes.
+   Cada jogo é um arquivo em games/ (veja games/modelo.js e o LEIAME.md). */
+(function () {
+  "use strict";
+  var FT = {
+    A: ".###.|#...#|#...#|#####|#...#|#...#|#...#",
+    B: "####.|#...#|#...#|####.|#...#|#...#|####.",
+    C: ".####|#....|#....|#....|#....|#....|.####",
+    D: "####.|#...#|#...#|#...#|#...#|#...#|####.",
+    E: "#####|#....|#....|####.|#....|#....|#####",
+    F: "#####|#....|#....|####.|#....|#....|#....",
+    G: ".####|#....|#....|#.###|#...#|#...#|.###.",
+    H: "#...#|#...#|#...#|#####|#...#|#...#|#...#",
+    I: "#####|..#..|..#..|..#..|..#..|..#..|#####",
+    J: "..###|...#.|...#.|...#.|...#.|#..#.|.##..",
+    K: "#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#",
+    L: "#....|#....|#....|#....|#....|#....|#####",
+    M: "#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#",
+    N: "#...#|##..#|#.#.#|#..##|#...#|#...#|#...#",
+    O: ".###.|#...#|#...#|#...#|#...#|#...#|.###.",
+    P: "####.|#...#|#...#|####.|#....|#....|#....",
+    Q: ".###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#",
+    R: "####.|#...#|#...#|####.|#.#..|#..#.|#...#",
+    S: ".####|#....|#....|.###.|....#|....#|####.",
+    T: "#####|..#..|..#..|..#..|..#..|..#..|..#..",
+    U: "#...#|#...#|#...#|#...#|#...#|#...#|.###.",
+    V: "#...#|#...#|#...#|#...#|#...#|.#.#.|..#..",
+    W: "#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#",
+    X: "#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#",
+    Y: "#...#|#...#|.#.#.|..#..|..#..|..#..|..#..",
+    Z: "#####|....#|...#.|..#..|.#...|#....|#####",
+    0: ".###.|#...#|#..##|#.#.#|##..#|#...#|.###.",
+    1: "..#..|.##..|..#..|..#..|..#..|..#..|.###.",
+    2: ".###.|#...#|....#|...#.|..#..|.#...|#####",
+    3: "####.|....#|....#|.###.|....#|....#|####.",
+    4: "...#.|..##.|.#.#.|#..#.|#####|...#.|...#.",
+    5: "#####|#....|####.|....#|....#|#...#|.###.",
+    6: ".###.|#....|#....|####.|#...#|#...#|.###.",
+    7: "#####|....#|...#.|..#..|.#...|.#...|.#...",
+    8: ".###.|#...#|#...#|.###.|#...#|#...#|.###.",
+    9: ".###.|#...#|#...#|.####|....#|....#|.###.",
+    "+": ".....|..#..|..#..|#####|..#..|..#..|.....",
+    "!": "..#..|..#..|..#..|..#..|..#..|.....|..#..",
+    "-": ".....|.....|.....|#####|.....|.....|.....",
+  };
+  Object.keys(FT).forEach(function (k) { FT[k] = FT[k].split("|"); });
+
+  var H = 378; /* altura da área de jogo, igual à da landing */
+  var GAMES = {}, ORDER = [], IMGS = {};
+
+  /* ---------- utilidades ---------- */
+  function img(src) {
+    if (IMGS[src]) return IMGS[src];
+    var i = new Image(); i.src = src; IMGS[src] = i; return i;
+  }
+  /* texto pixel: Studio.text(g, "ABC 123", x, y, escala, cor, sombra, espaço extra entre letras) */
+  function textW(t, s, gap) { t = String(t); return Math.max(0, (t.length - 1) * (7 + (gap || 0)) + 6) * s; }
+  function text(g, t, x, y, s, col, sh, gap) {
+    t = String(t).toUpperCase();
+    var adv = 7 + (gap || 0);
+    function dr(color, ox, oy) {
+      g.fillStyle = color;
+      for (var i = 0; i < t.length; i++) {
+        var gl = FT[t[i]]; if (!gl) continue;
+        for (var r = 0; r < 7; r++) for (var q = 0; q < 6; q++)
+          if (gl[r].charAt(q) === "#") g.fillRect(x + (i * adv + q) * s + ox, y + r * s + oy, s, s);
+      }
+    }
+    if (sh) dr(sh, s, s);
+    dr(col, 0, 0);
+  }
+  function textC(g, t, cx, y, s, col, sh, gap) { text(g, t, Math.round(cx - textW(t, s, gap) / 2), y, s, col, sh, gap); }
+  function rect(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+  /* moeda em pixel art (procedural) */
+  function coin(g, cx, cy, r) {
+    r = r || 8; var u = Math.max(1, Math.round(r / 4));
+    g.fillStyle = "#B8760A"; g.fillRect(cx - r, cy - r + u, 2 * r, 2 * r - 2 * u); g.fillRect(cx - r + u, cy - r, 2 * r - 2 * u, 2 * r);
+    g.fillStyle = "#F6B003"; g.fillRect(cx - r + u, cy - r + 2 * u, 2 * r - 2 * u, 2 * r - 4 * u); g.fillRect(cx - r + 2 * u, cy - r + u, 2 * r - 4 * u, 2 * r - 2 * u);
+    g.fillStyle = "#FFE08A"; g.fillRect(cx - r + 2 * u, cy - r + 2 * u, u, 2 * r - 6 * u);
+  }
+
+  /* ---------- registro dos jogos ---------- */
+  function register(def) {
+    GAMES[def.id] = def; if (ORDER.indexOf(def.id) < 0) ORDER.push(def.id);
+    if (window.StudioUI) window.StudioUI.refresh();
+  }
+
+  /* ---------- execução ---------- */
+  var run = null;
+  function start(id, host) {
+    stop();
+    var def = GAMES[id]; if (!def) return;
+    var saved = {}; try { saved = JSON.parse(localStorage.getItem("st_p_" + id) || "{}"); } catch (_) {}
+    var P = {}; (def.params || []).forEach(function (p) { P[p.k] = saved[p.k] != null ? saved[p.k] : p.def; });
+    var W = host.clientWidth || 390, dpr = Math.min(3, window.devicePixelRatio || 1);
+    var cv = document.createElement("canvas");
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.cssText = "display:block;width:" + W + "px;height:" + H + "px;image-rendering:pixelated;touch-action:none";
+    host.innerHTML = ""; host.appendChild(cv);
+    var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
+    var best = +(localStorage.getItem("st_best_" + id) || 0);
+    var inp = { x: W / 2, y: H / 2, down: false, keys: {}, tap: false };
+    var S = { state: "ready", score: 0, best: best, t: 0, W: W, H: H };
+    var api = {
+      W: W, H: H, g: g, P: P, input: inp, state: S, img: img, text: text, textC: textC, textW: textW, rect: rect, rnd: rnd, hit: hit, coin: coin,
+      addScore: function (n) { S.score += n; if (S.score > S.best) { S.best = S.score; try { localStorage.setItem("st_best_" + id, S.best); } catch (_) {} } },
+      gameOver: function () { if (S.state === "play") { S.state = "over"; S.overT = 0; } },
+    };
+    var game = def.create(api);
+    function reset() { S.score = 0; S.t = 0; S.state = "play"; if (game.reset) game.reset(); }
+    function pos(e) { var r = cv.getBoundingClientRect(); inp.x = e.clientX - r.left; inp.y = e.clientY - r.top; }
+    cv.addEventListener("pointerdown", function (e) {
+      pos(e); inp.down = true; inp.tap = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      if (S.state === "ready") reset(); else if (S.state === "over" && S.overT > 0.6) reset();
+      else if (S.state === "play" && game.onDown) game.onDown(inp.x, inp.y);
+    });
+    cv.addEventListener("pointermove", pos);
+    cv.addEventListener("pointerup", function () { inp.down = false; if (game.onUp) game.onUp(); });
+    function kd(e) { inp.keys[e.key] = true; if (S.state !== "play" && (e.key === " " || e.key === "Enter")) { if (S.state === "ready" || S.overT > 0.6) reset(); } }
+    function ku(e) { inp.keys[e.key] = false; }
+    window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
+    var last = performance.now(), raf = 0, dead = false;
+    function frame(now) {
+      if (dead) return; raf = requestAnimationFrame(frame);
+      var dt = Math.min(0.05, (now - last) / 1000) * (P.__vel || 1); last = now;
+      if (S.state === "play") { S.t += dt; game.update(dt); } else if (S.state === "over") S.overT += dt;
+      /* fundo + jogo */
+      g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
+      game.draw(g);
+      hud(g, S, W);
+      if (S.state === "ready") overlay(g, W, "TOQUE PARA JOGAR", def.nome);
+      if (S.state === "over") over(g, W, S);
+      inp.tap = false;
+    }
+    raf = requestAnimationFrame(frame);
+    run = { id: id, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); if (game.destroy) game.destroy(); } };
+    return run;
+  }
+  function stop() { if (run) { run.stop(); run = null; } }
+
+  /* HUD padrão: moedas (canto esquerdo) + coroa/recorde */
+  function hud(g, S, W) {
+    if (S.state !== "play") return;
+    coin(g, 24 + 11, 24 + 9, 10);
+    text(g, S.score, 24 + 30, 24, 18 / 7, "#102532");
+    var cr = img("assets/coroa.svg");
+    if (cr.complete && cr.naturalWidth) g.drawImage(cr, 24, 24 + 28, Math.round(25 * cr.naturalWidth / cr.naturalHeight), 25);
+    text(g, S.best, 24 + 25 * 1.3 + 8, 24 + 28 + 25 - 14.5, 14.5 / 7, "#102532", 0, 1);
+  }
+  function overlay(g, W, t1, t2) {
+    g.fillStyle = "rgba(255,248,232,.75)"; g.fillRect(0, 0, W, H);
+    textC(g, t2 || "", W / 2, 120, 3, "#102532", "#F6B003");
+    if (Math.floor(performance.now() / 500) % 2) textC(g, t1, W / 2, 200, 2, "#102532");
+  }
+  function over(g, W, S) {
+    g.fillStyle = "rgba(13,17,33,.86)"; g.fillRect(0, 0, W, H);
+    textC(g, "SCORE " + S.score, W / 2, 40, 3, "#fff");
+    textC(g, "GAME OVER", W / 2, 130, 5, "#FFE24A", "#2A55E5");
+    if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
+  }
+
+  window.Studio = { register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
+})();

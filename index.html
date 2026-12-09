@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estúdio de jogos · Compara</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#e9e2cf;color:#102532;position:relative}
+#wrap{margin-right:260px;padding:16px}
+#bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,button{font:inherit;padding:6px 10px;border:2px solid #102532;border-radius:8px;background:#fff8e8;color:#102532;cursor:pointer}
+#stage{background:#fff8e8;border:2px solid #102532;border-radius:12px;overflow:hidden;margin:0 auto;height:378px;width:390px;max-width:100%}
+#panel{position:fixed;right:0;top:0;bottom:0;width:250px;background:#fff8e8;border-left:2px solid #102532;padding:12px;overflow:auto}
+#panel h3{margin:0 0 8px;font-size:14px}.pr{margin:0 0 10px}.pr label{display:flex;justify-content:space-between;font-size:12px}
+.pr input{width:100%}#panel button{width:100%;margin-top:6px}
+@media(max-width:700px){#wrap{margin-right:0}#panel{position:static;width:auto;border:0;border-top:2px solid #102532}}
+</style></head><body>
+<div id="wrap">
+<div id="bar"><select id="game"></select>
+<select id="size"><option value="390">Celular 390</option><option value="430">Celular 430</option><option value="560">Tablet 560</option><option value="808">Navegador 808</option><option value="100%">100%</option></select>
+<button id="rs">Reiniciar</button></div>
+<div id="stage"></div>
+</div>
+<div id="panel"><h3>Ajustes do jogo</h3><div id="ps"></div>
+<button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div>
+<script src="engine.js"></script>
+<script src="games/modelo.js"></script>
+<script src="games/pega-moedas.js"></script>
+<script>
+(function(){
+var sel=document.getElementById("game"),sz=document.getElementById("size"),st=document.getElementById("stage"),ps=document.getElementById("ps");
+function cur(){return sel.value}
+function vals(){var d=Studio.games[cur()],s={};try{s=JSON.parse(localStorage.getItem("st_p_"+cur())||"{}")}catch(_){}
+ var o={};(d.params||[]).forEach(function(p){o[p.k]=s[p.k]!=null?s[p.k]:p.def});return o}
+function play(){st.style.width=sz.value==="100%"?"100%":sz.value+"px";Studio.start(cur(),st)}
+function panel(){var d=Studio.games[cur()];ps.innerHTML="";if(!d)return;var v=vals();
+ (d.params||[]).forEach(function(p){var r=document.createElement("div");r.className="pr";
+  r.innerHTML='<label><span>'+p.nome+'</span><b>'+v[p.k]+'</b></label><input type="range" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" value="'+v[p.k]+'">';
+  r.querySelector("input").oninput=function(e){var x=vals();x[p.k]=+e.target.value;localStorage.setItem("st_p_"+cur(),JSON.stringify(x));r.querySelector("b").textContent=e.target.value;play()};
+  ps.appendChild(r)})}
+function refresh(){var c=sel.value;sel.innerHTML="";Studio.order.forEach(function(id){var o=document.createElement("option");o.value=id;o.textContent=Studio.games[id].nome;sel.appendChild(o)});if(c&&Studio.games[c])sel.value=c}
+window.StudioUI={refresh:refresh};
+sel.onchange=function(){panel();play()};sz.onchange=play;document.getElementById("rs").onclick=play;
+document.getElementById("df").onclick=function(){localStorage.removeItem("st_p_"+cur());panel();play()};
+document.getElementById("cp").onclick=function(){var t=JSON.stringify(vals());(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){prompt("Copie:",t)})};
+refresh();panel();play();
+})();
+</script></body></html>
