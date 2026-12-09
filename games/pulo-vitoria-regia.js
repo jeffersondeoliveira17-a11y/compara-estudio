@@ -4,19 +4,22 @@
 Studio.register({
   id: "vitoria-regia", nome: "Pulo na Vitória-Régia",
   params: [
-    { k: "alcance", nome: "Alcance do pulo (px)", min: 90, max: 260, step: 5, def: 160 },
-    { k: "falsas", nome: "Folhas falsas (%)", min: 0, max: 80, step: 5, def: 30 },
-    { k: "queda", nome: "Tempo até afundar (s x100)", min: 10, max: 150, step: 5, def: 50 },
-    { k: "dica", nome: "Dica visual da falsa", min: 0, max: 100, step: 5, def: 60 },
-    { k: "pedra", nome: "Pedra a cada N fileiras", min: 4, max: 30, step: 1, def: 10 },
-    { k: "vel", nome: "Velocidade das folhas (px/s)", min: 0, max: 80, step: 2, def: 18 },
-    { k: "dens", nome: "Folhas por fileira", min: 2, max: 6, step: 1, def: 4 },
-    { k: "desal", nome: "Desalinhamento vertical (px)", min: 0, max: 40, step: 2, def: 16 },
-    { k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
-    { k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
-    { k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
-    { k: "folhaVar", nome: "Variação entre folhas (%)", min: 0, max: 70, step: 5, def: 25 },
-    { k: "sombra", nome: "Sombra do sapo (%)", min: 0, max: 100, step: 5, def: 60 },
+    { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
+    { g: "Sapo", k: "sombra", nome: "Sombra do sapo (%)", min: 0, max: 100, step: 5, def: 60 },
+    { g: "Sapo", k: "mosca", nome: "Espera até pegar mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
+    { g: "Pulo", k: "alcance", nome: "Alcance do pulo (px)", min: 90, max: 260, step: 5, def: 160 },
+    { g: "Pulo", k: "pulo", nome: "Velocidade do pulo (%)", min: 50, max: 220, step: 5, def: 100 },
+    { g: "Folhas", k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
+    { g: "Folhas", k: "folhaVar", nome: "Variação entre folhas (%)", min: 0, max: 70, step: 5, def: 25 },
+    { g: "Folhas", k: "dens", nome: "Folhas por fileira", min: 2, max: 6, step: 1, def: 4 },
+    { g: "Folhas", k: "fileira", nome: "Distância entre fileiras (px)", min: 44, max: 120, step: 2, def: 62 },
+    { g: "Folhas", k: "desal", nome: "Desalinhamento vertical (px)", min: 0, max: 40, step: 2, def: 16 },
+    { g: "Folhas", k: "vel", nome: "Velocidade das folhas (px/s)", min: 0, max: 80, step: 2, def: 18 },
+    { g: "Folhas", k: "falsas", nome: "Folhas falsas (%)", min: 0, max: 80, step: 5, def: 30 },
+    { g: "Folhas", k: "queda", nome: "Tempo até afundar (s x100)", min: 10, max: 150, step: 5, def: 50 },
+    { g: "Folhas", k: "dica", nome: "Dica visual da falsa", min: 0, max: 100, step: 5, def: 60 },
+    { g: "Cenário", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
+    { g: "Cenário", k: "pedra", nome: "Pedra a cada N fileiras", min: 4, max: 30, step: 1, def: 10 },
   ],
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
@@ -28,7 +31,7 @@ Studio.register({
     { k: "salvo", nome: "Sapo na pedra salva", def: "sapo-6" },
   ],
   create: function (api) {
-    var P = api.P, W = api.W, H = api.H, ROWH = 62, SC = 2;
+    var P = api.P, W = api.W, H = api.H, ROWH = P.fileira, SC = 2;
     var seed = (Math.random() * 1e9) | 0; /* mesma semente = mesmo rio (para jogar online depois) */
     function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -201,9 +204,9 @@ Studio.register({
     }
 
     /* ---------- estado ---------- */
-    var pig, cam, fx, climbed, pop, fallT;
+    var pig, cam, fx, climbed, pop, fallT, idleT = 0, fly = null;
     function reset() {
-      clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
+      idleT = 0; fly = null; clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
       pig = { face: -1, x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
       cam = s0.y - H * 0.6; fx = []; climbed = 0; pop = 0; fallT = 0;
     }
@@ -241,6 +244,11 @@ Studio.register({
       },
       update: function (dt) {
         clock += dt;
+        /* mosquinha: parado na terra sem tocar, o sapo pega uma com a língua */
+        var onLand = pig.st === "idle" && pig.on && (pig.on.type === "start" || pig.on.type === "stone");
+        if (!onLand || P.mosca <= 0) { idleT = 0; fly = null; }
+        else if (!fly) { idleT += dt; if (idleT > P.mosca) { var sd = Math.random() < .5 ? -1 : 1; fly = { t: 0, x: pig.x + sd * (34 + Math.random() * 18), y: pig.y - 46 - Math.random() * 26, sd: sd }; } }
+        else { fly.t += dt; if (fly.t > 2.3) { fly = null; idleT = 0; } }
         if (pig.on && pig.st === "idle") { pig.x = pig.on.x; if (pig.on.mv && (pig.x < 6 || pig.x > W - 6 || pig.on.hid)) { pig.on = null; fall(); } }
         /* câmera */
         cam += ((pig.y - H * 0.6) - cam) * Math.min(1, 5 * dt);
@@ -251,7 +259,7 @@ Studio.register({
         });
         if (pig.sq > 0) pig.sq = Math.max(0, pig.sq - dt * 0.9);
         if (pig.st === "jump") {
-          var T = 0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520; pig.t += dt; var u = Math.min(1, pig.t / T);
+          var T = (0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520) * 100 / P.pulo; pig.t += dt; var u = Math.min(1, pig.t / T);
           pig.x = pig.from.x + (pig.to.x - pig.from.x) * u; pig.y = pig.from.y + (pig.to.y - pig.from.y) * u;
           if (u >= 1) land(pig.to);
         } else if (pig.st === "fall") {
@@ -291,7 +299,7 @@ Studio.register({
         var px_ = Math.round(pig.x), py = Math.round(pig.y - cam), lift = 0, K = P.sapo / 100;
         var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
         var sp = api.slot(kind) || api.slot("parado");
-        if (pig.st === "jump") { var T = 0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34); }
+        if (pig.st === "jump") { var T = (0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520) * 100 / P.pulo, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34); }
         if (P.sombra > 0 && pig.st !== "fall" && sp0 && sp0.w) { /* sombra suave em pixels, encolhe quando o sapo está no ar */
           var sfc = Math.max(0.45, 1 - lift / 70), rx = Math.max(4, sp0.w * K * 0.34 * sfc), ry = Math.max(2, rx * 0.34), al = P.sombra / 100;
           function pe(cx, cy, rx2, ry2, col) { g.fillStyle = col; for (var dy = -ry2; dy < ry2; dy += 2) { var hw = rx2 * Math.sqrt(1 - Math.pow((dy + 1) / ry2, 2)); var x0 = Math.round((cx - hw) / 2) * 2, w2 = Math.max(2, Math.round(hw)); g.fillRect(x0, Math.round((cy + dy) / 2) * 2, w2 * 2, 2); } }
@@ -306,6 +314,14 @@ Studio.register({
             else g.drawImage(sp.img, Math.round(px_ - sw / 2), py + 4 - sh - lift + bob, sw, sh);
           }
         } else api.rect(g, px_ - 16, py - 30 - lift, 32, 30, "#3FA85C");
+        if (fly) { /* mosquinha em pixels + língua rosa */
+          var ft = fly.t, hov = Math.min(ft, 1.6), fxp = fly.x + Math.sin(hov * 5) * 10, fyp = fly.y + Math.cos(hov * 7) * 6 - cam, mx = px_ + fly.sd * 4 * K, my = py + 4 - sp0.h * K * 0.38;
+          var te = ft < 1.6 ? 0 : (ft < 1.8 ? (ft - 1.6) / 0.2 : (ft < 2.0 ? 1 - (ft - 1.8) / 0.2 : 0));
+          if (ft >= 1.6) { fxp = fly.x + Math.sin(1.6 * 5) * 10; fyp = fly.y + Math.cos(1.6 * 7) * 6 - cam; }
+          var tx = mx + (fxp - mx) * te, ty = my + (fyp - my) * te;
+          if (te > 0) { for (var q = 0; q <= 1; q += 0.06) { g.fillStyle = "#D9486A"; g.fillRect(Math.round((mx + (tx - mx) * q) / 2) * 2 - 1, Math.round((my + (ty - my) * q) / 2) * 2 - 1, 4, 4); } g.fillStyle = "#FF8FA8"; g.fillRect(Math.round(tx / 2) * 2 - 3, Math.round(ty / 2) * 2 - 3, 6, 6); }
+          if (!(ft > 1.8)) { var fl = Math.floor(ft * 24) % 2, fxr = Math.round(te > 0 ? tx : fxp), fyr = Math.round(te > 0 ? ty : fyp); g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(fxr - 3, fyr - 4 + fl * 2, 3, 2); g.fillRect(fxr + 1, fyr - 4 + fl * 2, 3, 2); g.fillStyle = "#1c2430"; g.fillRect(fxr - 2, fyr - 1, 5, 3); }
+        }
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
       },
     };
