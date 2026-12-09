@@ -14,6 +14,8 @@ Studio.register({
     { k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
     { k: "escala", nome: "Tamanho do sapo (1 a 4)", min: 1, max: 4, step: 1, def: 2 },
   ],
+  tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
+  paleta: [{ c: "#3F8FBD", n: "Água" }, { c: "#86AA4E", n: "Grama" }, { c: "#B1BC42", n: "Brilho" }, { c: "#7CBF2E", n: "Folha" }, { c: "#0E3432", n: "Contorno" }, { c: "#C49C5E", n: "Terra" }],
   slots: [
     { k: "parado", nome: "Sapo parado (subindo)", def: "sapo-5" },
     { k: "pulando", nome: "Sapo pulando", def: "sapo-7" },
@@ -175,12 +177,13 @@ Studio.register({
     var pig, cam, fx, lives, cp, climbed, pop, fallT;
     function reset() {
       rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
-      pig = { x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
+      pig = { face: -1, x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
       cp = s0; cam = s0.y - H * 0.6; fx = []; lives = P.vidas; climbed = 0; pop = 0; fallT = 0;
     }
     reset();
     function ripple(x, y, big) { fx.push({ k: "r", x: x, y: y, t: 0, big: big }); }
     function jumpTo(p) {
+      var ddx = p.x - pig.x; if (ddx > 3) pig.face = 1; else if (ddx < -3) pig.face = -1;
       pig.st = "jump"; pig.t = 0; pig.from = { x: pig.x, y: pig.y }; pig.to = p;
       if (pig.on && pig.on.type === "stone") ripple(pig.on.x, pig.on.y + 6, 0);
       pig.on = null;
@@ -197,6 +200,7 @@ Studio.register({
       if (p.type === "fake") { p.st = "wob"; p.t = 0; }
     }
 
+    Studio._dbg = { pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       reset: reset,
       onDown: function (sx, sy) {
@@ -286,7 +290,11 @@ Studio.register({
         if (sp && sp.img.complete && sp.img.naturalWidth) {
           var sw = sp.w * K, sh = sp.h * K, bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
           if (pig.st === "fall") { var f = Math.min(1, fallT / 0.5); g.save(); g.globalAlpha = 1 - f; g.beginPath(); g.rect(0, 0, W, py + 6); g.clip(); g.drawImage(sp.img, Math.round(px_ - sw / 2), Math.round(py + 4 - sh + f * 20), sw, sh); g.restore(); }
-          else g.drawImage(sp.img, Math.round(px_ - sw / 2), py + 4 - sh - lift + bob, sw, sh);
+          else {
+            var flip = pig.st === "jump" && ((sp.olha === "esq" && pig.face > 0) || (sp.olha === "dir" && pig.face < 0));
+            if (flip) { g.save(); g.translate(px_, 0); g.scale(-1, 1); g.drawImage(sp.img, Math.round(-sw / 2), py + 4 - sh - lift + bob, sw, sh); g.restore(); }
+            else g.drawImage(sp.img, Math.round(px_ - sw / 2), py + 4 - sh - lift + bob, sw, sh);
+          }
         } else api.rect(g, px_ - 16, py - 30 - lift, 32, 30, "#3FA85C");
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
         /* vidas (canto direito) */

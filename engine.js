@@ -56,9 +56,10 @@
     var i = new Image(); i.src = src; IMGS[src] = i; return i;
   }
   /* texto pixel: Studio.text(g, "ABC 123", x, y, escala, cor, sombra, espaço extra entre letras) */
-  function textW(t, s, gap) { t = String(t); return Math.max(0, (t.length - 1) * (7 + (gap || 0)) + 6) * s; }
+  function norm(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function textW(t, s, gap) { t = norm(t); return Math.max(0, (t.length - 1) * (7 + (gap || 0)) + 6) * s; }
   function text(g, t, x, y, s, col, sh, gap) {
-    t = String(t).toUpperCase();
+    t = norm(t).toUpperCase();
     var adv = 7 + (gap || 0);
     function dr(color, ox, oy) {
       g.fillStyle = color;
@@ -111,11 +112,11 @@
       gameOver: function () { if (S.state === "play") { S.state = "over"; S.overT = 0; } },
     };
     var sv = {}; try { sv = JSON.parse(localStorage.getItem("st_s_" + id) || "{}"); } catch (_) {}
-    var SL = {}; (def.slots || []).forEach(function (s) { var aid = sv[s.k] || s.def, as = (Studio.assets || []).filter(function (a) { return a.id === aid; })[0]; SL[s.k] = as ? { img: img(as.src), w: as.w, h: as.h, id: aid } : null; });
+    var SL = {}; (def.slots || []).forEach(function (s) { var aid = sv[s.k] || s.def, as = (Studio.assets || []).filter(function (a) { return a.id === aid; })[0]; SL[s.k] = as ? { img: img(as.src), w: as.w, h: as.h, id: aid, olha: as.olha } : null; });
     api.slot = function (k) { return SL[k]; };
     var game = def.create(api);
     function reset() { S.score = 0; S.t = 0; S.state = "play"; if (game.reset) game.reset(); }
-    function pos(e) { var r = cv.getBoundingClientRect(); inp.x = e.clientX - r.left; inp.y = e.clientY - r.top; }
+    function pos(e) { var r = cv.getBoundingClientRect(), k = W / (r.width || W); inp.x = (e.clientX - r.left) * k; inp.y = (e.clientY - r.top) * k; }
     cv.addEventListener("pointerdown", function (e) {
       pos(e); inp.down = true; inp.tap = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       if (S.state === "ready") reset(); else if (S.state === "over" && S.overT > 0.6) reset();
@@ -156,7 +157,9 @@
   }
   function overlay(g, W, t1, t2) {
     g.fillStyle = "rgba(255,248,232,.75)"; g.fillRect(0, 0, W, H);
-    textC(g, t2 || "", W / 2, 120, 3, "#102532", "#F6B003");
+    var nm = t2 || "", sc2 = 3; while (sc2 > 1 && textW(nm, sc2) > W - 24) sc2--;
+    if (textW(nm, sc2) > W - 24 && nm.indexOf(" ") > 0) { var sp = nm.indexOf(" ", Math.floor(nm.length / 2) - 3); if (sp < 0) sp = nm.lastIndexOf(" "); sc2 = 3; while (sc2 > 1 && textW(nm.slice(sp + 1), sc2) > W - 24) sc2--; textC(g, nm.slice(0, sp), W / 2, 90, sc2, "#102532", "#F6B003"); textC(g, nm.slice(sp + 1), W / 2, 90 + sc2 * 10, sc2, "#102532", "#F6B003"); }
+    else textC(g, nm, W / 2, 120, sc2, "#102532", "#F6B003");
     if (Math.floor(performance.now() / 500) % 2) textC(g, t1, W / 2, 200, 2, "#102532");
   }
   function over(g, W, S) {
