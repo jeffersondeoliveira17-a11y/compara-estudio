@@ -135,7 +135,7 @@
       /* fundo + jogo */
       g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
       game.draw(g);
-      hud(g, S, W);
+      hud(g, S, W, def);
       if (S.state === "ready") overlay(g, W, "TOQUE PARA JOGAR", def.nome);
       if (S.state === "over") over(g, W, S);
       inp.tap = false;
@@ -147,8 +147,19 @@
   function stop() { if (run) { run.stop(); run = null; } }
 
   /* HUD padrão: moedas (canto esquerdo) + coroa/recorde */
-  function hud(g, S, W) {
+  function hud(g, S, W, def) {
     if (S.state !== "play") return;
+    var hh = def && def.hud;
+    if (hh) { /* ícones próprios do jogo: hud:{ pontos:"assets/x.png", recorde:"assets/y.png" } */
+      var a = img(hh.pontos), b = img(hh.recorde);
+      if (a.complete && a.naturalWidth) g.drawImage(a, 24, 22, a.naturalWidth, a.naturalHeight);
+      text(g, S.score, 24 + (a.naturalWidth || 28) + 8, 24, 18 / 7, "#102532");
+      var bw = Math.round(b.naturalWidth * 1.5), bh = Math.round(b.naturalHeight * 1.5);
+      if (b.complete && b.naturalWidth) g.drawImage(b, 24, 24 + 26, bw, bh);
+      text(g, S.best, 24 + bw + 8, 24 + 26 + bh / 2 - 7, 14.5 / 7, "#102532", 0, 1);
+      text(g, "TENTATIVA " + (S.tries + 1), 24, 24 + 26 + bh + 8, 1.6, "#102532", 0, 1);
+      return;
+    }
     coin(g, 24 + 11, 24 + 9, 10);
     text(g, S.score, 24 + 30, 24, 18 / 7, "#102532");
     var cr = img("assets/coroa.svg");

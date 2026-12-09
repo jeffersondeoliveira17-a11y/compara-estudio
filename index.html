@@ -48,9 +48,10 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .gal{display:grid;grid-template-columns:repeat(5,1fr);gap:5px 4px}
 .gal div{text-align:center;font-size:10px;color:var(--mid)}
 .gal img{image-rendering:pixelated;height:26px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px}
-.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
-.g label{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px;gap:6px}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+.g label{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px;gap:6px}
 .g label b{font-weight:500;color:var(--ink)}
+.num{width:54px;font:inherit;font-size:11px;font-weight:500;color:var(--ink);text-align:right;border:1px solid var(--line);border-radius:6px;padding:1px 4px;background:#fff;letter-spacing:0;-moz-appearance:textfield}.num:focus{outline:none;border-color:var(--ink)}.num::-webkit-inner-spin-button{display:none}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:8px;border:1.5px solid var(--ink);background:linear-gradient(to right,var(--ink) var(--p,50%),var(--line) var(--p,50%));margin:0;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:18px;background:var(--ink);border-radius:2px}
 input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);border:0;border-radius:2px}
@@ -61,6 +62,7 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 .pal span{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;border:1px solid var(--line)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}.acts button{padding:5px 11px;font-size:11px}
 .mute{color:var(--mid);font-size:11px}
+@media(max-height:780px){.side{zoom:.88}}
 @media(max-width:900px){.main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}}
 </style></head><body>
 <div class="page">
@@ -119,9 +121,11 @@ window.addEventListener("resize",fitPhone);
 function play(){Studio.start(cur(),st);fitPhone()}
 function panel(){var d=Studio.games[cur()];ps.innerHTML="";if(!d)return;var v=vals();
  (d.params||[]).forEach(function(p){var r=document.createElement("div");r.className="g";
-  r.innerHTML='<label><span>'+p.nome+'</span><b>'+v[p.k]+'</b></label><input type="range" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" value="'+v[p.k]+'">';
-  var inp=r.querySelector("input");function paint(){inp.style.setProperty("--p",((inp.value-p.min)/(p.max-p.min)*100)+"%")}paint();
-  inp.oninput=function(e){var x=vals();x[p.k]=+e.target.value;localStorage.setItem("st_p_"+cur(),JSON.stringify(x));r.querySelector("b").textContent=e.target.value;paint();play()};
+  r.innerHTML='<label><span>'+p.nome+'</span><input class="num" type="number" step="'+(p.step||1)+'" value="'+v[p.k]+'" title="Digite um valor exato"></label><input class="rg" type="range" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" value="'+v[p.k]+'">';
+  var inp=r.querySelector(".rg"),num=r.querySelector(".num");function paint(){var q=Math.max(0,Math.min(100,(inp.value-p.min)/(p.max-p.min)*100));inp.style.setProperty("--p",q+"%")}paint();
+  function save(val){var x=vals();x[p.k]=val;localStorage.setItem("st_p_"+cur(),JSON.stringify(x));play()}
+  inp.oninput=function(e){num.value=e.target.value;paint();save(+e.target.value)};
+  num.onchange=function(){var val=parseFloat(num.value);if(isNaN(val)){num.value=vals()[p.k];return}inp.value=val;paint();save(val)};
   ps.appendChild(r)});
  slotsUI();
  $("tags").innerHTML=(d.tags||[]).map(function(t){return'<span class="chip">'+t+'</span>'}).join("")||'<span class="mute">—</span>';

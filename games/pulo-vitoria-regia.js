@@ -13,8 +13,12 @@ Studio.register({
     { k: "dens", nome: "Folhas por fileira", min: 2, max: 6, step: 1, def: 4 },
     { k: "desal", nome: "Desalinhamento vertical (px)", min: 0, max: 40, step: 2, def: 16 },
     { k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
-    { k: "escala", nome: "Tamanho do sapo (1 a 4)", min: 1, max: 4, step: 1, def: 2 },
+    { k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
+    { k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
+    { k: "folhaVar", nome: "Variação entre folhas (%)", min: 0, max: 70, step: 5, def: 25 },
+    { k: "sombra", nome: "Sombra do sapo (%)", min: 0, max: 100, step: 5, def: 60 },
   ],
+  hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#3F8FBD", n: "Água" }, { c: "#86AA4E", n: "Grama" }, { c: "#B1BC42", n: "Brilho" }, { c: "#7CBF2E", n: "Folha" }, { c: "#0E3432", n: "Contorno" }, { c: "#C49C5E", n: "Terra" }],
   slots: [
@@ -170,7 +174,7 @@ Studio.register({
           else {
             var sg = segOf(-n * ROWH); if (n <= 3) inf.fix = [0, 1, 2, 1][n];
             if (sg[1] - sg[0] < W - 12 || n <= 3) { inf.mode = "pp"; inf.a = sg[0] + 22; inf.b = Math.max(inf.a + 60, sg[1] - 22); }
-            for (var k = 0; k < KMAX; k++) items.push({ mv: 1, row: inf, k: k, u: u, rj: rj, pj: R() * 2 - 1, jx: R() * 2 - 1, dir: dir, spd: spd, x: 0, y: -n * ROWH, type: k > 0 && R() * 100 < P.falsas ? "fake" : "real", st: "idle", t: 0, v: Math.floor(R() * 8), r: n });
+            for (var k = 0; k < KMAX; k++) items.push({ mv: 1, row: inf, k: k, u: u, rj: rj, pj: R() * 2 - 1, jx: R() * 2 - 1, z: R() * 2 - 1, dir: dir, spd: spd, x: 0, y: -n * ROWH, type: k > 0 && R() * 100 < P.falsas ? "fake" : "real", st: "idle", t: 0, v: Math.floor(R() * 8), r: n });
           }
         }
         rows.push({ items: items });
@@ -243,7 +247,7 @@ Studio.register({
         padsNear(cam - 40, cam + H + 40).forEach(function (p) {
           if (p.st === "wob") { p.t += dt; if (p.t > P.queda / 100) { p.st = "sink"; p.t = 0; ripple(p.x, p.y + 6, 0); } }
           else if (p.st === "sink") { p.t += dt; if (pig.on === p && p.t > 0.12 && pig.st === "idle") { pig.on = null; fall(); } if (p.t > 0.5) { p.st = "gone"; p.t = 0; } }
-          else if (p.st === "gone" && p.mv) { p.t += dt; if (p.t > 0.8) { var Rn = Math.random; p.u = Rn(); p.jx = Rn() * 2 - 1; p.pj = Rn() * 2 - 1; p.v = Math.floor(Rn() * 8); p.type = p.k > 0 && Rn() * 100 < P.falsas ? "fake" : "real"; p.st = "idle"; p.t = 0; p.born = clock; } }
+          else if (p.st === "gone" && p.mv) { p.t += dt; if (p.t > 0.8) { var Rn = Math.random; p.u = Rn(); p.jx = Rn() * 2 - 1; p.z = Rn() * 2 - 1; p.pj = Rn() * 2 - 1; p.v = Math.floor(Rn() * 8); p.type = p.k > 0 && Rn() * 100 < P.falsas ? "fake" : "real"; p.st = "idle"; p.t = 0; p.born = clock; } }
         });
         if (pig.sq > 0) pig.sq = Math.max(0, pig.sq - dt * 0.9);
         if (pig.st === "jump") {
@@ -272,7 +276,7 @@ Studio.register({
         list.forEach(function (p) {
           if (p.st === "gone" || p.type === "start" || p.dp === 0) return;
           var sx = p.x, sy = p.y - cam, spr = p.type === "stone" ? STONE : (p.type === "fake" ? FAKES[p.v] : PADS[p.v]);
-          var sc = SC, a = 1, off = 0;
+          var sc = SC * P.folha / 100 * (p.z != null ? 1 + p.z * P.folhaVar / 100 : 1), a = 1, off = 0;
           if (p.dp < 1) { var ud = 1 - p.dp; sc *= 1 - ud * 0.4; a *= 1 - ud; sy += ud * 8; }
           if (p.born != null && clock - p.born < 0.4) { var gu = (clock - p.born) / 0.4; sc *= 0.3 + 0.7 * gu; a *= gu; }
           if (p.st === "wob") off = Math.sin(p.t * 60) * 1.5;
@@ -284,10 +288,15 @@ Studio.register({
         /* ilhas-obstáculo */
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) g.drawImage(ISL[o.k], ix, iy, o.w, o.h); });
         /* sapo: pixels inteiros, sem esticar */
-        var px_ = Math.round(pig.x), py = Math.round(pig.y - cam), lift = 0, K = P.escala;
-        var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
+        var px_ = Math.round(pig.x), py = Math.round(pig.y - cam), lift = 0, K = P.sapo / 100;
+        var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
         var sp = api.slot(kind) || api.slot("parado");
-        if (pig.st === "jump") { var T = 0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34); g.fillStyle = "rgba(10,40,70,.28)"; g.beginPath(); g.ellipse(px_, py + 2, 14 - lift * 0.15, 5, 0, 0, 7); g.fill(); }
+        if (pig.st === "jump") { var T = 0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34); }
+        if (P.sombra > 0 && pig.st !== "fall" && sp0 && sp0.w) { /* sombra suave em pixels, encolhe quando o sapo está no ar */
+          var sfc = Math.max(0.45, 1 - lift / 70), rx = Math.max(4, sp0.w * K * 0.34 * sfc), ry = Math.max(2, rx * 0.34), al = P.sombra / 100;
+          function pe(cx, cy, rx2, ry2, col) { g.fillStyle = col; for (var dy = -ry2; dy < ry2; dy += 2) { var hw = rx2 * Math.sqrt(1 - Math.pow((dy + 1) / ry2, 2)); var x0 = Math.round((cx - hw) / 2) * 2, w2 = Math.max(2, Math.round(hw)); g.fillRect(x0, Math.round((cy + dy) / 2) * 2, w2 * 2, 2); } }
+          pe(px_, py + 3, rx, ry, "rgba(8,36,64," + (0.13 * al) + ")"); pe(px_, py + 3, rx * 0.66, ry * 0.62, "rgba(8,36,64," + (0.16 * al) + ")");
+        }
         if (sp && sp.img.complete && sp.img.naturalWidth) {
           var sw = sp.w * K, sh = sp.h * K, bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
           if (pig.st === "fall") { var f = Math.min(1, fallT / 0.5); g.save(); g.globalAlpha = 1 - f; g.beginPath(); g.rect(0, 0, W, py + 6); g.clip(); g.drawImage(sp.img, Math.round(px_ - sw / 2), Math.round(py + 4 - sh + f * 20), sw, sh); g.restore(); }
