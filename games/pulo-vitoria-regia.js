@@ -1,6 +1,6 @@
 /* PULO NA VITÓRIA-RÉGIA — porquinho sobe o rio pulando de folha em folha.
    Toque na folha para onde quer pular. Folha falsa afunda logo depois que você pousa.
-   Pedra = ponto de salvamento: se cair, volta para a última pedra. */
+   Pedra = descanso seguro. Cair = fim da tentativa; vale quantas folhas você sobe sem afundar. */
 Studio.register({
   id: "vitoria-regia", nome: "Pulo na Vitória-Régia",
   params: [
@@ -9,7 +9,6 @@ Studio.register({
     { k: "queda", nome: "Tempo até afundar (s x100)", min: 10, max: 150, step: 5, def: 50 },
     { k: "dica", nome: "Dica visual da falsa", min: 0, max: 100, step: 5, def: 60 },
     { k: "pedra", nome: "Pedra a cada N fileiras", min: 4, max: 30, step: 1, def: 10 },
-    { k: "vidas", nome: "Vidas", min: 1, max: 9, step: 1, def: 3 },
     { k: "vel", nome: "Velocidade das folhas (px/s)", min: 0, max: 80, step: 2, def: 18 },
     { k: "dens", nome: "Folhas por fileira", min: 2, max: 6, step: 1, def: 4 },
     { k: "desal", nome: "Desalinhamento vertical (px)", min: 0, max: 40, step: 2, def: 16 },
@@ -166,7 +165,7 @@ Studio.register({
     function place(p) { /* posição de uma folha que desliza, em função do relógio */
       var n = P.dens, x0 = -44 + SPAN * ((p.k + p.u) / n) + p.jx * 0.2 * SPAN / n;
       var x = x0 + p.dir * P.vel * p.spd * clock; x = ((x % SPAN) + SPAN) % SPAN; p.x = x - 44;
-      p.y = -p.r * ROWH + P.desal * (p.rj * 0.8 + p.pj * 0.2); p.hid = blocked(p.x, p.y);
+      p.y = -p.r * ROWH + P.desal * (p.rj * 0.8 + p.pj * 0.2); var dd = 1; for (var d = 0; d <= 48; d += 12) if (blocked(p.x - d, p.y) || blocked(p.x + d, p.y)) { dd = d / 48; break; } p.dp = dd; p.hid = dd < 0.5;
     }
     function padsNear(y0, y1) { /* mundo: y0 < y1 */
       var out = [], r0 = Math.max(0, Math.floor(-y1 / ROWH) - 1), r1 = Math.ceil(-y0 / ROWH) + 1;
@@ -175,11 +174,11 @@ Studio.register({
     }
 
     /* ---------- estado ---------- */
-    var pig, cam, fx, lives, cp, climbed, pop, fallT;
+    var pig, cam, fx, climbed, pop, fallT;
     function reset() {
       clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
       pig = { face: -1, x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
-      cp = s0; cam = s0.y - H * 0.6; fx = []; lives = P.vidas; climbed = 0; pop = 0; fallT = 0;
+      cam = s0.y - H * 0.6; fx = []; climbed = 0; pop = 0; fallT = 0;
     }
     reset();
     function ripple(x, y, big) { fx.push({ k: "r", x: x, y: y, t: 0, big: big }); }
@@ -197,7 +196,7 @@ Studio.register({
       if (p.st === "gone" || p.st === "sink") { pig.x = p.x; pig.y = p.y; fall(); return; }
       pig.st = "idle"; pig.on = p; pig.x = p.x; pig.y = p.y; pig.sq = 0.18; ripple(p.x, p.y + 6, 0);
       if (p.r > climbed) { api.addScore(p.r - climbed); climbed = p.r; }
-      if (p.type === "stone" && p.r > cp.r) { cp = p; pop = 1.2; ripple(p.x, p.y + 6, 1); }
+      if (p.type === "stone") { pop = 1.2; ripple(p.x, p.y + 6, 1); }
       if (p.type === "fake") { p.st = "wob"; p.t = 0; }
     }
 
@@ -220,7 +219,8 @@ Studio.register({
         cam += ((pig.y - H * 0.6) - cam) * Math.min(1, 5 * dt);
         padsNear(cam - 40, cam + H + 40).forEach(function (p) {
           if (p.st === "wob") { p.t += dt; if (p.t > P.queda / 100) { p.st = "sink"; p.t = 0; ripple(p.x, p.y + 6, 0); } }
-          else if (p.st === "sink") { p.t += dt; if (pig.on === p && p.t > 0.12 && pig.st === "idle") { pig.on = null; fall(); } if (p.t > 0.5) p.st = "gone"; }
+          else if (p.st === "sink") { p.t += dt; if (pig.on === p && p.t > 0.12 && pig.st === "idle") { pig.on = null; fall(); } if (p.t > 0.5) { p.st = "gone"; p.t = 0; } }
+          else if (p.st === "gone" && p.mv) { p.t += dt; if (p.t > 0.8) { var Rn = Math.random; p.u = Rn(); p.jx = Rn() * 2 - 1; p.pj = Rn() * 2 - 1; p.v = Math.floor(Rn() * 8); p.type = p.k > 0 && Rn() * 100 < P.falsas ? "fake" : "real"; p.st = "idle"; p.t = 0; p.born = clock; } }
         });
         if (pig.sq > 0) pig.sq = Math.max(0, pig.sq - dt * 0.9);
         if (pig.st === "jump") {
@@ -228,10 +228,7 @@ Studio.register({
           pig.x = pig.from.x + (pig.to.x - pig.from.x) * u; pig.y = pig.from.y + (pig.to.y - pig.from.y) * u;
           if (u >= 1) land(pig.to);
         } else if (pig.st === "fall") {
-          fallT += dt; if (fallT > 0.7) {
-            lives--; if (lives <= 0) { api.gameOver(); return; }
-            pig.st = "jump"; pig.t = 0; pig.from = { x: cp.x, y: cp.y - 120 }; pig.to = cp; pig.x = cp.x; pig.y = cp.y - 120; pig.on = null;
-          }
+          fallT += dt; if (fallT > 0.7) { api.gameOver(); return; }
         }
         if (pop > 0) pop -= dt;
         fx.forEach(function (f) { f.t += dt; if (f.k === "d") { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; } });
@@ -250,11 +247,13 @@ Studio.register({
         /* folhas e pedras */
         var list = padsNear(cam - 40, cam + H + 40).slice().sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (p) {
-          if (p.st === "gone" || p.type === "start" || p.hid) return;
+          if (p.st === "gone" || p.type === "start" || p.dp === 0) return;
           var sx = p.x, sy = p.y - cam, spr = p.type === "stone" ? STONE : (p.type === "fake" ? FAKES[p.v] : PADS[p.v]);
           var sc = SC, a = 1, off = 0;
+          if (p.dp < 1) { var ud = 1 - p.dp; sc *= 1 - ud * 0.4; a *= 1 - ud; sy += ud * 8; }
+          if (p.born != null && clock - p.born < 0.4) { var gu = (clock - p.born) / 0.4; sc *= 0.3 + 0.7 * gu; a *= gu; }
           if (p.st === "wob") off = Math.sin(p.t * 60) * 1.5;
-          if (p.st === "sink") { var u = p.t / 0.5; sc = SC * (1 - u * 0.4); a = 1 - u; sy += u * 8; }
+          if (p.st === "sink") { var u = p.t / 0.5; sc *= 1 - u * 0.4; a *= 1 - u; sy += u * 8; }
           if (pig.on === p && pig.st === "idle" && p.type !== "stone") sy += 2 + Math.sin(performance.now() / 220);
           g.globalAlpha = a; g.drawImage(spr, Math.round(sx - spr.width * sc / 2 + off), Math.round(sy - spr.height * sc / 2), spr.width * sc, spr.height * sc); g.globalAlpha = 1;
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
@@ -276,9 +275,6 @@ Studio.register({
           }
         } else api.rect(g, px_ - 16, py - 30 - lift, 32, 30, "#3FA85C");
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
-        /* vidas (canto direito) */
-        for (var h = 0; h < lives; h++) { var hx = W - 22 - h * 22, hy = 20; g.fillStyle = "#7A1F2B"; g.fillRect(hx - 8, hy - 6, 16, 12); g.fillStyle = "#E8423F"; g.fillRect(hx - 6, hy - 6, 12, 10); g.fillRect(hx - 8, hy - 8, 6, 6); g.fillRect(hx + 2, hy - 8, 6, 6); g.fillStyle = "#FF8A80"; g.fillRect(hx - 6, hy - 6, 3, 3); }
-        if (pop > 0) api.textC(g, "SALVO!", W / 2, 60, 3, "#fff", "#102532");
       },
     };
   },

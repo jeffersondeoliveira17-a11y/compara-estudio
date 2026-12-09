@@ -105,11 +105,11 @@
     var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
     var best = +(localStorage.getItem("st_best_" + id) || 0);
     var inp = { x: W / 2, y: H / 2, down: false, keys: {}, tap: false };
-    var S = { state: "ready", score: 0, best: best, t: 0, W: W, H: H };
+    var S = { state: "ready", score: 0, best: best, t: 0, W: W, H: H, tries: +(localStorage.getItem("st_tent_" + id) || 0) };
     var api = {
       W: W, H: H, g: g, P: P, input: inp, state: S, img: img, text: text, textC: textC, textW: textW, rect: rect, rnd: rnd, hit: hit, coin: coin,
       addScore: function (n) { S.score += n; if (S.score > S.best) { S.best = S.score; try { localStorage.setItem("st_best_" + id, S.best); } catch (_) {} } },
-      gameOver: function () { if (S.state === "play") { S.state = "over"; S.overT = 0; } },
+      gameOver: function () { if (S.state === "play") { S.state = "over"; S.overT = 0; S.tries++; try { localStorage.setItem("st_tent_" + id, S.tries); } catch (_) {} } },
     };
     var sv = {}; try { sv = JSON.parse(localStorage.getItem("st_s_" + id) || "{}"); } catch (_) {}
     var SL = {}; (def.slots || []).forEach(function (s) { var aid = sv[s.k] || s.def, as = (Studio.assets || []).filter(function (a) { return a.id === aid; })[0]; SL[s.k] = as ? { img: img(as.src), w: as.w, h: as.h, id: aid, olha: as.olha } : null; });
@@ -154,6 +154,7 @@
     var cr = img("assets/coroa.svg");
     if (cr.complete && cr.naturalWidth) g.drawImage(cr, 24, 24 + 28, Math.round(25 * cr.naturalWidth / cr.naturalHeight), 25);
     text(g, S.best, 24 + 25 * 1.3 + 8, 24 + 28 + 25 - 14.5, 14.5 / 7, "#102532", 0, 1);
+    text(g, "TENTATIVA " + (S.tries + 1), 24, 24 + 28 + 25 + 8, 1.6, "#102532", 0, 1);
   }
   function overlay(g, W, t1, t2) {
     g.fillStyle = "rgba(255,248,232,.75)"; g.fillRect(0, 0, W, H);
@@ -165,6 +166,7 @@
   function over(g, W, S) {
     g.fillStyle = "rgba(13,17,33,.86)"; g.fillRect(0, 0, W, H);
     textC(g, "SCORE " + S.score, W / 2, 40, 3, "#fff");
+    textC(g, "RECORDE " + S.best + "  ·  TENTATIVA " + S.tries, W / 2, 80, 2, "#BFD0FF");
     textC(g, "GAME OVER", W / 2, 130, 5, "#FFE24A", "#2A55E5");
     if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
   }
