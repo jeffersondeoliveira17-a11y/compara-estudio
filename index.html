@@ -4,9 +4,9 @@
 <style>
 :root{--ink:#111;--ink2:#333;--mid:#777;--sand:#BEB8AD;--line:#E6E1D7;--bg:#F6F4EE}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 "Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif}
-.page{max-width:1240px;margin:0 auto;padding:18px 28px 60px}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+html,body{height:100%}body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 "Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif}
+.page{height:100vh;display:flex;flex-direction:column;padding:14px 22px 16px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .tick{width:36px;height:2px;background:var(--ink)}
 .brand{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2)}
 .top .sp{flex:1}
@@ -15,7 +15,8 @@ select,button{font:inherit;font-size:12px;color:var(--ink);background:transparen
 button:hover,select:hover{background:var(--line)}
 button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background:var(--ink2)}
 /* palco com o celular */
-.hero{background:#EFEBE0;border-radius:26px;padding:28px 12px 30px;display:flex;justify-content:center;overflow:hidden}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:16px}
+.hero{background:#EFEBE0;border-radius:26px;padding:16px 12px;display:flex;justify-content:center;align-items:flex-start;overflow:auto;min-height:0;position:relative}
 #fitbox{position:relative}
 .phone{position:absolute;left:50%;top:0;transform-origin:top center;background:#111;border-radius:50px;padding:14px;border:3px solid #cfcfcf;box-shadow:0 18px 40px rgba(0,0,0,.18),inset 0 0 0 2px #2b2b2b}
 .phone.portrait{padding-top:34px}
@@ -29,13 +30,15 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .rest{padding:18px 18px 0}
 .rest i{display:block;height:10px;border-radius:5px;background:var(--line);margin:0 0 10px}
 .rest em{display:block;font-style:normal;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--sand);margin:0 0 14px}
-/* seções */
-.grid{display:grid;grid-template-columns:1.25fr 1fr 1.35fr;margin-top:26px;border-top:1px solid var(--line)}
-.grid>div{padding:24px 24px 6px;border-left:1px solid var(--line)}
-.grid>div:first-child{border-left:0;padding-left:4px}
-.grid2{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid var(--line);margin-top:22px}
-.grid2>div{padding:24px 24px 6px;border-left:1px solid var(--line)}
-.grid2>div:first-child{border-left:0;padding-left:4px}
+/* painel lateral (sem rolagem) */
+.side{border:1px solid var(--line);border-radius:26px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:14px 16px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;padding:8px 12px 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);border-bottom:2px solid transparent;background:transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.pane{display:none;padding:18px 20px;flex:1;min-height:0;overflow:auto}.pane.on{display:block}
+.pane h4{margin:18px 0 12px}.pane h4:first-child{margin-top:0}
+.zoom{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.zoom input{width:110px}
 .states{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 2px}
 .st{width:78px;text-align:center}
 .st .th{height:70px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
@@ -43,10 +46,10 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .st b{display:block;font-weight:500;font-size:11px;margin-bottom:4px}
 .st select{width:100%;padding:3px 4px;font-size:10px;border-radius:8px}
 .arrow{align-self:center;padding-top:6px;color:var(--ink2)}
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px}
+.gal{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 6px}
 .gal div{text-align:center;font-size:10px;color:var(--mid)}
 .gal img{image-rendering:pixelated;height:48px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px}
-.gauges{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px}
 .g label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
 .g label b{font-weight:500;color:var(--ink)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:8px;border:1.5px solid var(--ink);background:linear-gradient(to right,var(--ink) var(--p,50%),var(--line) var(--p,50%));margin:0;cursor:pointer}
@@ -59,30 +62,27 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 .pal span{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 6px;border:1px solid var(--line)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .mute{color:var(--mid);font-size:11px}
-@media(max-width:900px){.grid,.grid2{grid-template-columns:1fr}.grid>div,.grid2>div{border-left:0;padding-left:4px}.gauges{grid-template-columns:1fr}}
+@media(max-width:900px){.main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}}
 </style></head><body>
 <div class="page">
 <div class="top"><span class="tick"></span><span class="brand">Estúdio de jogos · Compara</span><span class="sp"></span>
 <select id="game" title="Jogo"></select>
 <select id="dev" title="Tamanho do celular"><option value="360">Celular 360</option><option value="390" selected>Celular 390</option><option value="430">Celular 430</option><option value="560">Tablet 560</option></select>
 <button id="rot" title="Girar o celular">↻ Girar celular</button>
+<label class="zoom">Zoom <input type="range" id="zm" min="50" max="150" step="5" value="100"><b id="zv">100%</b></label>
 <button id="rs" class="solid">Reiniciar</button></div>
 
-<div class="hero"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
+<div class="main"><div class="hero"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
 <div class="screen" id="screen"><div class="sbar" id="sbar"><span>9:41</span><span>●●● ▮</span></div>
 <div id="stage"></div>
 <div class="rest" id="rest"><em>Resto da página</em><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:84%"></i><i style="width:40%"></i></div></div></div></div></div>
 
-<div class="grid">
-<div><h4>Estados do personagem</h4><div class="states" id="sl"></div></div>
-<div><h4>Imagens</h4><div class="gal" id="gal"></div></div>
-<div><h4>Ajustes do jogo</h4><div class="gauges" id="ps"></div></div>
-</div>
-<div class="grid2">
-<div><h4>Palavras-chave</h4><div class="chips" id="tags"></div></div>
-<div><h4>Paleta de cores</h4><div class="pal" id="pal"></div></div>
-<div><h4>Ações</h4><div class="acts"><button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div><p class="mute">Os ajustes ficam salvos neste navegador.</p></div>
-</div>
+<div class="side">
+<div class="tabs"><button class="on" data-t="t1">Ajustes</button><button data-t="t2">Personagem</button><button data-t="t3">Sobre</button></div>
+<div class="pane on" id="t1"><div class="gauges" id="ps"></div></div>
+<div class="pane" id="t2"><h4>Estados do personagem</h4><div class="states" id="sl"></div><h4>Imagens</h4><div class="gal" id="gal"></div></div>
+<div class="pane" id="t3"><h4>Palavras-chave</h4><div class="chips" id="tags"></div><h4>Paleta de cores</h4><div class="pal" id="pal"></div><h4>Ações</h4><div class="acts"><button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div><p class="mute">Os ajustes ficam salvos neste navegador.</p></div>
+</div></div>
 </div>
 
 <script src="engine.js"></script>
@@ -95,8 +95,8 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 var $=function(i){return document.getElementById(i)};
 var sel=$("game"),dev=$("dev"),st=$("stage"),ps=$("ps"),phone=$("phone"),fit=$("fitbox"),hero=document.querySelector(".hero");
 var ui={};try{ui=JSON.parse(localStorage.getItem("st_ui")||"{}")}catch(_){}
-var land=!!ui.land;if(ui.dev)dev.value=ui.dev;if(ui.game)sel.value=ui.game;
-function saveUI(){try{localStorage.setItem("st_ui",JSON.stringify({land:land,dev:dev.value,game:sel.value}))}catch(_){}}
+var land=!!ui.land,zoom=ui.zoom||100;if(ui.dev)dev.value=ui.dev;if(ui.game)sel.value=ui.game;
+function saveUI(){try{localStorage.setItem("st_ui",JSON.stringify({land:land,dev:dev.value,game:sel.value,zoom:zoom}))}catch(_){}}
 function cur(){return sel.value}
 function vals(){var d=Studio.games[cur()],s={};try{s=JSON.parse(localStorage.getItem("st_p_"+cur())||"{}")}catch(_){}
  var o={};(d.params||[]).forEach(function(p){o[p.k]=s[p.k]!=null?s[p.k]:p.def});return o}
@@ -110,8 +110,11 @@ function layout(){
  $("screen").style.width=gw+"px";st.style.width=gw+"px";
  $("rot").textContent=land?"↻ Virar em pé":"↻ Virar deitado";
  fitPhone()}
+var zm=$("zm");zm.value=zoom;$("zv").textContent=zoom+"%";
+zm.oninput=function(){zoom=+zm.value;$("zv").textContent=zoom+"%";saveUI();fitPhone()};
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".tabs button,.pane"),function(x){x.classList.remove("on")});b.classList.add("on");$(b.dataset.t).classList.add("on")}});
 function fitPhone(){
- var pw=phone.offsetWidth,ph=phone.offsetHeight,avail=hero.clientWidth-24,k=Math.min(1,avail/pw);
+ var pw=phone.offsetWidth,ph=phone.offsetHeight,aw=hero.clientWidth-24,ah=hero.clientHeight-32,k=Math.min(aw/pw,ah/ph)*zoom/100;
  phone.style.transform="translateX(-50%) scale("+k+")";fit.style.width=Math.round(pw*k)+"px";fit.style.height=Math.round(ph*k)+"px"}
 window.addEventListener("resize",fitPhone);
 function play(){Studio.start(cur(),st);fitPhone()}
