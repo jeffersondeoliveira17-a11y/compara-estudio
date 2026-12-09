@@ -30,13 +30,6 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .rest{padding:18px 18px 0}
 .rest i{display:block;height:10px;border-radius:5px;background:var(--line);margin:0 0 10px}
 .rest em{display:block;font-style:normal;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--sand);margin:0 0 14px}
-/* painel lateral: seções que abrem e fecham */
-.acc{border-top:1px solid var(--line)}.acc:first-child{border-top:0}
-.gh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:0;padding:13px 18px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;text-align:left;color:var(--ink)}
-.gh i{font-style:normal;letter-spacing:.05em;color:var(--mid);font-size:11px}.gh i::before{content:attr(data-n) "  +"}
-.acc.on .gh i::before{content:attr(data-n) "  −"}
-.gb{display:none;padding:2px 18px 16px}.acc.on .gb{display:block}
-.gb h4{margin:0 0 8px;font-size:10px}
 /* painel lateral (sem rolagem) */
 .side{border:1px solid var(--line);border-radius:26px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:auto}
 .sec{padding:11px 18px;border-top:1px solid var(--line)}.sec:first-child{border-top:0}
@@ -58,6 +51,8 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
 .g label{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px;gap:6px}
 .g label b{font-weight:500;color:var(--ink)}
+.gt{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);border-bottom:1px solid var(--line);padding:6px 0 3px;margin-top:4px}.gt:first-child{margin-top:0}
+.more{border:0;border-radius:6px;padding:2px 8px;font-size:10px;letter-spacing:.04em;text-transform:none;color:var(--ink2);background:var(--line)}
 .num{width:54px;font:inherit;font-size:11px;font-weight:500;color:var(--ink);text-align:right;border:1px solid var(--line);border-radius:6px;padding:1px 4px;background:#fff;letter-spacing:0;-moz-appearance:textfield}.num:focus{outline:none;border-color:var(--ink)}.num::-webkit-inner-spin-button{display:none}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:8px;border:1.5px solid var(--ink);background:linear-gradient(to right,var(--ink) var(--p,50%),var(--line) var(--p,50%));margin:0;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:18px;background:var(--ink);border-radius:2px}
@@ -69,6 +64,7 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 .pal span{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;border:1px solid var(--line)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}.acts button{padding:5px 11px;font-size:11px}
 .mute{color:var(--mid);font-size:11px}
+@media(max-height:780px){.side{zoom:.88}}
 @media(max-width:900px){.main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}}
 </style></head><body>
 <div class="page">
@@ -84,11 +80,13 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 <div id="stage"></div>
 <div class="rest" id="rest"><em>Resto da página</em><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:84%"></i><i style="width:40%"></i></div></div></div></div></div>
 
-<div class="side" id="side">
-<div id="ps"></div>
-<div class="acc" data-g="Estados do personagem"><button class="gh"><span>Estados do personagem</span><i></i></button><div class="gb"><div class="states" id="sl"></div></div></div>
-<div class="acc" data-g="Imagens"><button class="gh"><span>Imagens</span><i></i></button><div class="gb"><div class="gal" id="gal"></div></div></div>
-<div class="acc" data-g="Sobre"><button class="gh"><span>Sobre o jogo</span><i></i></button><div class="gb"><h4>Palavras-chave</h4><div class="chips" id="tags"></div><h4 style="margin-top:14px">Paleta de cores</h4><div class="pal" id="pal"></div><h4 style="margin-top:14px">Ações</h4><div class="acts"><button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div><div class="mute" style="margin-top:8px">Os ajustes ficam salvos neste navegador.</div></div></div>
+<div class="side">
+<section class="sec"><h4>Ajustes do jogo</h4><div class="gauges" id="ps"></div></section>
+<section class="sec"><h4>Estados do personagem</h4><div class="states" id="sl"></div></section>
+<div class="two">
+<section class="sec"><h4>Imagens</h4><div class="gal" id="gal"></div><h4 style="margin-top:12px">Paleta de cores</h4><div class="pal" id="pal"></div></section>
+<section class="sec"><h4>Palavras-chave</h4><div class="chips" id="tags"></div><h4 style="margin-top:12px">Ações</h4><div class="acts"><button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div><div class="mute" style="margin-top:8px">Os ajustes ficam salvos neste navegador.</div></section>
+</div>
 </div></div>
 
 <script src="engine.js"></script>
@@ -102,7 +100,7 @@ var $=function(i){return document.getElementById(i)};
 var sel=$("game"),dev=$("dev"),st=$("stage"),ps=$("ps"),phone=$("phone"),fit=$("fitbox"),hero=document.querySelector(".hero");
 var ui={};try{ui=JSON.parse(localStorage.getItem("st_ui")||"{}")}catch(_){}
 var land=!!ui.land,zoom=ui.zoom||100;if(ui.dev)dev.value=ui.dev;if(ui.game)sel.value=ui.game;
-function saveUI(){try{localStorage.setItem("st_ui",JSON.stringify({land:land,dev:dev.value,game:sel.value,zoom:zoom,open:ui.open||""}))}catch(_){}}
+function saveUI(){try{localStorage.setItem("st_ui",JSON.stringify({land:land,dev:dev.value,game:sel.value,zoom:zoom}))}catch(_){}}
 function cur(){return sel.value}
 function vals(){var d=Studio.games[cur()],s={};try{s=JSON.parse(localStorage.getItem("st_p_"+cur())||"{}")}catch(_){}
  var o={};(d.params||[]).forEach(function(p){o[p.k]=s[p.k]!=null?s[p.k]:p.def});return o}
@@ -125,24 +123,22 @@ window.addEventListener("resize",fitPhone);
 function play(){Studio.start(cur(),st);fitPhone()}
 function panel(){var d=Studio.games[cur()];ps.innerHTML="";if(!d)return;var v=vals();var gr={},ord=[];
  (d.params||[]).forEach(function(p){var n=p.g||"Ajustes";if(!gr[n]){gr[n]=[];ord.push(n)}gr[n].push(p)});
- ord.forEach(function(n){var acc=document.createElement("div");acc.className="acc";acc.dataset.g=n;
-  acc.innerHTML='<button class="gh"><span>'+n+'</span><i data-n="'+gr[n].length+' ajustes"></i></button><div class="gb"><div class="gauges"></div></div>';
-  var box=acc.querySelector(".gauges");
-  gr[n].forEach(function(p){var r=document.createElement("div");r.className="g";
+ var op={};try{op=JSON.parse(localStorage.getItem("st_more_"+cur())||"{}")}catch(_){}
+ ord.forEach(function(n){var h=document.createElement("div");h.className="gt";h.innerHTML="<span>"+n+"</span>";ps.appendChild(h);var extra=[];
+  gr[n].forEach(function(p){var r=document.createElement("div");r.className="g"+(p.mais?" mais":"");if(p.mais)extra.push(r);
    r.innerHTML='<label><span>'+p.nome+'</span><input class="num" type="number" step="'+(p.step||1)+'" value="'+v[p.k]+'" title="Digite um valor exato"></label><input class="rg" type="range" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" value="'+v[p.k]+'">';
    var inp=r.querySelector(".rg"),num=r.querySelector(".num");function paint(){var q=Math.max(0,Math.min(100,(inp.value-p.min)/(p.max-p.min)*100));inp.style.setProperty("--p",q+"%")}paint();
    function save(val){var x=vals();x[p.k]=val;localStorage.setItem("st_p_"+cur(),JSON.stringify(x));play()}
    inp.oninput=function(e){num.value=e.target.value;paint();save(+e.target.value)};
    num.onchange=function(){var val=parseFloat(num.value);if(isNaN(val)){num.value=vals()[p.k];return}inp.value=val;paint();save(val)};
-   box.appendChild(r)});
-  ps.appendChild(acc)});
+   ps.appendChild(r)});
+  if(extra.length){var bt=document.createElement("button");bt.className="more";
+   function set(){extra.forEach(function(e){e.style.display=op[n]?"":"none"});bt.textContent=op[n]?"− menos opções":"+ mais opções ("+extra.length+")"}
+   bt.onclick=function(){op[n]=!op[n];localStorage.setItem("st_more_"+cur(),JSON.stringify(op));set();fitSide()};set();h.appendChild(bt)}});
  slotsUI();
- Array.prototype.forEach.call(document.querySelectorAll("#side .acc"),function(a){var i=a.querySelector("i");if(i&&!i.dataset.n)i.dataset.n=""});
- openAcc(ui.open&&document.querySelector('#side .acc[data-g="'+ui.open+'"]')?ui.open:(ord[0]||""));
  $("tags").innerHTML=(d.tags||[]).map(function(t){return'<span class="chip">'+t+'</span>'}).join("")||'<span class="mute">—</span>';
  $("pal").innerHTML=(d.paleta||[]).map(function(c){return'<div><span style="background:'+c.c+'"></span>'+c.n+'<br>'+c.c.replace("#","").toUpperCase()+'</div>'}).join("")||'<span class="mute">—</span>'}
-function openAcc(g){Array.prototype.forEach.call(document.querySelectorAll("#side .acc"),function(a){a.classList.toggle("on",a.dataset.g===g)});ui.open=g;saveUI()}
-$("side").addEventListener("click",function(e){var h=e.target.closest(".gh");if(!h)return;var a=h.parentNode;openAcc(a.classList.contains("on")?"":a.dataset.g)});
+function fitSide(){}
 function slotsUI(){var d=Studio.games[cur()],box=$("sl");box.innerHTML="";var sv=slotVals();
  (d.slots||[]).forEach(function(s,i){
   if(i)box.insertAdjacentHTML("beforeend",'<span class="arrow">→</span>');
