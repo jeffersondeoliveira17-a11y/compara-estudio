@@ -193,10 +193,10 @@
       var bw = Math.round(b.naturalWidth * 1.5), bh = Math.round(b.naturalHeight * 1.5);
       if (b.complete && b.naturalWidth) g.drawImage(b, 24, 22, bw, bh);
       text(g, S.tries + 1, 24 + bw + 8, 22 + bh / 2 - 7, 14.5 / 7, "#102532", 0, 1);
-      var ay = 22 + bh + 6;
-      if (a.complete && a.naturalWidth) g.drawImage(a, 24, ay, a.naturalWidth, a.naturalHeight);
-      text(g, S.score, 24 + (a.naturalWidth || 28) + 8, ay + 2, 18 / 7, "#102532");
-      text(g, "RECORDE " + S.best, 24, ay + Math.max(a.naturalHeight || 20, 18) + 12, 1.6, "#102532", 0, 1);
+      var ay = 22 + bh + 6, ah = a.naturalHeight || 20, aw = a.naturalWidth || 28, sc3 = (ah + 3) / ah, dw = Math.round(aw * sc3), dh = ah + 3;
+      if (a.complete && a.naturalWidth) g.drawImage(a, 24, ay, dw, dh);
+      text(g, S.score, 24 + dw + 8, ay + dh / 2 - 10, 21 / 7, "#102532");
+      var rt = "RECORDE " + S.best; text(g, rt, W - 10 - textW(rt, 1.2, 1), H - 16, 1.2, "#102532", 0, 1); /* canto inferior direito, pequeno */
       return;
     }
     coin(g, 24 + 11, 24 + 9, 10);
