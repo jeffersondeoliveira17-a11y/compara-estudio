@@ -130,8 +130,8 @@
     var last = performance.now(), raf = 0, dead = false;
     function frame(now) {
       if (dead) return; raf = requestAnimationFrame(frame);
-      var dt = Math.min(0.05, (now - last) / 1000) * (P.__vel || 1); last = now;
-      if (S.state === "play") { S.t += dt; game.update(dt); } else if (S.state === "over") S.overT += dt;
+      var dt = Math.min(0.05, (now - last) / 1000) * (P.__vel || 1) * (window.Studio.timeScale || 1); last = now;
+      if (S.state === "play" && !window.Studio.paused) { S.t += dt; game.update(dt); } else if (S.state === "over") S.overT += dt;
       /* fundo + jogo */
       g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
       game.draw(g);
@@ -141,7 +141,7 @@
       inp.tap = false;
     }
     raf = requestAnimationFrame(frame);
-    run = { id: id, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); if (game.destroy) game.destroy(); } };
+    run = { id: id, S: S, cv: cv, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); if (game.destroy) game.destroy(); } };
     return run;
   }
   function stop() { if (run) { run.stop(); run = null; } }
@@ -182,5 +182,5 @@
     if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
   }
 
-  window.Studio = { assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
+  window.Studio = { timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
 })();
