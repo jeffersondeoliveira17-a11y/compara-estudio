@@ -38,6 +38,7 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .hero.land .mid{justify-self:center}
 .hero.land .wing{flex-direction:row;flex-wrap:wrap;width:100%;max-height:none;align-items:stretch}
 .hero.land .wb{flex:1 1 220px}
+#wr .gal{grid-template-columns:repeat(3,1fr)}#wr .states{gap:10px 4px}#wr .wb h5 .sub{float:right;margin:-2px 0 0}#wr{overflow:auto;scrollbar-width:thin}#wr::-webkit-scrollbar{width:4px}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:16px}
 .hero{background:#EFEBE0;border-radius:26px;min-height:0;position:relative}
 #fitbox{position:relative}
@@ -57,7 +58,7 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .side{border:1px solid var(--line);border-radius:26px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:auto}
 .sec{padding:11px 18px;border-top:1px solid var(--line)}.sec:first-child{border-top:0}
 .sec h4{margin:0 0 8px;font-size:10px}
-.two{display:grid;grid-template-columns:1.05fr 1fr}.two .sec{border-left:1px solid var(--line)}.two .sec:first-child{border-left:0}
+.two{display:grid;grid-template-columns:1fr}.two .sec{border-left:1px solid var(--line)}.two .sec:first-child{border-left:0}
 .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:auto}
 .zoom{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
 .zoom input{width:110px}
@@ -108,11 +109,9 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 </div></div><div class="wb"><h5>Biblioteca do jogo</h5><div class="lib" id="lib"></div><div class="lname" id="lname">Toque numa imagem para trocar.</div><div class="lacts"><button id="lUp">+ Subir SVG/PNG</button><button id="lRep" disabled>Substituir</button><button id="lRes" disabled>Restaurar</button><button id="lCp" disabled>Copiar caminho</button><button id="lOther">Outros jogos</button></div><input type="file" id="lFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" style="display:none"></div></aside><div class="mid" id="mid"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
 <div class="screen" id="screen"><div class="sbar" id="sbar"><span>9:41</span><span>●●● ▮</span></div>
 <div id="stage"></div>
-<div class="rest" id="rest"><em>Resto da página</em><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:84%"></i><i style="width:40%"></i></div></div></div></div></div><aside class="wing" id="wr"><div class="wb"><h5>Ao vivo</h5><div class="live"><span>Estado</span><b id="lvS">—</b><span>Pontos</span><b id="lvP">0</b><span>Recorde</span><b id="lvB">0</b><span>Tentativa</span><b id="lvT">1</b><span>Quadros/s</span><b id="lvF">—</b><span>Área do jogo</span><b id="lvA">—</b><span>Celular</span><b id="lvZ">—</b></div></div><div class="wb"><h5>Anotações</h5><textarea id="nota" placeholder="Ideias, o que mudar, o que pedir depois…"></textarea></div></aside></div><div class="side">
+<div class="rest" id="rest"><em>Resto da página</em><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:84%"></i><i style="width:40%"></i></div></div></div></div></div><aside class="wing" id="wr"><div class="wb"><h5>Ao vivo</h5><div class="live"><span>Estado</span><b id="lvS">—</b><span>Pontos</span><b id="lvP">0</b><span>Recorde</span><b id="lvB">0</b><span>Tentativa</span><b id="lvT">1</b><span>Quadros/s</span><b id="lvF">—</b><span>Área do jogo</span><b id="lvA">—</b><span>Celular</span><b id="lvZ">—</b></div></div><div class="wb"><h5>Anotações</h5><textarea id="nota" placeholder="Ideias, o que mudar, o que pedir depois…"></textarea></div><div class="wb"><h5>Estados do personagem</h5><div class="states" id="sl"></div></div><div class="wb"><h5>Imagens</h5><div class="gal" id="gal"></div></div><div class="wb"><h5>Paleta de cores <button class="sub" id="palRes">restaurar</button></h5><div class="pal" id="pal"></div></div></aside></div><div class="side">
 <section class="sec"><h4>Ajustes do jogo</h4><div class="gauges" id="ps"></div></section>
-<section class="sec"><h4>Estados do personagem</h4><div class="states" id="sl"></div></section>
 <div class="two">
-<section class="sec"><h4>Imagens</h4><div class="gal" id="gal"></div><h4 style="margin-top:12px">Paleta de cores <button class="sub" id="palRes">restaurar cores</button></h4><div class="pal" id="pal"></div></section>
 <section class="sec"><h4>Palavras-chave</h4><div class="chips" id="tags"></div><h4 style="margin-top:12px">Ações</h4><div class="acts"><button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div><div class="mute" style="margin-top:8px">Os ajustes ficam salvos neste navegador.</div></section>
 </div>
 </div></div>

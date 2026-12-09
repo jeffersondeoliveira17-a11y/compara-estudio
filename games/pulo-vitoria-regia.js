@@ -6,11 +6,13 @@ Studio.register({
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
-    { g: "Sombra", k: "sombra", nome: "Opacidade da sombra (%)", min: 0, max: 100, step: 5, def: 60 },
+    { g: "Sombra", k: "sombra", nome: "Opacidade da sombra (%)", min: 0, max: 300, step: 5, def: 60 },
+    { g: "Sombra", k: "sombraTom", nome: "Tom: 0 claro · 50 azulado · 100 preto", min: 0, max: 100, step: 5, def: 50 },
+    { g: "Sombra", k: "sombraD", nome: "Distância dos pés (px)", min: -10, max: 60, step: 1, def: 3 },
+    { g: "Sombra", k: "sombraC", nome: "Degradê (camadas)", min: 1, max: 8, step: 1, def: 2 },
     { g: "Sombra", k: "sombraL", nome: "Largura da sombra (%)", min: 30, max: 240, step: 5, def: 100 },
     { g: "Sombra", k: "luz", nome: "Luz: −100 esquerda · +100 direita", min: -100, max: 100, step: 5, def: 0 },
     { g: "Sombra", mais: 1, k: "sombraA", nome: "Altura da sombra (%)", min: 30, max: 240, step: 5, def: 100 },
-    { g: "Sombra", mais: 1, k: "sombraD", nome: "Distância dos pés (px)", min: -4, max: 16, step: 1, def: 3 },
     { g: "Pulo", mais: 1, k: "salto", nome: "Tamanho do salto na terra (px)", min: 30, max: 140, step: 5, def: 64 },
     { g: "Pulo", k: "alcance", nome: "Alcance do pulo (px)", min: 90, max: 260, step: 5, def: 160 },
     { g: "Pulo", k: "pulo", nome: "Velocidade do pulo (%)", min: 50, max: 220, step: 5, def: 100 },
@@ -341,7 +343,8 @@ Studio.register({
         if (P.sombra > 0 && pig.st !== "fall" && sp0 && sp0.w) { /* sombra suave em pixels, encolhe quando o sapo está no ar */
           var sfc = Math.max(0.45, 1 - lift / 70), bw = sp0.w * K * 0.34 * sfc, rx = Math.max(4, bw * P.sombraL / 100), ry = Math.max(2, bw * 0.34 * P.sombraA / 100), al = P.sombra / 100, lx = Math.round(-P.luz / 100 * sp0.w * K * 0.3 / 2) * 2, ld = P.sombraD;
           function pe(cx, cy, rx2, ry2, col) { g.fillStyle = col; for (var dy = -ry2; dy < ry2; dy += 2) { var hw = rx2 * Math.sqrt(1 - Math.pow((dy + 1) / ry2, 2)); var x0 = Math.round((cx - hw) / 2) * 2, w2 = Math.max(2, Math.round(hw)); g.fillRect(x0, Math.round((cy + dy) / 2) * 2, w2 * 2, 2); } }
-          pe(px_ + lx, py + ld, rx, ry, "rgba(8,36,64," + (0.13 * al) + ")"); pe(px_ + lx * 0.8, py + ld, rx * 0.66, ry * 0.62, "rgba(8,36,64," + (0.16 * al) + ")");
+          var tm = P.sombraTom / 100, cc = tm < 0.5 ? [8 + (150 - 8) * (0.5 - tm) * 2, 36 + (185 - 36) * (0.5 - tm) * 2, 64 + (205 - 64) * (0.5 - tm) * 2] : [8 * (1 - (tm - 0.5) * 2), 36 * (1 - (tm - 0.5) * 2), 64 * (1 - (tm - 0.5) * 2)], nL = Math.max(1, Math.round(P.sombraC));
+          for (var li = 0; li < nL; li++) { var tt = nL > 1 ? li / (nL - 1) : 0; pe(px_ + lx * (1 - 0.2 * tt), py + ld, rx * (1 - 0.34 * tt), ry * (1 - 0.38 * tt), "rgba(" + Math.round(cc[0]) + "," + Math.round(cc[1]) + "," + Math.round(cc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt) * 2 / nL * al) + ")"); }
         }
         if (sp && sp.img.complete && sp.img.naturalWidth) {
           var sw = sp.w * K, sh = sp.h * K, bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
