@@ -9,7 +9,7 @@ select,button{font:inherit;padding:6px 10px;border:2px solid #102532;border-radi
 #stage{background:#fff8e8;border:2px solid #102532;border-radius:12px;overflow:hidden;margin:0 auto;height:378px;width:390px;max-width:100%}
 #panel{position:fixed;right:0;top:0;bottom:0;width:250px;background:#fff8e8;border-left:2px solid #102532;padding:12px;overflow:auto}
 #panel h3{margin:0 0 8px;font-size:14px}.pr{margin:0 0 10px}.pr label{display:flex;justify-content:space-between;font-size:12px}
-.pr input{width:100%}#panel button{width:100%;margin-top:6px}
+.pr input{width:100%}.sl{margin:0 0 10px;font-size:12px}.sl select{width:100%;margin-top:2px;font-size:12px;padding:4px}.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gal div{background:#4aa2ff;border-radius:6px;text-align:center;font-size:11px;color:#fff;padding:2px}.gal img{image-rendering:pixelated;height:44px;max-width:100%;object-fit:contain}#panel button{width:100%;margin-top:6px}
 @media(max-width:700px){#wrap{margin-right:0}#panel{position:static;width:auto;border:0;border-top:2px solid #102532}}
 </style></head><body>
 <div id="wrap">
@@ -18,9 +18,10 @@ select,button{font:inherit;padding:6px 10px;border:2px solid #102532;border-radi
 <button id="rs">Reiniciar</button></div>
 <div id="stage"></div>
 </div>
-<div id="panel"><h3>Ajustes do jogo</h3><div id="ps"></div>
+<div id="panel"><h3>Ajustes do jogo</h3><div id="ps"></div><h3 style="margin-top:14px">Imagens do jogo</h3><div id="sl"></div><h3 style="margin-top:14px">Galeria</h3><div id="gal"></div>
 <button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div>
 <script src="engine.js"></script>
+<script src="assets/sapos/lista.js"></script>
 <script src="games/modelo.js"></script>
 <script src="games/pega-moedas.js"></script>
 <script src="games/pulo-vitoria-regia.js"></script>
@@ -31,15 +32,20 @@ function cur(){return sel.value}
 function vals(){var d=Studio.games[cur()],s={};try{s=JSON.parse(localStorage.getItem("st_p_"+cur())||"{}")}catch(_){}
  var o={};(d.params||[]).forEach(function(p){o[p.k]=s[p.k]!=null?s[p.k]:p.def});return o}
 function play(){st.style.width=sz.value==="100%"?"100%":sz.value+"px";Studio.start(cur(),st)}
-function panel(){var d=Studio.games[cur()];ps.innerHTML="";if(!d)return;var v=vals();
+function panel(){var d=Studio.games[cur()];ps.innerHTML="";if(!d)return;slotsUI();var v=vals();
  (d.params||[]).forEach(function(p){var r=document.createElement("div");r.className="pr";
   r.innerHTML='<label><span>'+p.nome+'</span><b>'+v[p.k]+'</b></label><input type="range" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" value="'+v[p.k]+'">';
   r.querySelector("input").oninput=function(e){var x=vals();x[p.k]=+e.target.value;localStorage.setItem("st_p_"+cur(),JSON.stringify(x));r.querySelector("b").textContent=e.target.value;play()};
   ps.appendChild(r)})}
+function slotsUI(){var d=Studio.games[cur()],box=document.getElementById("sl");box.innerHTML="";var sv={};try{sv=JSON.parse(localStorage.getItem("st_s_"+cur())||"{}")}catch(_){}
+ (d.slots||[]).forEach(function(s){var w=document.createElement("div");w.className="sl";var o=Studio.assets.map(function(a){return'<option value="'+a.id+'"'+((sv[s.k]||s.def)===a.id?" selected":"")+'>'+a.nome+'</option>'}).join("");
+  w.innerHTML="<b>"+s.nome+"</b><select>"+o+"</select>";w.querySelector("select").onchange=function(e){sv[s.k]=e.target.value;localStorage.setItem("st_s_"+cur(),JSON.stringify(sv));play()};box.appendChild(w)});
+ if(!(d.slots||[]).length)box.textContent="Este jogo não tem imagens para escolher.";
+ var gal=document.getElementById("gal");gal.className="gal";gal.innerHTML=Studio.assets.map(function(a){return'<div><img src="'+a.src+'"><br>'+a.id.replace("sapo-","Sapo ")+"</div>"}).join("")}
 function refresh(){var c=sel.value;sel.innerHTML="";Studio.order.forEach(function(id){var o=document.createElement("option");o.value=id;o.textContent=Studio.games[id].nome;sel.appendChild(o)});if(c&&Studio.games[c])sel.value=c}
 window.StudioUI={refresh:refresh};
 sel.onchange=function(){panel();play()};sz.onchange=play;document.getElementById("rs").onclick=play;
-document.getElementById("df").onclick=function(){localStorage.removeItem("st_p_"+cur());panel();play()};
+document.getElementById("df").onclick=function(){localStorage.removeItem("st_p_"+cur());localStorage.removeItem("st_s_"+cur());panel();play()};
 document.getElementById("cp").onclick=function(){var t=JSON.stringify(vals());(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){prompt("Copie:",t)})};
 refresh();sel.value="vitoria-regia";panel();play();
 })();

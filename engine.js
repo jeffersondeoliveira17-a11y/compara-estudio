@@ -110,6 +110,9 @@
       addScore: function (n) { S.score += n; if (S.score > S.best) { S.best = S.score; try { localStorage.setItem("st_best_" + id, S.best); } catch (_) {} } },
       gameOver: function () { if (S.state === "play") { S.state = "over"; S.overT = 0; } },
     };
+    var sv = {}; try { sv = JSON.parse(localStorage.getItem("st_s_" + id) || "{}"); } catch (_) {}
+    var SL = {}; (def.slots || []).forEach(function (s) { var aid = sv[s.k] || s.def, as = (Studio.assets || []).filter(function (a) { return a.id === aid; })[0]; SL[s.k] = as ? { img: img(as.src), w: as.w, h: as.h, id: aid } : null; });
+    api.slot = function (k) { return SL[k]; };
     var game = def.create(api);
     function reset() { S.score = 0; S.t = 0; S.state = "play"; if (game.reset) game.reset(); }
     function pos(e) { var r = cv.getBoundingClientRect(); inp.x = e.clientX - r.left; inp.y = e.clientY - r.top; }
@@ -163,5 +166,5 @@
     if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
   }
 
-  window.Studio = { register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
+  window.Studio = { assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
 })();
