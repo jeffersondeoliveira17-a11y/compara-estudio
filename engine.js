@@ -188,13 +188,15 @@
     if (S.state !== "play") return;
     var hh = def && def.hud;
     if (hh) { /* ícones próprios do jogo: hud:{ pontos:"assets/x.png", recorde:"assets/y.png" } */
+      /* em cima: o sapinho = número da tentativa; embaixo: a folha = folhas que subiu */
       var a = img(hh.pontos), b = img(hh.recorde);
-      if (a.complete && a.naturalWidth) g.drawImage(a, 24, 22, a.naturalWidth, a.naturalHeight);
-      text(g, S.score, 24 + (a.naturalWidth || 28) + 8, 24, 18 / 7, "#102532");
       var bw = Math.round(b.naturalWidth * 1.5), bh = Math.round(b.naturalHeight * 1.5);
-      if (b.complete && b.naturalWidth) g.drawImage(b, 24, 24 + 26, bw, bh);
-      text(g, S.best, 24 + bw + 8, 24 + 26 + bh / 2 - 7, 14.5 / 7, "#102532", 0, 1);
-      text(g, "TENTATIVA " + (S.tries + 1), 24, 24 + 26 + bh + 8, 1.6, "#102532", 0, 1);
+      if (b.complete && b.naturalWidth) g.drawImage(b, 24, 22, bw, bh);
+      text(g, S.tries + 1, 24 + bw + 8, 22 + bh / 2 - 7, 14.5 / 7, "#102532", 0, 1);
+      var ay = 22 + bh + 6;
+      if (a.complete && a.naturalWidth) g.drawImage(a, 24, ay, a.naturalWidth, a.naturalHeight);
+      text(g, S.score, 24 + (a.naturalWidth || 28) + 8, ay + 2, 18 / 7, "#102532");
+      text(g, "RECORDE " + S.best, 24, ay + Math.max(a.naturalHeight || 20, 18) + 12, 1.6, "#102532", 0, 1);
       return;
     }
     coin(g, 24 + 11, 24 + 9, 10);
