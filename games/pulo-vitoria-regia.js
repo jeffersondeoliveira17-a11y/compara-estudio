@@ -28,13 +28,12 @@ Studio.register({
     { g: "Céu", mais: 1, k: "nuvemVel", nome: "Nuvens: velocidade (px/s)", min: 2, max: 40, step: 1, def: 9 },
     { g: "Céu", mais: 1, k: "nuvemTam", nome: "Nuvens: tamanho (%)", min: 50, max: 300, step: 10, def: 100 },
     { g: "Cenário", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
-    { g: "Cenário", mais: 1, k: "ilhas", nome: "Ilhas-obstáculo no rio (%)", min: 0, max: 100, step: 5, def: 80 },
-    { g: "Cenário", mais: 1, k: "pedra", nome: "Pedra a cada N fileiras", min: 4, max: 30, step: 1, def: 10 },
+    { g: "Cenário", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
   ],
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
-  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura e obstáculo)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "sprite:stone", nome: "Ilha de descanso (zona segura)", sprite: "stone" }, { src: "assets/nuvem-pixel-1.svg", nome: "Nuvem 1" }, { src: "assets/nuvem-pixel-2.svg", nome: "Nuvem 2" }, { src: "assets/nuvem-pixel-3.svg", nome: "Nuvem 3" }, { src: "assets/nuvem-pixel-4.svg", nome: "Nuvem 4" }],
+  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/nuvem-pixel-1.svg", nome: "Nuvem 1" }, { src: "assets/nuvem-pixel-2.svg", nome: "Nuvem 2" }, { src: "assets/nuvem-pixel-3.svg", nome: "Nuvem 3" }, { src: "assets/nuvem-pixel-4.svg", nome: "Nuvem 4" }],
   slots: [
     { k: "parado", nome: "Sapo parado (subindo)", def: "sapo-5" },
     { k: "pulando", nome: "Sapo pulando", def: "sapo-7" },
@@ -101,12 +100,9 @@ Studio.register({
     }
     var PADS = [], FAKES = [], i;
     for (i = 0; i < 8; i++) { PADS.push(padSprite(i, false)); FAKES.push(padSprite(i, true)); }
-    var STONE = mk(52, 28), stI = api.img("assets/isla-1.png"); /* zona segura = a ilha */
-    function fillStone() { var x = STONE.getContext("2d"); x.clearRect(0, 0, 52, 28); x.imageSmoothingEnabled = false; x.drawImage(stI, 0, 0, 52, 28); var t = api.tint(STONE); if (t !== STONE) { x.clearRect(0, 0, 52, 28); x.drawImage(t, 0, 0); } }
-    if (stI.complete && stI.naturalWidth) fillStone(); else stI.addEventListener("load", fillStone);
-    Studio._sprites = { real: PADS[0], fake: FAKES[0], stone: STONE };
-    var oR = api.ovSprite("sprite:real", 32, 22), oF = api.ovSprite("sprite:fake", 32, 22), oS = api.ovSprite("sprite:stone", 52, 28);
-    PADS = oR ? PADS.map(function () { return oR; }) : PADS.map(api.tint); FAKES = oF ? FAKES.map(function () { return oF; }) : FAKES.map(api.tint); STONE = oS || STONE;
+    Studio._sprites = { real: PADS[0], fake: FAKES[0] };
+    var oR = api.ovSprite("sprite:real", 32, 22), oF = api.ovSprite("sprite:fake", 32, 22);
+    PADS = oR ? PADS.map(function () { return oR; }) : PADS.map(api.tint); FAKES = oF ? FAKES.map(function () { return oF; }) : FAKES.map(api.tint);
     /* água: textura de riscos em diagonal, como o céu da referência */
     var TILE = mk(160, 160), tg = TILE.getContext("2d"), tr = rng(11);
     for (i = 0; i < 70; i++) { var tx = tr() * 160, ty = tr() * 160, l = 8 + tr() * 16; tg.fillStyle = tr() < 0.5 ? "rgba(255,255,255,.16)" : "rgba(8,120,160,.14)"; for (var s = 0; s < l; s += 2) tg.fillRect(Math.round((tx + s * 0.5) % 160), Math.round((ty + s) % 160), 2, 2); }
@@ -175,7 +171,7 @@ Studio.register({
     function band(b) { /* ilhas-obstáculo acima da lagoa inicial: no máximo uma por faixa */
       if (isl[b]) return isl[b];
       var R = rng(seed * 13 + b * 811), cy = -(b + 0.5) * BH, o = [];
-      if (cy < STOP - 90 && R() < P.ilhas / 100) { var k = 0; o.push({ x: 50 + R() * (W - 100), y: cy + (R() - .5) * 50, k: k, w: ISZ[k][0] * CELL, h: ISZ[k][1] * CELL }); }
+      if (cy < STOP - 90 && R() < P.ilhas / 100) { var k = 0; var ix0 = 50 + R() * (W - 100), iy0 = cy + (R() - .5) * 50; o.push({ x: ix0, y: iy0, k: k, w: ISZ[k][0] * CELL, h: ISZ[k][1] * CELL, pad: { x: ix0, y: iy0 - 4, type: "stone", st: "idle", t: 0, v: 0, r: Math.max(1, Math.round(-iy0 / ROWH)) } }); }
       return (isl[b] = o);
     }
     function blocked(x, y) {
@@ -200,7 +196,7 @@ Studio.register({
         var n = rows.length, R = rng(seed * 31 + n * 977), items = [], rj = R() * 2 - 1, u = R(), dir = n % 2 ? 1 : -1, spd = 0.8 + R() * 0.4, inf = { mode: "wrap", a: 0, b: W, fix: 0 };
         if (n === 0) items.push({ x: SLEFT + 97.6 * CELL, y: 0, type: "start", st: "idle", t: 0, v: 0, r: 0 });
         else {
-          var stone = n % P.pedra === 0;
+          var stone = false;
           if (stone) { var sx = W / 2 + (R() - .5) * 120; for (var tr = 0; tr < 12 && blocked(sx, -n * ROWH); tr++) sx = 40 + R() * (W - 80); items.push({ x: sx, y: -n * ROWH, type: "stone", st: "idle", t: 0, v: 0, r: n }); }
           else {
             var sg = segOf(-n * ROWH); if (n <= 3) inf.fix = [0, 1, 2, 1][n];
@@ -228,6 +224,7 @@ Studio.register({
     function padsNear(y0, y1) { /* mundo: y0 < y1 */
       var out = [], r0 = Math.max(0, Math.floor(-y1 / ROWH) - 1), r1 = Math.ceil(-y0 / ROWH) + 1;
       for (var r = r0; r <= r1; r++) row(r).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); } out.push(p); });
+      for (var bb2 = Math.max(0, Math.floor(-y1 / BH) - 1); bb2 <= Math.floor(-y0 / BH) + 1; bb2++) band(bb2).forEach(function (o) { if (o.pad && o.pad.y >= y0 - 40 && o.pad.y <= y1 + 40) out.push(o.pad); }); /* a ilha é zona segura: dá para pousar nela */
       return out;
     }
 
@@ -258,7 +255,7 @@ Studio.register({
       if (p.type === "fake") { p.st = "wob"; p.t = 0; }
     }
 
-    Studio._dbg = { cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       reset: reset,
       onDown: function (sx, sy) {
@@ -333,8 +330,8 @@ Studio.register({
         /* folhas e pedras */
         var list = padsNear(cam - 40, cam + H + 40).slice().sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (p) {
-          if (p.st === "gone" || p.type === "start" || p.dp === 0) return;
-          var sx = p.x, sy = p.y - cam, spr = p.type === "stone" ? STONE : (p.type === "fake" ? FAKES[p.v] : PADS[p.v]);
+          if (p.st === "gone" || p.type === "start" || p.type === "stone" || p.dp === 0) return;
+          var sx = p.x, sy = p.y - cam, spr = p.type === "fake" ? FAKES[p.v] : PADS[p.v];
           var sc = SC * P.folha / 100 * (p.z != null ? 1 + p.z * P.folhaVar / 100 : 1), a = 1, off = 0;
           if (p.dp < 1) { var ud = 1 - p.dp; sc *= 1 - ud * 0.4; a *= 1 - ud; sy += ud * 8; }
           if (p.born != null && clock - p.born < 0.4) { var gu = (clock - p.born) / 0.4; sc *= 0.3 + 0.7 * gu; a *= gu; }
