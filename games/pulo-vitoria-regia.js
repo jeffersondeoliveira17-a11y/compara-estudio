@@ -73,20 +73,32 @@ Studio.register({
     /* água: textura de riscos em diagonal, como o céu da referência */
     var TILE = mk(160, 160), tg = TILE.getContext("2d"), tr = rng(11);
     for (i = 0; i < 70; i++) { var tx = tr() * 160, ty = tr() * 160, l = 8 + tr() * 16; tg.fillStyle = tr() < 0.5 ? "rgba(255,255,255,.16)" : "rgba(8,120,160,.14)"; for (var s = 0; s < l; s += 2) tg.fillRect(Math.round((tx + s * 0.5) % 160), Math.round((ty + s) % 160), 2, 2); }
+    var GRASS = mk(160, 160), gg = GRASS.getContext("2d"), gr2 = rng(5);
+    gg.fillStyle = "#4CC54C"; gg.fillRect(0, 0, 160, 160);
+    for (i = 0; i < 160; i++) { var gx = gr2() * 160, gy = gr2() * 160, ln = 4 + gr2() * 8, lt = gr2() < 0.55; gg.fillStyle = lt ? "#8CEB5C" : "#2F9E4C"; for (var q = 0; q < ln; q += 2) gg.fillRect(Math.round((gx + q * 0.5) % 160), Math.round((gy + q) % 160), 2, 2); }
     var LEAF = api.img("assets/folhagem.png"), PIG = api.img("assets/porco-azul.png");
 
     /* ---------- fase (gerada fileira a fileira) ---------- */
-    var rows = [], BANK = 26;
-    function bankW(y, side) { return BANK + Math.round((Math.sin(y * 0.045 + side * 2 + seed % 7) * 6 + Math.sin(y * 0.11 + side) * 3) / 4) * 4; }
+    var rows = [], WMIN = Math.max(210, W * 0.58), WMAX = W - 64, PH = rng(seed)(), P1 = PH * 6, P2 = PH * 17, P3 = PH * 11;
+    function q4(v) { return Math.round(v / 4) * 4; }
+    /* margens da lagoa: a largura e o formato mudam conforme sobe */
+    function chan(y) {
+      var wf = 0.5 + 0.5 * (0.65 * Math.sin(y / 190 + P1) + 0.35 * Math.sin(y / 77 + P2));
+      var w = WMIN + (WMAX - WMIN) * wf, cm = Math.max(0, Math.min(46, (W - w) / 2 - 10)), c = W / 2 + Math.sin(y / 310 + P3) * cm;
+      var jl = Math.sin(y * 0.061 + P1) * 6 + Math.sin(y * 0.17 + P2) * 3, jr = Math.sin(y * 0.053 + P2) * 6 + Math.sin(y * 0.19 + P3) * 3;
+      return { L: Math.max(8, q4(c - w / 2 + jl)), R: Math.min(W - 8, q4(c + w / 2 + jr)) };
+    }
+    function cliffAmt(y, s) { return 0.5 + 0.5 * Math.sin(y * 0.021 + s * 3 + P2) * Math.cos(y * 0.007 + P1); }
     function row(r) {
       while (rows.length <= r) {
-        var n = rows.length, R = rng(seed * 31 + n * 977), prev = rows[n - 1], items = [], lo = BANK + 54, hi = W - BANK - 54;
-        var pathX = n === 0 ? W / 2 : Math.max(lo, Math.min(hi, prev.pathX + (R() * 2 - 1) * P.zig));
-        var stone = n === 0 || n % P.pedra === 0;
-        if (stone) items.push({ x: n === 0 ? W / 2 : pathX, y: -n * ROWH, type: "stone", st: "idle", t: 0, v: 0, r: n });
+        var n = rows.length, R = rng(seed * 31 + n * 977), prev = rows[n - 1], items = [], ch = chan(-n * ROWH), lo = ch.L + 46, hi = ch.R - 46;
+        var pathX = n === 0 ? W / 2 : Math.max(lo, Math.min(hi, Math.max(prev.pathX - P.zig, Math.min(prev.pathX + P.zig, prev.pathX + (R() * 2 - 1) * P.zig))));
+        var stone = n % P.pedra === 0;
+        if (n === 0) items.push({ x: W / 2, y: 0, type: "start", st: "idle", t: 0, v: 0, r: 0 });
+        else if (stone) items.push({ x: pathX, y: -n * ROWH, type: "stone", st: "idle", t: 0, v: 0, r: n });
         else {
           items.push({ x: pathX, y: -n * ROWH + (R() - .5) * 10, type: "real", st: "idle", t: 0, v: Math.floor(R() * 8), r: n });
-          var extra = 1 + Math.floor(R() * 2);
+          var extra = 1 + Math.floor(R() * 2) + (hi - lo > 190 ? 1 : 0);
           for (var e = 0; e < extra; e++) {
             var x = lo + R() * (hi - lo), ok = true;
             items.forEach(function (o) { if (Math.abs(o.x - x) < 62) ok = false; });
@@ -135,7 +147,7 @@ Studio.register({
         if (pig.st !== "idle") return;
         var wx = sx, wy = sy + cam, best = null, bd = 60;
         padsNear(wy - 90, wy + 90).forEach(function (p) {
-          if (p === pig.on || p.st === "gone" || p.st === "sink") return;
+          if (p === pig.on || p.type === "start" || p.st === "gone" || p.st === "sink") return;
           var d = Math.hypot((p.x - wx) * 0.8, (p.y - wy) * 1.3); if (d < bd) { bd = d; best = p; }
         });
         if (best && Math.hypot(best.x - pig.x, best.y - pig.y) <= P.alcance) jumpTo(best);
@@ -168,28 +180,46 @@ Studio.register({
         g.fillStyle = gr; g.fillRect(0, 0, W, H);
         var oy = -((cam * 0.9) % 160 + 160) % 160;
         for (var yy = oy - 160; yy < H; yy += 160) for (var xx = 0; xx < W; xx += 160) g.drawImage(TILE, xx, yy);
-        /* margens de grama onduladas */
-        for (var s = 0; s < 2; s++) {
-          for (var y = -8; y < H + 8; y += 4) {
-            var wy = y + cam, bw = bankW(wy, s), x0 = s ? W - bw : 0;
-            g.fillStyle = "#3FAE4C"; g.fillRect(s ? x0 : 0, y, bw, 4);
-            g.fillStyle = "#6FE05A"; g.fillRect(s ? x0 + 4 : bw - 12, y, 8, 4);
-            g.fillStyle = "#2C7F46"; g.fillRect(s ? x0 : bw - 4, y, 4, 4);
-            if (Math.floor(wy / 4) % 5 === 0) { g.fillStyle = "#B8F56A"; g.fillRect(s ? x0 + 8 : bw - 16, y, 4, 4); }
-          }
-          /* flores e folhagens fixas no mundo */
-          for (var k = Math.floor(cam / 130) - 1; k < Math.floor((cam + H) / 130) + 2; k++) {
-            var R = rng(k * 131 + s * 17 + seed % 97), fy = k * 130 + R() * 60 - cam, bwk = bankW(k * 130 + cam * 0, s);
-            if (R() < 0.7) { var lw = 30, lh = Math.round(30 * LEAF.naturalHeight / (LEAF.naturalWidth || 1)); if (LEAF.complete && LEAF.naturalWidth) g.drawImage(LEAF, s ? W - bwk - 6 : bwk - lw + 6 - 8 + 8 * (1), fy, lw, lh); }
-            var fx0 = s ? W - bwk + 8 + R() * 6 : bwk - 22 - R() * 6; g.fillStyle = "#fff"; g.fillRect(fx0, fy + 36, 4, 4); g.fillStyle = "#FFE24A"; g.fillRect(fx0 + 1, fy + 37, 2, 2);
-          }
+        /* margens: grama com textura de riscos, rocha e espuma */
+        g.save(); g.translate(0, -cam);
+        var GP = g.createPattern(GRASS, "repeat"), y0 = Math.floor((cam - 8) / 4) * 4, y1 = cam + H + 8, wy;
+        function shore(left, e, wy2, cl) {
+          var cw = cl > 0.42 ? 4 + Math.round((cl - 0.42) * 14) * 4 / 4 : 0; cw = Math.min(12, Math.round(cw / 4) * 4);
+          var xs = left ? e - 2 : e + 2;
+          if (cw) for (var j = 0; j < cw; j += 4) { g.fillStyle = j === 0 ? "#C98F5E" : (j === 4 ? "#86554A" : "#4F3248"); g.fillRect(left ? xs - 4 - j : xs + j, wy2, 4, 4); if ((wy2 / 4) % 3 === 0 && j === 0) { g.fillStyle = "#E6B27A"; g.fillRect(left ? xs - 3 : xs + 1, wy2, 2, 2); } }
+          g.fillStyle = "#B6F56A"; g.fillRect(left ? xs - cw - 4 : xs + cw, wy2, 4, 4);
+          g.fillStyle = "#2C7F46"; g.fillRect(left ? xs - cw - 6 : xs + cw + 4, wy2, 2, 4);
+          g.fillStyle = "#fff"; g.fillRect(left ? e - 2 : e, wy2, 2, 4);
         }
+        for (wy = y0; wy < y1; wy += 4) {
+          var c = chan(wy); g.fillStyle = GP; g.fillRect(0, wy, c.L, 4); g.fillRect(c.R, wy, W - c.R, 4);
+          if (wy < -10) { shore(true, c.L, wy, cliffAmt(wy, 0)); shore(false, c.R, wy, cliffAmt(wy, 1)); }
+        }
+        /* margem de baixo: onde o porquinho começa */
+        var c0 = chan(-14);
+        for (var x = 0; x < W; x += 4) {
+          var top = q4(-14 + Math.sin(x * 0.045) * 5 + Math.sin(x * 0.12 + 1) * 3);
+          if (top > y1) continue; g.fillStyle = GP; g.fillRect(x, top + 8, 4, y1 - top);
+          if (x >= c0.L && x < c0.R) { g.fillStyle = "#86554A"; g.fillRect(x, top, 4, 6); g.fillStyle = "#C98F5E"; g.fillRect(x, top, 4, 2); g.fillStyle = "#4F3248"; g.fillRect(x, top + 6, 4, 2); g.fillStyle = "#fff"; g.fillRect(x, top - 2, 4, 2); g.fillStyle = "#B6F56A"; g.fillRect(x, top + 8, 4, 3); }
+        }
+        /* flores e folhagens */
+        function flor(x, y, c1) { g.fillStyle = c1; g.fillRect(x + 2, y, 2, 6); g.fillRect(x, y + 2, 6, 2); g.fillStyle = "#fff6c8"; g.fillRect(x + 2, y + 2, 2, 2); }
+        for (var kk = Math.floor((cam - 40) / 90); kk < Math.floor((cam + H) / 90) + 1; kk++) {
+          var R2 = rng(kk * 523 + seed % 997), yy2 = kk * 90 + R2() * 70, ch = chan(yy2), lw = Math.round(30 * (LEAF.naturalHeight || 38) / (LEAF.naturalWidth || 44));
+          for (var sd = 0; sd < 2; sd++) {
+            var wid = sd ? W - ch.R : ch.L, fxp = sd ? ch.R + 10 + R2() * Math.max(0, wid - 24) : 4 + R2() * Math.max(0, wid - 24), cols = ["#FFE24A", "#fff", "#FF9A3C"];
+            var cl2 = cols[Math.floor(R2() * 3)], rl = R2();
+            if (yy2 < -30 && wid > 26) { flor(Math.round(fxp), Math.round(yy2), cl2); if (rl < 0.5 && wid > 40 && LEAF.complete && LEAF.naturalWidth) g.drawImage(LEAF, Math.round(sd ? ch.R + 8 + R2() * (wid - 44) : 4 + R2() * (wid - 44)), Math.round(yy2 + 12), 30, lw); }
+          }
+          if (yy2 > 10 && yy2 < 220) { var fxx = R2() * (W - 8); flor(Math.round(fxx), Math.round(yy2 + 14), "#FFE24A"); if (R2() < 0.35 && LEAF.complete && LEAF.naturalWidth) g.drawImage(LEAF, Math.round(R2() * (W - 40)), Math.round(yy2 + 24), 34, Math.round(34 * LEAF.naturalHeight / LEAF.naturalWidth)); }
+        }
+        g.restore();
         /* ondulações */
         fx.forEach(function (f) { if (f.k !== "r") return; var u = f.t / 0.9, rr = (f.big ? 46 : 28) * u + 6; g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - u)) + ")"; g.lineWidth = 2; g.beginPath(); g.ellipse(f.x, f.y - cam, rr, rr * 0.45, 0, 0, 7); g.stroke(); });
         /* folhas e pedras */
         var list = padsNear(cam - 40, cam + H + 40).slice().sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (p) {
-          if (p.st === "gone") return;
+          if (p.st === "gone" || p.type === "start") return;
           var sx = p.x, sy = p.y - cam, spr = p.type === "stone" ? STONE : (p.type === "fake" ? FAKES[p.v] : PADS[p.v]);
           var sc = SC, a = 1, off = 0;
           if (p.st === "wob") off = Math.sin(p.t * 60) * 1.5;
