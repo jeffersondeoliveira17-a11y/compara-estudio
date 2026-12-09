@@ -23,35 +23,39 @@ Studio.register({
 
     /* ---------- arte (pixel art gerada por código) ---------- */
     function padSprite(variant, fake) {
-      var w = 30, h = 20, c = mk(w, h), g = c.getContext("2d"), cx = 15, cy = 9, a = 13.5, b = 8, na = variant / 8 * Math.PI * 2;
-      var d = Math.max(0, Math.min(1, P.dica / 100));
-      function mix(c1, c2, t) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(c1[i] + (c2[i] - c1[i]) * t); }).join(",") + ")"; }
-      var base = [76, 200, 74], light = [150, 240, 104], dark = [38, 150, 70], lip = [22, 100, 62], line = [18, 74, 52];
-      var fbase = [150, 190, 70], flight = [214, 226, 110], fdark = [120, 130, 50];
+      /* vitória-régia em pixel art: fatias radiais claras/escuras, entalhe e contorno verde-escuro */
+      var w = 32, h = 22, c = mk(w, h), g = c.getContext("2d"), cx = 16, cy = 10, a = 14.5, b = 9.5, na = variant / 8 * Math.PI * 2 + 0.3;
+      var d = Math.max(0, Math.min(1, P.dica / 100)), N = 8, TAU = Math.PI * 2, RR = rng(variant * 13 + 5);
+      var T = [[218, 249, 114], [177, 223, 76], [124, 191, 46], [93, 165, 46]], F = [[226, 226, 128], [196, 200, 86], [160, 162, 62], [128, 120, 50]];
+      var OUT = [6, 45, 27], DEEP = [42, 121, 55], bias = [], i;
+      for (i = 0; i < N; i++) bias.push(Math.floor(RR() * 3));
+      function col(t) { var base = T[t]; if (!fake) return base; var f = F[t]; return [base[0] + (f[0] - base[0]) * d, base[1] + (f[1] - base[1]) * d, base[2] + (f[2] - base[2]) * d]; }
+      function rgb(v) { return "rgb(" + v.map(Math.round) + ")"; }
       function inside(x, y, yo) {
         var dx = (x + .5 - cx) / a, dy = (y + .5 - cy - (yo || 0)) / b;
         if (dx * dx + dy * dy > 1) return false;
-        var ang = Math.atan2(dy, dx), da = Math.abs(((ang - na + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-        return !(da < 0.2 && dx * dx + dy * dy > 0.04); /* entalhe da folha */
+        var ang = Math.atan2(dy, dx), da = Math.abs(((ang - na + Math.PI * 3) % TAU) - Math.PI);
+        return !(da < 0.22 && dx * dx + dy * dy > 0.03);
       }
       for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
         var top = inside(x, y, 0), under = inside(x, y, 2);
         if (!top && !under) continue;
-        if (!top) { px(g, x, y, "rgb(" + lip + ")"); continue; }
-        var edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
-        if (edge) { px(g, x, y, "rgb(" + line + ")"); continue; }
-        var dx = (x + .5 - cx) / a, dy = (y + .5 - cy) / b, k = dx * -0.5 + dy * -0.9, r = Math.sqrt(dx * dx + dy * dy);
-        var cb = base, cl = light, cd = dark; if (fake) { cb = [base[0] + (fbase[0] - base[0]) * d, base[1] + (fbase[1] - base[1]) * d, base[2] + (fbase[2] - base[2]) * d]; cl = [light[0] + (flight[0] - light[0]) * d, light[1] + (flight[1] - light[1]) * d, light[2] + (flight[2] - light[2]) * d]; cd = [dark[0] + (fdark[0] - dark[0]) * d, dark[1] + (fdark[1] - dark[1]) * d, dark[2] + (fdark[2] - dark[2]) * d]; }
-        var col = k > 0.45 && r > 0.35 ? cl : (dy > 0.45 ? cd : cb);
-        var ang = Math.atan2(dy, dx); /* nervuras */
-        if (r > 0.22 && r < 0.92 && Math.abs(((ang * 8 / Math.PI) % 2 + 2) % 2 - 1) > 0.88) col = (col === cl ? cb : cd);
-        if (((x * 3 + y * 5) % 11) === 0 && k > 0) col = cl; /* riscado do desenho à mão */
-        px(g, x, y, typeof col === "string" ? col : "rgb(" + col.map(Math.round) + ")");
+        if (!top) { px(g, x, y, rgb(DEEP)); continue; }
+        if (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) { px(g, x, y, rgb(OUT)); continue; }
+        var dx = (x + .5 - cx) / a, dy = (y + .5 - cy) / b, r = Math.sqrt(dx * dx + dy * dy), ang = Math.atan2(dy, dx);
+        var u = (((ang - na) % TAU) + TAU) % TAU / TAU * N, wi = Math.floor(u), f2 = u - wi;
+        var t = [2, 1, 2, 3, 1, 2, 3, 1][(wi + bias[wi]) % 8];
+        if (f2 > 0.55) t = Math.max(0, t - 1);
+        if (r > 0.82 && dy < 0) t = Math.max(0, t - 1);
+        if (dy > 0.55 && r > 0.7) t = Math.min(3, t + 1);
+        var out = col(t);
+        if (f2 < 0.09 && r > 0.15) out = col(3);
+        if (r < 0.12) out = DEEP;
+        px(g, x, y, rgb(out));
       }
-      if (fake && d > 0.35) { /* rachadura e mancha */
-        g.fillStyle = "rgba(110,70,30," + (0.35 + d * 0.5) + ")";
-        var rr = rng(variant * 7 + 3), i;
-        for (i = 0; i < 4; i++) g.fillRect(9 + Math.floor(rr() * 12), 5 + Math.floor(rr() * 7), 1 + (i % 2), 1);
+      if (fake && d > 0.3) {
+        g.fillStyle = "rgba(110,70,30," + (0.4 + d * 0.5) + ")"; var rr = rng(variant * 7 + 3), q;
+        for (q = 0; q < 4; q++) g.fillRect(9 + Math.floor(rr() * 14), 5 + Math.floor(rr() * 9), 1 + (q % 2), 1);
       }
       return c;
     }
@@ -70,7 +74,7 @@ Studio.register({
     }
     var PADS = [], FAKES = [], i;
     for (i = 0; i < 8; i++) { PADS.push(padSprite(i, false)); FAKES.push(padSprite(i, true)); }
-    var STONE = stoneSprite();
+    var STONE = stoneSprite(); Studio._sprites = { real: PADS, fake: FAKES, stone: STONE };
     /* água: textura de riscos em diagonal, como o céu da referência */
     var TILE = mk(160, 160), tg = TILE.getContext("2d"), tr = rng(11);
     for (i = 0; i < 70; i++) { var tx = tr() * 160, ty = tr() * 160, l = 8 + tr() * 16; tg.fillStyle = tr() < 0.5 ? "rgba(255,255,255,.16)" : "rgba(8,120,160,.14)"; for (var s = 0; s < l; s += 2) tg.fillRect(Math.round((tx + s * 0.5) % 160), Math.round((ty + s) % 160), 2, 2); }
@@ -119,7 +123,7 @@ Studio.register({
           var extra = 1 + Math.floor(R() * 2) + (hi - lo > 190 ? 1 : 0);
           for (var e = 0; e < extra; e++) {
             var x = lo + R() * (hi - lo), ok = true;
-            items.forEach(function (o) { if (Math.abs(o.x - x) < 62) ok = false; }); if (!freeSpot(x, -n * ROWH)) ok = false;
+            items.forEach(function (o) { if (Math.abs(o.x - x) < 70) ok = false; }); if (!freeSpot(x, -n * ROWH)) ok = false;
             if (ok) items.push({ x: x, y: -n * ROWH + (R() - .5) * 14, type: R() * 100 < P.falsas ? "fake" : "real", st: "idle", t: 0, v: Math.floor(R() * 8), r: n });
           }
         }
