@@ -29,7 +29,7 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .tb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .live{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px}.live span{color:var(--mid);font-size:9px;letter-spacing:.12em;text-transform:uppercase;align-self:center}.live b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
 .wing textarea{width:100%;min-height:84px;resize:vertical;border:1px solid #d8d1c0;border-radius:10px;background:#fff;padding:7px 9px;font:inherit;font-size:11px;color:var(--ink)}
-.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.lib{max-height:230px;overflow:auto;padding-right:2px;display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
 .lib button{padding:4px;border-radius:10px;border-color:#d8d1c0;background:#fff;height:42px;display:flex;align-items:center;justify-content:center}
 .lib img{max-width:100%;max-height:100%;image-rendering:pixelated}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 14px;border-radius:999px;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}.toast.on{opacity:1}
@@ -82,7 +82,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height
 input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);border:0;border-radius:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--ink2);border-radius:999px;padding:3px 11px;font-size:10px;letter-spacing:.05em}
-.pal{display:flex;gap:6px;flex-wrap:nowrap}
+.pal{display:flex;gap:8px 6px;flex-wrap:wrap}.pal input{-webkit-appearance:none;appearance:none;width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;display:block;margin:0 auto 3px}.pal input::-webkit-color-swatch-wrapper{padding:0}.pal input::-webkit-color-swatch{border:0;border-radius:50%}.pal input::-moz-color-swatch{border:0;border-radius:50%}.pal div.ch input{box-shadow:0 0 0 2px var(--ink)}.sub{float:right;border:0;background:var(--line);border-radius:6px;padding:1px 7px;font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--ink2)}.lib button.sel{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}.lib button.ov{background:#fff7d6}.lacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.lacts button{padding:3px 8px;font-size:10px}.lname{font-size:10px;color:var(--ink2);margin-top:7px;min-height:12px}.lhead{grid-column:1/-1;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--mid);margin-top:2px}
 .pal div{text-align:center;font-size:7px;min-width:36px;letter-spacing:.06em;color:var(--mid)}
 .pal span{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;border:1px solid var(--line)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}.acts button{padding:5px 11px;font-size:11px}
@@ -105,18 +105,19 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 <button class="tb" id="tShot" title="Salvar uma imagem da tela do jogo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Captura</span></button>
 <button class="tb" id="tGrid" title="Mostrar a grade de pixels"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16M8 4v16M16 4v16M4 8h16M4 16h16"/></svg><span>Grade</span></button>
 <button class="tb" id="tFull" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tela cheia</span></button>
-</div></div><div class="wb"><h5>Biblioteca · toque para copiar</h5><div class="lib" id="lib"></div></div></aside><div class="mid" id="mid"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
+</div></div><div class="wb"><h5>Biblioteca do jogo</h5><div class="lib" id="lib"></div><div class="lname" id="lname">Toque numa imagem para trocar.</div><div class="lacts"><button id="lUp">+ Subir SVG/PNG</button><button id="lRep" disabled>Substituir</button><button id="lRes" disabled>Restaurar</button><button id="lCp" disabled>Copiar caminho</button><button id="lOther">Outros jogos</button></div><input type="file" id="lFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" style="display:none"></div></aside><div class="mid" id="mid"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
 <div class="screen" id="screen"><div class="sbar" id="sbar"><span>9:41</span><span>●●● ▮</span></div>
 <div id="stage"></div>
 <div class="rest" id="rest"><em>Resto da página</em><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:84%"></i><i style="width:40%"></i></div></div></div></div></div><aside class="wing" id="wr"><div class="wb"><h5>Ao vivo</h5><div class="live"><span>Estado</span><b id="lvS">—</b><span>Pontos</span><b id="lvP">0</b><span>Recorde</span><b id="lvB">0</b><span>Tentativa</span><b id="lvT">1</b><span>Quadros/s</span><b id="lvF">—</b><span>Área do jogo</span><b id="lvA">—</b><span>Celular</span><b id="lvZ">—</b></div></div><div class="wb"><h5>Anotações</h5><textarea id="nota" placeholder="Ideias, o que mudar, o que pedir depois…"></textarea></div></aside></div><div class="side">
 <section class="sec"><h4>Ajustes do jogo</h4><div class="gauges" id="ps"></div></section>
 <section class="sec"><h4>Estados do personagem</h4><div class="states" id="sl"></div></section>
 <div class="two">
-<section class="sec"><h4>Imagens</h4><div class="gal" id="gal"></div><h4 style="margin-top:12px">Paleta de cores</h4><div class="pal" id="pal"></div></section>
+<section class="sec"><h4>Imagens</h4><div class="gal" id="gal"></div><h4 style="margin-top:12px">Paleta de cores <button class="sub" id="palRes">restaurar cores</button></h4><div class="pal" id="pal"></div></section>
 <section class="sec"><h4>Palavras-chave</h4><div class="chips" id="tags"></div><h4 style="margin-top:12px">Ações</h4><div class="acts"><button id="cp">Copiar valores</button><button id="df">Voltar ao padrão</button></div><div class="mute" style="margin-top:8px">Os ajustes ficam salvos neste navegador.</div></section>
 </div>
 </div></div>
 
+<script src="assets-data.js"></script>
 <script src="engine.js"></script>
 <script src="assets/sapos/lista.js"></script>
 <script src="games/modelo.js"></script>
@@ -152,7 +153,7 @@ function fitPhone(){
  phone.style.transform="translateX(-50%) scale("+k+")";fit.style.width=Math.round(pw*k)+"px";fit.style.height=Math.round(ph*k)+"px";
  var z=$("lvZ");if(z)z.textContent=Math.round(k*100)+"%";var a=$("lvA");if(a)a.textContent=st.offsetWidth+" × "+st.offsetHeight}
 window.addEventListener("resize",fitPhone);
-function play(){Studio.start(cur(),st);fitPhone()}
+function play(){Studio.start(cur(),st);fitPhone();if(window.libUI)setTimeout(libUI,60)}
 function panel(){var d=Studio.games[cur()];ps.innerHTML="";if(!d)return;var v=vals();var gr={},ord=[];
  (d.params||[]).forEach(function(p){var n=p.g||"Ajustes";if(!gr[n]){gr[n]=[];ord.push(n)}gr[n].push(p)});
  var op={};try{op=JSON.parse(localStorage.getItem("st_more_"+cur())||"{}")}catch(_){}
@@ -169,22 +170,31 @@ function panel(){var d=Studio.games[cur()];ps.innerHTML="";if(!d)return;var v=va
    bt.onclick=function(){op[n]=!op[n];localStorage.setItem("st_more_"+cur(),JSON.stringify(op));set();fitSide()};set();h.appendChild(bt)}});
  slotsUI();
  $("tags").innerHTML=(d.tags||[]).map(function(t){return'<span class="chip">'+t+'</span>'}).join("")||'<span class="mute">—</span>';
- $("pal").innerHTML=(d.paleta||[]).map(function(c){return'<div><span style="background:'+c.c+'"></span>'+c.n+'<br>'+c.c.replace("#","").toUpperCase()+'</div>'}).join("")||'<span class="mute">—</span>'}
+ palUI(d)}
+function palUI(d){var pv={};try{pv=JSON.parse(localStorage.getItem("st_pal_"+cur())||"{}")}catch(_){}
+ var box=$("pal");box.innerHTML="";
+ (d.paleta||[]).forEach(function(c){var v=pv[c.n]||c.c,w=document.createElement("div");w.className=v.toLowerCase()!==c.c.toLowerCase()?"ch":"";
+  w.innerHTML='<input type="color" value="'+v+'" title="Clique para trocar a cor · original '+c.c.toUpperCase()+'">'+c.n+'<br><span class="hx" style="display:inline;border:0;width:auto;height:auto;margin:0">'+v.replace("#","").toUpperCase()+'</span>';
+  var inp=w.querySelector("input"),t;
+  inp.oninput=function(){clearTimeout(t);var val=inp.value;t=setTimeout(function(){var x={};try{x=JSON.parse(localStorage.getItem("st_pal_"+cur())||"{}")}catch(_){}x[c.n]=val;localStorage.setItem("st_pal_"+cur(),JSON.stringify(x));w.className=val.toLowerCase()!==c.c.toLowerCase()?"ch":"";w.querySelector(".hx").textContent=val.replace("#","").toUpperCase();play();libUI()},220)};
+  box.appendChild(w)});
+ if(!(d.paleta||[]).length)box.innerHTML='<span class="mute">—</span>'}
+$("palRes").onclick=function(){localStorage.removeItem("st_pal_"+cur());palUI(Studio.games[cur()]);play();libUI()};
 function fitSide(){}
 function slotsUI(){var d=Studio.games[cur()],box=$("sl");box.innerHTML="";var sv=slotVals();
  (d.slots||[]).forEach(function(s,i){
   if(i)box.insertAdjacentHTML("beforeend",'<span class="arrow">→</span>');
   var w=document.createElement("div");w.className="st";
   var o=Studio.assets.map(function(a){return'<option value="'+a.id+'"'+(sv[s.k]===a.id?" selected":"")+'>'+a.nome.replace(/ — .*/,"")+'</option>'}).join("");
-  function src(id){var a=Studio.assets.filter(function(x){return x.id===id})[0];return a?a.src:""}
+  function src(id){var a=Studio.assets.filter(function(x){return x.id===id})[0];return a?Studio.res(a.src):""}
   w.innerHTML='<div class="th"><img src="'+src(sv[s.k])+'"></div><b>'+s.nome+'</b><select>'+o+'</select>';
   w.querySelector("select").onchange=function(e){var x=slotVals();x[s.k]=e.target.value;localStorage.setItem("st_s_"+cur(),JSON.stringify(x));w.querySelector("img").src=src(e.target.value);play()};
   box.appendChild(w)});
  if(!(d.slots||[]).length)box.innerHTML='<span class="mute">Este jogo não tem imagens para escolher.</span>';
- $("gal").innerHTML=Studio.assets.map(function(a){return'<div><img src="'+a.src+'" title="'+a.nome+'">'+a.id.replace("sapo-","Sapo ")+'</div>'}).join("")}
+ $("gal").innerHTML=Studio.assets.map(function(a){return'<div><img src="'+Studio.res(a.src)+'" title="'+a.nome+'">'+a.id.replace("sapo-","Sapo ")+'</div>'}).join("")}
 function refresh(){var c=sel.value;sel.innerHTML="";Studio.order.forEach(function(id){var o=document.createElement("option");o.value=id;o.textContent=Studio.games[id].nome;sel.appendChild(o)});if(c&&Studio.games[c])sel.value=c}
 window.StudioUI={refresh:refresh};
-sel.onchange=function(){saveUI();panel();loadNota();play()};
+sel.onchange=function(){saveUI();libSel=null;showOther=false;panel();loadNota();play()};
 dev.onchange=function(){saveUI();layout();play()};
 $("rot").onclick=function(){land=!land;saveUI();layout();play()};
 $("rs").onclick=play;
@@ -205,10 +215,35 @@ setInterval(function(){var S=Studio.live(),n=performance.now();$("lvF").textCont
  if(S){$("lvS").textContent=Studio.paused?"pausado":S.state==="play"?"jogando":S.state==="over"?"fim de jogo":"aguardando";$("lvP").textContent=S.score;$("lvB").textContent=S.best;$("lvT").textContent=(S.tries||0)+(S.state==="over"?0:1)}},500);
 var nota=$("nota");function loadNota(){nota.value=localStorage.getItem("st_nota_"+cur())||""}nota.oninput=function(){localStorage.setItem("st_nota_"+cur(),nota.value)};
 var LIB=[["coroa.svg","Coroa"],["estrela.png","Estrela"],["coracao-asas.svg","Coração com asas"],["hud-folha.png","Folha"],["hud-sapo.png","Rosto do sapo"],["folhas-vitoria-regia.png","Folhas (todas)"],["isla-1.png","Ilha"],["nuvem-pixel-1.svg","Nuvem 1"],["nuvem-pixel-2.svg","Nuvem 2"],["nuvem-pixel-3.svg","Nuvem 3"],["nuvem-pixel-4.svg","Nuvem 4"],["lua-noite.svg","Lua"],["gato.svg","Gato"],["bigorna.svg","Bigorna"],["porco-azul.png","Porco azul"],["porco-laranja.png","Porco laranja"],["cidade-noite.svg","Cidade à noite"]];
-$("lib").innerHTML=LIB.map(function(a){return'<button title="'+a[1]+' — assets/'+a[0]+'"><img src="assets/'+a[0]+'" alt="'+a[1]+'"></button>'}).join("");
-Array.prototype.forEach.call($("lib").children,function(b,i){b.onclick=function(){var t="assets/"+LIB[i][0];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say("Copiado: "+t)},function(){prompt("Copie:",t)})}});
+var libSel=null,showOther=false;
+function upList(){try{return JSON.parse(localStorage.getItem("st_up_"+cur())||"[]")}catch(_){return[]}}
+function libItems(){var d=Studio.games[cur()],o=[];
+ (d.biblioteca||[]).forEach(function(b){o.push({src:b.src,nome:b.nome,sprite:b.sprite,g:"Arte do jogo"})});
+ Studio.assets.forEach(function(a){o.push({src:a.src,nome:a.nome.replace(/ — .*/,""),g:"Sapos"})});
+ upList().forEach(function(u,i){o.push({src:"up:"+i,nome:u.nome,data:u.data,up:i,g:"Seus arquivos"})});
+ if(showOther)LIB.forEach(function(a){o.push({src:"assets/"+a[0],nome:a[1],g:"Outros jogos"})});
+ return o}
+function thumb(it){if(it.data)return it.data;if(it.sprite){if(Studio.hasOv(it.src))return Studio.res(it.src);var c=Studio._sprites&&Studio._sprites[it.sprite];return c&&c.toDataURL?c.toDataURL():""}return Studio.res(it.src)}
+function libUI(){var items=libItems(),box=$("lib"),last="";box.innerHTML="";
+ items.forEach(function(it){if(it.g!==last){last=it.g;var h=document.createElement("div");h.className="lhead";h.textContent=last;box.appendChild(h)}
+  var b=document.createElement("button");b.title=it.nome+" — "+(it.sprite?"gerada no código":it.src);b.className=(libSel&&libSel.src===it.src?"sel ":"")+(Studio.hasOv(it.src)?"ov":"");
+  b.innerHTML='<img src="'+thumb(it)+'" alt="'+it.nome+'">';b.onclick=function(){libSel=it;libUI()};box.appendChild(b)});
+ var it=libSel&&items.filter(function(x){return x.src===libSel.src})[0];libSel=it||null;
+ $("lname").textContent=it?it.nome+(Studio.hasOv(it.src)?" · trocada por arquivo seu":it.up!=null?" · arquivo seu":""):"Toque numa imagem para trocar.";
+ $("lRep").disabled=!it||it.up!=null;$("lRes").disabled=!it||!Studio.hasOv(it.src);$("lCp").disabled=!it||!!it.sprite||it.up!=null}
+function readFile(f,cb){if(!f)return;var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(f)}
+var lFile=$("lFile"),lMode="";
+$("lUp").onclick=function(){lMode="up";lFile.value="";lFile.click()};
+$("lRep").onclick=function(){if(libSel){lMode="rep";lFile.value="";lFile.click()}};
+lFile.onchange=function(){var f=lFile.files[0];readFile(f,function(data){
+ if(lMode==="up"){var l=upList();l.push({nome:f.name.replace(/\.[^.]+$/,""),data:data});try{localStorage.setItem("st_up_"+cur(),JSON.stringify(l))}catch(e){say("Arquivo grande demais para guardar");return}say("Arquivo adicionado à biblioteca")}
+ else if(libSel){if(!Studio.setOv(libSel.src,data)){say("Arquivo grande demais para guardar");return}say("Imagem trocada");play()}
+ libUI()})};
+$("lRes").onclick=function(){if(libSel){Studio.setOv(libSel.src,null);say("Original de volta");play();libUI()}};
+$("lCp").onclick=function(){if(!libSel)return;var t=libSel.src;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say("Copiado: "+t)},function(){prompt("Copie:",t)})};
+$("lOther").onclick=function(){showOther=!showOther;this.textContent=showOther?"Só este jogo":"Outros jogos";libUI()};
 loadNota();
-refresh();if(!ui.game||!Studio.games[ui.game])sel.value="vitoria-regia";else sel.value=ui.game;
+window.libUI=libUI;refresh();if(!ui.game||!Studio.games[ui.game])sel.value="vitoria-regia";else sel.value=ui.game;
 layout();panel();play();
 })();
 </script></body></html>

@@ -51,9 +51,23 @@
   var GAMES = {}, ORDER = [], IMGS = {};
 
   /* ---------- utilidades ---------- */
+  var OV = {}; try { OV = JSON.parse(localStorage.getItem("st_ov") || "{}"); } catch (_) {}
+  function res(src) { return OV[src] || (window.StudioData && window.StudioData[src]) || src; }
   function img(src) {
-    if (IMGS[src]) return IMGS[src];
-    var i = new Image(); i.src = src; IMGS[src] = i; return i;
+    var k = res(src);
+    if (IMGS[k]) return IMGS[k];
+    var i = new Image(); i.src = k; IMGS[k] = i; return i;
+  }
+  function setOv(src, data) { if (data) OV[src] = data; else delete OV[src]; try { localStorage.setItem("st_ov", JSON.stringify(OV)); } catch (e) { return false; } return true; }
+  /* paleta: cada cor tem a original (c) e a escolhida pelo usuário; recolor troca só pixels próximos da original, mantendo o sombreado */
+  function hex2(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function recolor(data, ch) {
+    for (var i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 8) continue;
+      var best = null, bd = 1e9;
+      for (var j = 0; j < ch.length; j++) { var o = ch[j].o, dr = data[i] - o[0], dg = data[i + 1] - o[1], db = data[i + 2] - o[2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = ch[j]; } }
+      if (best && bd <= best.t * best.t) for (var k = 0; k < 3; k++) data[i + k] = Math.max(0, Math.min(255, data[i + k] + best.d[k]));
+    }
   }
   /* texto pixel: Studio.text(g, "ABC 123", x, y, escala, cor, sombra, espaço extra entre letras) */
   function norm(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
@@ -114,6 +128,29 @@
     var sv = {}; try { sv = JSON.parse(localStorage.getItem("st_s_" + id) || "{}"); } catch (_) {}
     var SL = {}; (def.slots || []).forEach(function (s) { var aid = sv[s.k] || s.def, as = (Studio.assets || []).filter(function (a) { return a.id === aid; })[0]; SL[s.k] = as ? { img: img(as.src), w: as.w, h: as.h, id: aid, olha: as.olha } : null; });
     api.slot = function (k) { return SL[k]; };
+    var pv = {}; try { pv = JSON.parse(localStorage.getItem("st_pal_" + id) || "{}"); } catch (_) {}
+    var PL = (def.paleta || []), CH = [];
+    PL.forEach(function (c) { var n = pv[c.n]; if (n && n.toLowerCase() !== c.c.toLowerCase()) { var o = hex2(c.c), w = hex2(n); CH.push({ o: o, d: [w[0] - o[0], w[1] - o[1], w[2] - o[2]], t: 44 }); } });
+    api.delta = function (n) { var c = PL.filter(function (x) { return x.n === n; })[0], w = c && pv[n] ? hex2(pv[n]) : null; if (!c || !w) return [0, 0, 0]; var o = hex2(c.c); return [w[0] - o[0], w[1] - o[1], w[2] - o[2]]; };
+    api.tint = function (src) { /* devolve a imagem/canvas recolorido (canvas com .ready) ou a própria origem sem mudanças */
+      if (!CH.length || !src) return src;
+      var c = document.createElement("canvas"); c.width = c.height = 1; c.ready = false;
+      function run() {
+        var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return;
+        c.width = w; c.height = h; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0);
+        try { var d = x.getImageData(0, 0, w, h); recolor(d.data, CH); x.putImageData(d, 0, 0); } catch (_) {}
+        c.ready = true;
+      }
+      if (src.tagName === "IMG" && !src.complete) src.addEventListener("load", run); else run();
+      return c;
+    };
+    api.ovSprite = function (key, w, h) { /* arquivo do usuário no lugar de uma arte gerada por código: encaixado em w×h */
+      if (!OV[key]) return null;
+      var c = document.createElement("canvas"); c.width = w; c.height = h; var im = img(key);
+      function run() { var x = c.getContext("2d"), r = Math.min(w / im.naturalWidth, h / im.naturalHeight) || 1, dw = im.naturalWidth * r, dh = im.naturalHeight * r; x.imageSmoothingEnabled = false; x.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh); }
+      if (im.complete && im.naturalWidth) run(); else im.addEventListener("load", run);
+      return c;
+    };
     var game = def.create(api);
     function reset() { S.score = 0; S.t = 0; S.state = "play"; if (game.reset) game.reset(); }
     function pos(e) { var r = cv.getBoundingClientRect(), k = W / (r.width || W); inp.x = (e.clientX - r.left) * k; inp.y = (e.clientY - r.top) * k; }
@@ -182,5 +219,5 @@
     if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
   }
 
-  window.Studio = { timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
+  window.Studio = { res: res, setOv: setOv, hasOv: function (k) { return !!OV[k]; }, timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
 })();
