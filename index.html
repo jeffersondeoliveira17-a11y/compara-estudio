@@ -23,6 +23,7 @@ select,button{font:inherit;padding:6px 10px;border:2px solid #102532;border-radi
 <script src="engine.js"></script>
 <script src="games/modelo.js"></script>
 <script src="games/pega-moedas.js"></script>
+<script src="games/pulo-vitoria-regia.js"></script>
 <script>
 (function(){
 var sel=document.getElementById("game"),sz=document.getElementById("size"),st=document.getElementById("stage"),ps=document.getElementById("ps");
@@ -40,6 +41,6 @@ window.StudioUI={refresh:refresh};
 sel.onchange=function(){panel();play()};sz.onchange=play;document.getElementById("rs").onclick=play;
 document.getElementById("df").onclick=function(){localStorage.removeItem("st_p_"+cur());panel();play()};
 document.getElementById("cp").onclick=function(){var t=JSON.stringify(vals());(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){prompt("Copie:",t)})};
-refresh();panel();play();
+refresh();sel.value="vitoria-regia";panel();play();
 })();
 </script></body></html>
