@@ -150,26 +150,49 @@ Studio.register({
       return false;
     }
     var clock = 0, SPAN = W + 88, KMAX = 6;
+    function segOf(y) { /* maior trecho de água livre na linha y (considera o desalinho vertical) */
+      var best = null, a0 = null, x, f;
+      for (x = 0; x <= W; x += 6) {
+        f = !(blocked(x, y) || blocked(x, y - 18) || blocked(x, y + 18));
+        if (f && a0 === null) a0 = x;
+        if ((!f || x + 6 > W) && a0 !== null) { var b0 = f ? x : x - 6; if (!best || b0 - a0 > best[1] - best[0]) best = [a0, b0]; a0 = null; }
+      }
+      return best || [W / 2 - 30, W / 2 + 30];
+    }
+    function cntOf(inf) { return inf.fix || (inf.mode === "wrap" ? P.dens : Math.max((inf.b - inf.a) > 90 ? 2 : 1, Math.min(P.dens, Math.round(P.dens * (inf.b - inf.a) / W)))); }
     function row(r) {
       while (rows.length <= r) {
-        var n = rows.length, R = rng(seed * 31 + n * 977), items = [], rj = R() * 2 - 1, u = R(), dir = n % 2 ? 1 : -1, spd = 0.8 + R() * 0.4;
+        var n = rows.length, R = rng(seed * 31 + n * 977), items = [], rj = R() * 2 - 1, u = R(), dir = n % 2 ? 1 : -1, spd = 0.8 + R() * 0.4, inf = { mode: "wrap", a: 0, b: W, fix: 0 };
         if (n === 0) items.push({ x: SLEFT + 97.6 * CELL, y: 0, type: "start", st: "idle", t: 0, v: 0, r: 0 });
         else {
-          if (n % P.pedra === 0) { var sx = W / 2 + (R() - .5) * 120; for (var tr = 0; tr < 12 && blocked(sx, -n * ROWH); tr++) sx = 40 + R() * (W - 80); items.push({ x: sx, y: -n * ROWH, type: "stone", st: "idle", t: 0, v: 0, r: n }); }
-          for (var k = 0; k < KMAX; k++) items.push({ mv: 1, k: k, u: u, rj: rj, pj: R() * 2 - 1, jx: R() * 2 - 1, dir: dir, spd: spd, x: 0, y: -n * ROWH, type: k > 0 && R() * 100 < P.falsas ? "fake" : "real", st: "idle", t: 0, v: Math.floor(R() * 8), r: n });
+          var stone = n % P.pedra === 0;
+          if (stone) { var sx = W / 2 + (R() - .5) * 120; for (var tr = 0; tr < 12 && blocked(sx, -n * ROWH); tr++) sx = 40 + R() * (W - 80); items.push({ x: sx, y: -n * ROWH, type: "stone", st: "idle", t: 0, v: 0, r: n }); }
+          else {
+            var sg = segOf(-n * ROWH); if (n <= 3) inf.fix = [0, 1, 2, 1][n];
+            if (sg[1] - sg[0] < W - 12 || n <= 3) { inf.mode = "pp"; inf.a = sg[0] + 26; inf.b = Math.max(inf.a + 14, sg[1] - 26); }
+            for (var k = 0; k < KMAX; k++) items.push({ mv: 1, row: inf, k: k, u: u, rj: rj, pj: R() * 2 - 1, jx: R() * 2 - 1, dir: dir, spd: spd, x: 0, y: -n * ROWH, type: k > 0 && R() * 100 < P.falsas ? "fake" : "real", st: "idle", t: 0, v: Math.floor(R() * 8), r: n });
+          }
         }
         rows.push({ items: items });
       }
       return rows[r];
     }
+    function tri(v) { v = ((v % 1) + 1) % 1; return Math.abs(v * 2 - 1); }
     function place(p) { /* posição de uma folha que desliza, em função do relógio */
-      var n = P.dens, x0 = -44 + SPAN * ((p.k + p.u) / n) + p.jx * 0.2 * SPAN / n;
-      var x = x0 + p.dir * P.vel * p.spd * clock; x = ((x % SPAN) + SPAN) % SPAN; p.x = x - 44;
-      p.y = -p.r * ROWH + P.desal * (p.rj * 0.8 + p.pj * 0.2); var dd = 1; for (var d = 0; d <= 48; d += 12) if (blocked(p.x - d, p.y) || blocked(p.x + d, p.y)) { dd = d / 48; break; } p.dp = dd; p.hid = dd < 0.5;
+      var inf = p.row, n = cntOf(inf); p.y = -p.r * ROWH + P.desal * (p.rj * 0.8 + p.pj * 0.2);
+      if (inf.mode === "pp") { /* vai e volta dentro do trecho de água livre */
+        var len = inf.b - inf.a, ph = (p.k + p.u * 0.5) / n + p.dir * P.vel * p.spd * clock / (2 * Math.max(40, len));
+        p.x = inf.a + len * tri(ph); p.dp = 1;
+      } else {
+        var x0 = -44 + SPAN * ((p.k + p.u) / n) + p.jx * 0.2 * SPAN / n;
+        var x = x0 + p.dir * P.vel * p.spd * clock; x = ((x % SPAN) + SPAN) % SPAN; p.x = x - 44;
+        var dd = 1; for (var d = 0; d <= 48; d += 12) if (blocked(p.x - d, p.y) || blocked(p.x + d, p.y)) { dd = d / 48; break; } p.dp = dd;
+      }
+      p.hid = p.dp < 0.5;
     }
     function padsNear(y0, y1) { /* mundo: y0 < y1 */
       var out = [], r0 = Math.max(0, Math.floor(-y1 / ROWH) - 1), r1 = Math.ceil(-y0 / ROWH) + 1;
-      for (var r = r0; r <= r1; r++) row(r).items.forEach(function (p) { if (p.mv) { if (p.k >= P.dens) return; place(p); } out.push(p); });
+      for (var r = r0; r <= r1; r++) row(r).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); } out.push(p); });
       return out;
     }
 
@@ -200,7 +223,7 @@ Studio.register({
       if (p.type === "fake") { p.st = "wob"; p.t = 0; }
     }
 
-    Studio._dbg = { setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var bad = 0, tot = 0; for (var n = 1; n < 80; n++) { var A = row(n - 1).items, B = row(n).items; for (var t = 0; t < 8; t++) { clock = t * 7.3; [A, B].forEach(function (L) { L.forEach(function (p) { if (p.mv) { if (p.k >= P.dens) { p.hid = true; return; } place(p); } }); }); var okA = A.filter(function (p) { return !p.hid && p.type !== "start"; }), okB = B.filter(function (p) { return !p.hid; }); okA.forEach(function (a) { tot++; if (!okB.some(function (b) { return Math.hypot(a.x - b.x, a.y - b.y) <= alc; })) bad++; }); } } return [bad, tot]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       reset: reset,
       onDown: function (sx, sy) {
