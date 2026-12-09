@@ -23,17 +23,13 @@ Studio.register({
     { g: "Folhas", mais: 1, k: "falsas", nome: "Folhas falsas (%)", min: 0, max: 80, step: 5, def: 30 },
     { g: "Folhas", mais: 1, k: "queda", nome: "Tempo até afundar (s x100)", min: 10, max: 150, step: 5, def: 50 },
     { g: "Folhas", mais: 1, k: "dica", nome: "Dica visual da falsa", min: 0, max: 100, step: 5, def: 60 },
-    { g: "Céu", k: "nuvens", nome: "Nuvens passando (quantidade)", min: 0, max: 12, step: 1, def: 4 },
-    { g: "Céu", k: "nuvemOp", nome: "Nuvens: opacidade (%)", min: 0, max: 100, step: 5, def: 70 },
-    { g: "Céu", mais: 1, k: "nuvemVel", nome: "Nuvens: velocidade (px/s)", min: 2, max: 40, step: 1, def: 9 },
-    { g: "Céu", mais: 1, k: "nuvemTam", nome: "Nuvens: tamanho (%)", min: 50, max: 300, step: 10, def: 100 },
     { g: "Cenário", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
     { g: "Cenário", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
   ],
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
-  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/nuvem-pixel-1.svg", nome: "Nuvem 1" }, { src: "assets/nuvem-pixel-2.svg", nome: "Nuvem 2" }, { src: "assets/nuvem-pixel-3.svg", nome: "Nuvem 3" }, { src: "assets/nuvem-pixel-4.svg", nome: "Nuvem 4" }],
+  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }],
   slots: [
     { k: "parado", nome: "Sapo parado (subindo)", def: "sapo-5" },
     { k: "pulando", nome: "Sapo pulando", def: "sapo-7" },
@@ -136,12 +132,6 @@ Studio.register({
       for (var q = 0; q < 3; q++) { var fx = 5 + Math.floor(r() * 14), fy = 4 + Math.floor(r() * 7); if (ins(fx, fy) && ins(fx + 1, fy + 1)) { g2.fillStyle = "rgb(247,214,62)"; g2.fillRect(fx, fy, 2, 2); } }
       return c;
     }
-    var CL = [1, 2, 3, 4].map(function (n) { /* nuvens redesenhadas, clareadas por cima (sem ler pixels, funciona do disco) */
-      var im = api.img("assets/nuvem-pixel-" + n + ".svg"), c = mk(1, 1); c.ready = false;
-      function run() { c.width = im.naturalWidth || 80; c.height = im.naturalHeight || 30; var x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(255,255,255,.58)"; x.fillRect(0, 0, c.width, c.height); c.ready = true; }
-      if (im.complete && im.naturalWidth) run(); else im.addEventListener("load", run);
-      return c;
-    });
     var BUSH = [bushSprite(1), bushSprite(2), bushSprite(3)].map(api.tint);
     var LEAF = api.img("assets/folhagem.png");
 
@@ -343,16 +333,6 @@ Studio.register({
         });
         /* ilhas-obstáculo */
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) g.drawImage(ISL[o.k], ix, iy, o.w, o.h); });
-        if (P.nuvens > 0 && P.nuvemOp > 0) { /* nuvens claras passando, mais lentas que o rio */
-          var nr2 = rng(77), CW = W + 260; g.globalAlpha = P.nuvemOp / 100;
-          for (var ci = 0; ci < P.nuvens; ci++) {
-            var cs = CL[Math.floor(nr2() * 4)], sc4 = (3 + Math.floor(nr2() * 2)) * P.nuvemTam / 100, bx = nr2() * CW, by = nr2() * (H + 200), vv = (0.6 + nr2() * 0.8) * P.nuvemVel;
-            if (!cs.ready) continue;
-            var cx4 = ((bx + clock * vv) % CW + CW) % CW - 130, cy4 = (((by - cam * 0.45) % (H + 200)) + H + 200) % (H + 200) - 100;
-            g.drawImage(cs, Math.round(cx4 / 2) * 2, Math.round(cy4 / 2) * 2, Math.round(cs.width * sc4), Math.round(cs.height * sc4));
-          }
-          g.globalAlpha = 1;
-        }
         /* sapo: pixels inteiros, sem esticar */
         var px_ = Math.round(pig.x), py = Math.round(pig.y - cam), lift = 0, K = P.sapo / 100;
         var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
