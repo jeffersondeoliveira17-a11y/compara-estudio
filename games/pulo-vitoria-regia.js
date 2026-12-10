@@ -31,11 +31,12 @@ Studio.register({
     { g: "Peixe", k: "peixePulo", nome: "Peixes que pulam (% de chance por ciclo)", min: 0, max: 100, step: 5, def: 75 },
     { g: "Peixe", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
     { g: "Patinho", k: "pato", nome: "Patinho na lagoa (0 = some · 100 = aparece)", min: 0, max: 100, step: 100, def: 100 },
+    { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 0 },
     { g: "Patinho", k: "patoT", nome: "Tamanho do patinho (%)", min: 40, max: 300, step: 10, def: 100 },
     { g: "Patinho", k: "patoV", nome: "Velocidade do passeio (quadradinhos por segundo)", min: 1, max: 12, step: 0.5, def: 3 },
-    { g: "Patinho", k: "patoY", nome: "Altura na lagoa (quadradinhos da cena)", min: 70, max: 135, step: 1, def: 104 },
-    { g: "Patinho", k: "patoA", nome: "Início do passeio (x, quadradinhos)", min: 60, max: 160, step: 1, def: 84 },
-    { g: "Patinho", k: "patoB", nome: "Fim do passeio (x, quadradinhos)", min: 60, max: 160, step: 1, def: 140 },
+    { g: "Patinho", k: "patoY", nome: "Altura na lagoa (quadradinhos da cena)", min: 70, max: 150, step: 1, def: 110 },
+    { g: "Patinho", k: "patoA", nome: "Início do passeio (x, quadradinhos)", min: 60, max: 160, step: 1, def: 90 },
+    { g: "Patinho", k: "patoB", nome: "Fim do passeio (x, quadradinhos)", min: 60, max: 160, step: 1, def: 124 },
     { g: "Folhas", k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
     { g: "Folhas", k: "folhaVar", nome: "Variação entre folhas (%)", min: 0, max: 70, step: 5, def: 25 },
     { g: "Folhas", k: "dens", nome: "Folhas por fileira", min: 2, max: 6, step: 1, def: 4 },
@@ -210,7 +211,7 @@ Studio.register({
       [0, 1].forEach(function (q) { var u = ((clock / 2.6 + q * 0.5) % 1), r = 7 + u * 13, ry = r * 0.28; g.fillStyle = "rgba(225,247,255," + (0.8 * (1 - u)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 1 / r) g.fillRect(Math.round((cxp + Math.cos(an) * r * CELL * pc) / CELL) * CELL, Math.round((wl + Math.sin(an) * ry * CELL * pc) / CELL) * CELL, CELL, CELL); });
       /* esteira atrás dele quando anda: pontinhos que somem */
       if (moving) for (var q = 1; q <= 4; q++) { var wx = cxp - dir * (dw * 0.35 + q * 5 * CELL * pc), wy = wl + ((q + Math.floor(clock * 2)) % 2) * CELL; g.fillStyle = "rgba(235,250,255," + (0.8 - q * 0.17).toFixed(2) + ")"; g.fillRect(Math.round(wx / CELL) * CELL, Math.round(wy / CELL) * CELL, CELL * 2, CELL); }
-      if (dir > 0) { g.translate(2 * (left + dw / 2), 0); g.scale(-1, 1); } /* o desenho olha para a esquerda */
+      var ccx = left + dw / 2, ccy = top + dh / 2; g.translate(ccx, ccy); if (dir > 0) g.scale(-1, 1); /* o desenho olha para a esquerda */ if (P.patoR) g.rotate(P.patoR * Math.PI / 180); g.translate(-ccx, -ccy); /* giro do patinho (gira junto com o lado para onde ele olha) */
       g.drawImage(DUCK, left, top, dw, dh);
       /* brilho de 1 pixel na água, piscando */
       g.restore();
