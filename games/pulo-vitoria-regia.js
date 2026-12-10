@@ -163,6 +163,8 @@ Studio.register({
       return c || sp;
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
+    var btnDown = false;
+    function btnBox() { return { x: Math.round(W / 2 - 31), y: 284, w: 62, h: 29 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
     var fishB = {};
@@ -344,7 +346,8 @@ Studio.register({
 
     Studio._dbg = { flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
-      readyDown: function (sx, sy) { /* tela de escolha do sapo: tocar num cartão escolhe; tocar fora começa o jogo */
+      readyDown: function (sx, sy) { /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
+        var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; return true; }
         for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { skin = SKINS[i].k; try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
         return false;
       },
@@ -364,12 +367,11 @@ Studio.register({
           }
           api.textC(g, sk.nome, b.x + b.w / 2, b.y + 100, 1.6, on ? "#102532" : "rgba(16,37,50,.6)");
         });
-        var BT = api.img("assets/cenario/botao-start.png"), BTL = [1530, 1600, 1730, 1800, 3330, 3400, 4930, 5000, 5130, 5200, 6730, 6800, 8330, 8400, 8530, 8600, 10130, 10200, 11730, 11800, 11930, 12000, 13530, 13600, 15130, 15200, 15330, 15400, 16930, 17000, 18530, 18600, 18730, 18800, 20330, 20400, 21930, 22000, 22130, 22200, 23730, 23800, 25330, 25400, 25530, 25600, 27130, 27200];
-        if (BT && BT.complete && BT.naturalWidth) { /* botão START animado (62x29 células, 3 px por célula) */
-          var bm = performance.now() % 27200, bn = 0; while (BTL[bn] <= bm) bn++;
-          g.drawImage(BT, bn * 62, 0, 62, 29, Math.round(W / 2 - 93), 266, 186, 87);
-        } else if (Math.floor(performance.now() / 500) % 2) api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
+        var BT = api.img("assets/cenario/botao-start.png"), BB = btnBox();
+        if (BT && BT.complete && BT.naturalWidth) g.drawImage(BT, (btnDown ? 2 : 0) * 62, 0, 62, 29, BB.x, BB.y, 62, 29); /* botão START parado; afunda ao apertar (1 px por célula) */
+        else api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
       },
+      readyUp: function (sx, sy) { var was = btnDown, bb = btnBox(); btnDown = false; return was && sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8; },
       reset: reset,
       onDown: function (sx, sy) {
         if (pig.st !== "idle") return;

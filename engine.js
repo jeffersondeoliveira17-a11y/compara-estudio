@@ -160,7 +160,7 @@
       else if (S.state === "play" && game.onDown) game.onDown(inp.x, inp.y);
     });
     cv.addEventListener("pointermove", pos);
-    cv.addEventListener("pointerup", function () { inp.down = false; if (game.onUp) game.onUp(); });
+    cv.addEventListener("pointerup", function (ev) { pos(ev); inp.down = false; if (S.state === "ready" && game.readyUp) { if (game.readyUp(inp.x, inp.y)) reset(); } if (game.onUp) game.onUp(); });
     function kd(e) { inp.keys[e.key] = true; if (S.state !== "play" && (e.key === " " || e.key === "Enter")) { if (S.state === "ready" || S.overT > 0.6) reset(); } }
     function ku(e) { inp.keys[e.key] = false; }
     window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
