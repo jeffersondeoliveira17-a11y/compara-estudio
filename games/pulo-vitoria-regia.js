@@ -7,15 +7,10 @@ Studio.register({
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
     { g: "Folhas", k: "moscaFalsa", nome: "Moscas voando em volta das folhas (%)", min: 0, max: 100, step: 5, def: 35 },
     { g: "Folhas", k: "moscaT", nome: "Tamanho da mosca (%)", min: 30, max: 250, step: 5, def: 55 },
-    { g: "Cenário", k: "nuvens", nome: "Nuvens passando (quantas, 0 a 4)", min: 0, max: 4, step: 1, def: 4 },
     { g: "Sombra do tronco", k: "troncoSomb", nome: "Opacidade (%)", min: 0, max: 300, step: 5, def: 130 },
     { g: "Sombra do tronco", k: "troncoSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 80 },
     { g: "Sombra do tronco", k: "troncoSombA", nome: "Altura (%)", min: 10, max: 200, step: 5, def: 60 },
     { g: "Sombra do tronco", k: "troncoSombD", nome: "Distância da base (px)", min: -10, max: 30, step: 1, def: 0 },
-    { g: "Cenário", k: "nuvemAcima", nome: "Nuvens: 1 = por cima de tudo, 0 = por baixo das folhas", min: 0, max: 1, step: 1, def: 1 },
-    { g: "Cenário", k: "nuvemOp", nome: "Opacidade das nuvens (%)", min: 20, max: 100, step: 5, def: 80 },
-    { g: "Cenário", k: "nuvemT", nome: "Tamanho das nuvens (px por quadradinho)", min: 1, max: 6, step: 0.5, def: 2 },
-    { g: "Cenário", k: "nuvemV", nome: "Velocidade das nuvens (px/s)", min: 0, max: 40, step: 1, def: 9 },
     { g: "Cenário", k: "peixes", nome: "Peixes na água (% das faixas)", min: 0, max: 100, step: 5, def: 45 },
     { g: "Cenário", k: "peixeT", nome: "Tamanho do peixe (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.5 },
     { g: "Cenário", k: "peixePulo", nome: "Peixes que pulam (% de chance por ciclo)", min: 0, max: 100, step: 5, def: 75 },
@@ -47,7 +42,7 @@ Studio.register({
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
-  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/nuvem-v-1.png", nome: "Nuvem 1" }, { src: "assets/cenario/nuvem-v-2.png", nome: "Nuvem 2" }, { src: "assets/cenario/nuvem-v-3.png", nome: "Nuvem 3" }, { src: "assets/cenario/nuvem-v-4.png", nome: "Nuvem 4" }, { src: "assets/cenario/nuvem-v-5.png", nome: "Nuvem 5" }, { src: "assets/cenario/nuvem-v-6.png", nome: "Nuvem 6" }, { src: "assets/cenario/nuvem-v-7.png", nome: "Nuvem 7" }, { src: "assets/cenario/nuvem-v-8.png", nome: "Nuvem 8" }, { src: "assets/cenario/nuvem-v-9.png", nome: "Nuvem 9" }, { src: "assets/cenario/nuvem-v-10.png", nome: "Nuvem 10" }, { src: "assets/cenario/nuvem-v-11.png", nome: "Nuvem 11" }, { src: "assets/cenario/nuvem-v-12.png", nome: "Nuvem 12" }, { src: "assets/cenario/nuvem-v-13.png", nome: "Nuvem 13" }, { src: "assets/cenario/nuvem-v-14.png", nome: "Nuvem 14" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
+  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
   slots: [
     { k: "parado", nome: "Parado", info: "Sapo parado numa folha, enquanto a tela sobe.", def: "sapo-5" },
     { k: "pulando", nome: "Pulando", info: "Sapo no ar, de uma folha para a outra. O jogo espelha sozinho conforme a direção.", def: "sapo-7" },
@@ -169,19 +164,7 @@ Studio.register({
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
-    var NUVD = [[1, 60, 71], [2, 43, 57], [3, 66, 40], [4, 47, 27], [5, 33, 22], [6, 38, 17], [7, 20, 17], [8, 24, 15], [9, 7, 9], [10, 14, 8], [11, 21, 9], [12, 56, 25], [13, 13, 6], [14, 30, 15]], NUV = NUVD.map(function (d) { var im = api.img("assets/cenario/nuvem-v-" + d[0] + ".png"); im._wt = 1 / Math.sqrt(d[1] * d[2]); return im; }), NUVW = NUV.reduce(function (s, im) { return s + im._wt; }, 0), fishB = {};
-    function drawClouds(g, cam) { /* nuvens presas ao mundo: só derivam na horizontal; ao subir, elas ficam para trás */
-      var CB = 190, cb0 = Math.floor((cam - 120) / CB), cb1 = Math.floor((cam + H + 20) / CB), tnow = performance.now() / 1000;
-      for (var cbk = cb0; cbk <= cb1; cbk++) for (var cs = 0; cs < 2; cs++) {
-        var CR = rng(seed * 31 + cbk * 7919 + cs * 104729 + 17); if (CR() * 4 >= P.nuvens) continue;
-        var pk = CR() * NUVW, nm = NUV[NUV.length - 1]; for (var ni = 0; ni < NUV.length; ni++) { pk -= NUV[ni]._wt; if (pk <= 0) { nm = NUV[ni]; break; } }
-        var wy = cbk * CB + cs * CB * 0.5 + CR() * CB * 0.45, nx0 = CR() * 700, nv = 0.6 + CR() * 0.9;
-        if (!nm.complete || !nm.naturalWidth) continue;
-        var cw = Math.round(nm.naturalWidth * P.nuvemT), ch = Math.round(nm.naturalHeight * P.nuvemT), per = W + cw * 2, cx0 = (((nx0 + tnow * P.nuvemV * nv) % per) + per) % per - cw, cy0 = Math.round(wy - cam);
-        if (cy0 > H || cy0 + ch < 0) continue;
-        g.globalAlpha = P.nuvemOp / 100; g.drawImage(nm, Math.round(cx0 / 2) * 2, cy0, cw, ch); g.globalAlpha = 1;
-      }
-    }
+    var fishB = {};
     function fishOf(bb) { /* peixe da faixa bb (mesmo rio = mesmos peixes) */
       if (fishB[bb] !== undefined) return fishB[bb];
       var R = rng(seed * 5 + bb * 977), f = null;
@@ -462,7 +445,7 @@ Studio.register({
           g.drawImage(TRONCO, Math.round(68 - tw / 2), ty, tw, th);
         } }
         /* peixes nadando (por baixo das folhas) */
-        fishPass(g, cam, 1); if (!P.nuvemAcima) drawClouds(g, cam);
+        fishPass(g, cam, 1);
         /* folhas e pedras */
         var list = padsNear(cam - 40, cam + H + 40).slice().sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (p) {
@@ -506,7 +489,6 @@ Studio.register({
           g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(fxr - 3, fyr - 4 + fl * 2, 3, 2); g.fillRect(fxr + 1, fyr - 4 + fl * 2, 3, 2); g.fillStyle = "#1c2430"; g.fillRect(fxr - 2, fyr - 1, 5, 3);
         }
         /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
-        if (P.nuvemAcima) drawClouds(g, cam);
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
       },
     };
