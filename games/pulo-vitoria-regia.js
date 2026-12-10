@@ -58,7 +58,7 @@ Studio.register({
     { k: "salvo", nome: "Pedra salva", info: "Sapo comemorando quando está numa zona segura (ilha/pedra).", def: "sapo-6" },
     { k: "invertida", nome: "Invertida (de frente)", info: "Sapo da fase invertida (tela de cabeça para baixo): fica de frente em todas as poses.", def: "sapo-11" },
     { k: "invertidaSalva", nome: "Invertida pedra salva (de frente)", info: "Sapo de frente comemorando numa zona segura da fase invertida.", def: "sapo-9" },
-    { k: "invertidaCaindo", nome: "Invertida caindo (de frente)", info: "Sapo de frente quando a folha cai / ele afunda na fase invertida (saltando, afundando).", def: "sapo-12" },
+    { k: "invertidaCaindo", nome: "Invertida caindo (de frente)", info: "Sapo de frente quando a folha cai / ele afunda na fase invertida (assustado, afundando).", def: "sapo-13" },
     { k: "invertidaPulo", nome: "Invertida pulando (de frente)", info: "Sapo de frente no ar, durante o pulo da fase invertida.", def: "sapo-12" },
   ],
   create: function (api) {

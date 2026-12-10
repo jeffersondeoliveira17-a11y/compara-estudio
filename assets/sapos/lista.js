@@ -130,6 +130,30 @@ Studio.assets = (Studio.assets || []).concat([
  "olha": "frente"
 },
 {
+ "id": "sapo-13",
+ "nome": "Sapo 13 — Assustado, de frente (afundando)",
+ "src": "assets/sapos/sapo-13.png",
+ "w": 48,
+ "h": 40,
+ "olha": "frente"
+},
+{
+ "id": "sapo-13-azul",
+ "nome": "Sapo 13 azul — Assustado, de frente (afundando)",
+ "src": "assets/sapos/cores/sapo-13-azul.svg",
+ "w": 48,
+ "h": 40,
+ "olha": "frente"
+},
+{
+ "id": "sapo-13-laranja",
+ "nome": "Sapo 13 laranja — Assustado, de frente (afundando)",
+ "src": "assets/sapos/cores/sapo-13-laranja.svg",
+ "w": 48,
+ "h": 40,
+ "olha": "frente"
+},
+{
  "id": "sapo-1-azul",
  "nome": "Sapo 1 azul — De frente, tranquilo",
  "src": "assets/sapos/cores/sapo-1-azul.svg",
