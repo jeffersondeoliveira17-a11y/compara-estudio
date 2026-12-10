@@ -255,7 +255,12 @@ Studio.register({
       var r = Math.max(0, Math.min(MASK.length - 1, Math.floor((y - STOP) / MC))), m = MASK[r], a = m.indexOf("1"), b = m.lastIndexOf("1");
       return a < 0 ? { L: W / 2 - 40, R: W / 2 + 40 } : { L: SLEFT + a * MC, R: SLEFT + (b + 1) * MC };
     }
+    function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return P.arvY - H * 0.6 + ah - 3 * T; } /* y do mundo onde a árvore "pisa" */
+    function drawTree(g, cam) {
+      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (ay2 < H && ay2 + ah2 > 0) { g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; } }
+    }
     function walkable(x, y) { /* só a grama, longe da água; abaixo da linha de espelho a grama é toda livre (segredo) */
+      if (ARV.complete && ARV.naturalWidth) { var tb = treeBase(), tw3 = ARV.naturalWidth * P.arvT * 0.14; if (Math.abs(x - P.arvX) < tw3 && y > tb - 14 * P.arvT && y < tb + 6) return false; } /* tronco da árvore: não dá para pisar */
       if (y > SEAM) y = 2 * SEAM - y;
       if (y < STOP || y < -195) return false;
       var cx = Math.floor((x - SLEFT) / MC), cy = Math.floor((y - STOP) / MC);
@@ -476,8 +481,8 @@ Studio.register({
           g.drawImage(TRONCO, Math.round(P.troncoX - tw / 2), ty, tw, th);
           g.restore();
         } }
-        /* árvore (item do cenário; posição e tamanho no editor) */
-        if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (ay2 < H && ay2 + ah2 > 0) { g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; } }
+        /* árvore: atrás do sapo quando ele está à frente dela; na frente dele quando ele está atrás (ver depois do sapo) */
+        var treeFront = pig.y < treeBase(); if (!treeFront) drawTree(g, cam);
         /* peixes nadando (por baixo das folhas) */
         fishPass(g, cam, 1);
         /* folhas e pedras */
@@ -517,6 +522,7 @@ Studio.register({
             else g.drawImage(sp.img, Math.round(px_ - sw / 2), py + 4 - sh - lift + bob, sw, sh);
           }
         } else api.rect(g, px_ - 16, py - 30 - lift, 32, 30, "#3FA85C");
+        if (treeFront) drawTree(g, cam);
         if (fly) { /* mosquinha dando voltas em torno do sapo */
           var ft = fly.t, cxm = pig.x, cym = pig.y - sp0.h * K * 0.5, ang = ft * 2.4 + Math.sin(ft * 0.9) * 1.2, rad = 34 + 12 * Math.sin(ft * 1.7);
           var fxr = Math.round(cxm + Math.cos(ang) * rad * 1.15), fyr = Math.round(cym - cam + Math.sin(ang) * rad * 0.6 + Math.sin(ft * 11) * 2), fl = Math.floor(ft * 24) % 2;
