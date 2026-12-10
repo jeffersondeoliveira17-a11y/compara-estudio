@@ -5,7 +5,7 @@ Studio.register({
   id: "vitoria-regia", nome: "Pulo na Vitória-Régia",
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
-    { g: "Folhas", k: "moscaFalsa", nome: "Moscas nas folhas falsas (%)", min: 0, max: 100, step: 5, def: 35 },
+    { g: "Folhas", k: "moscaFalsa", nome: "Moscas voando em volta das folhas (%)", min: 0, max: 100, step: 5, def: 35 },
     { g: "Folhas", k: "moscaT", nome: "Tamanho da mosca (%)", min: 30, max: 250, step: 5, def: 55 },
     { g: "Cenário", k: "nuvens", nome: "Nuvens passando (quantas, 0 a 4)", min: 0, max: 4, step: 1, def: 4 },
     { g: "Sombra do tronco", k: "troncoSomb", nome: "Opacidade (%)", min: 0, max: 300, step: 5, def: 130 },
@@ -211,6 +211,48 @@ Studio.register({
       }
     }
     var MOSCA = api.img("assets/cenario/mosca.png");
+    /* moscas do cenário: voam em volta de uma folha; se a folha afunda (ou some), voam para outra */
+    var flies = [];
+    function flyOk(p) { return p.type !== "start" && p.type !== "stone" && p.st === "idle" && !p.hid && (p.dp === undefined || p.dp >= 1); }
+    function flyPick(f, cam) { var cand = [], tot = 0; padsNear(cam - 30, cam + H + 30).forEach(function (p) { if (p === f.host || !flyOk(p)) return; var d = Math.hypot(p.x - f.x, p.y - 18 - f.y); if (d < 30 || d > 240) return; var w = (p.type === "fake" ? 1.8 : 1) * (1 - d / 320); cand.push([p, w]); tot += w; }); if (!cand.length) return null; var r = Math.random() * tot; for (var i = 0; i < cand.length; i++) { r -= cand[i][1]; if (r <= 0) return cand[i][0]; } return cand[0][0]; }
+    function updateFlies(dt, cam) {
+      if (P.moscaFalsa > 0) padsNear(cam - 30, cam + H + 30).forEach(function (p) {
+        if (!flyOk(p)) return; var key = p.born || 0; if (p.fchk === key) return; p.fchk = key;
+        var mh = ((p.r * 73856093) ^ (p.k * 19349663) ^ seed ^ (Math.floor(key * 997) * 83492791)) >>> 0, pr = p.type === "fake" ? P.moscaFalsa : P.moscaFalsa * 0.3;
+        if (mh % 100 < pr && flies.length < 14) flies.push({ host: p, t: 0, age: 0, ph: (mh >> 8) % 628 / 100, ph2: (mh >> 12) % 628 / 100, mode: "hover", x: p.x, y: p.y - 18, tg: null, leave: -1, dash: 1 + Math.random() * 2, dx: 0, dy: 0, fail: 0, retry: 0, die: 0 });
+      });
+      flies = flies.filter(function (f) {
+        f.t += dt; f.age += dt; var h = f.host;
+        if (f.mode === "hover") {
+          var bad = h.st === "wob" || h.st === "sink" || h.st === "gone" || h.hid || (h.dp !== undefined && h.dp < 1);
+          if (bad) { if (f.leave < 0) f.leave = 0.1 + Math.random() * 0.3; else { f.leave -= dt; if (f.leave <= 0) { var tg = flyPick(f, cam); if (tg) { f.tg = tg; f.mode = "travel"; f.leave = -1; f.fail = 0; } else { f.mode = "drift"; f.retry = 0.5; } } } }
+          f.dash -= dt; if (f.dash <= 0) { f.dash = 1.2 + Math.random() * 2.6; f.dx = (Math.random() - 0.5) * 44; f.dy = (Math.random() - 0.5) * 16; }
+          f.dx *= Math.exp(-2.2 * dt); f.dy *= Math.exp(-2.2 * dt);
+          var tx = h.x + 25 * Math.sin(f.t * 1.4 + f.ph) + 9 * Math.sin(f.t * 3.7 + f.ph2) + f.dx, ty = h.y - 18 + 11 * Math.sin(f.t * 2.1 + f.ph2) + 4 * Math.sin(f.t * 5.3) + f.dy, k = Math.min(1, 6 * dt);
+          f.x += (tx - f.x) * k; f.y += (ty - f.y) * k;
+        } else if (f.mode === "travel") {
+          var tg2 = f.tg; if (!tg2 || !flyOk(tg2)) { var nt = flyPick(f, cam); if (nt) f.tg = tg2 = nt; else { f.mode = "drift"; f.retry = 0.5; return true; } }
+          var gx = tg2.x - f.x, gy = tg2.y - 18 - f.y, d = Math.hypot(gx, gy) || 1, sp = 120 + Math.min(80, d), ux = gx / d, uy = gy / d;
+          f.x += (ux * sp + -uy * 36 * Math.sin(f.t * 13)) * dt; f.y += (uy * sp + ux * 36 * Math.sin(f.t * 13)) * dt;
+          if (d < 14) { f.host = tg2; f.mode = "hover"; f.tg = null; }
+        } else { /* drift: sem folha por perto, paira e tenta de novo */
+          f.x += Math.sin(f.t * 2.3 + f.ph) * 14 * dt; f.y += Math.sin(f.t * 3.1 + f.ph2) * 10 * dt; f.retry -= dt;
+          if (f.retry <= 0) { var t3 = flyPick(f, cam); if (t3) { f.tg = t3; f.mode = "travel"; } else if (++f.fail > 5) f.die = 0.4; else f.retry = 0.5; }
+        }
+        if (f.die > 0) { f.die -= dt; if (f.die <= 0) return false; }
+        return f.y - cam < H + 160 && f.y - cam > -260;
+      });
+    }
+    function drawFlies(g, cam) {
+      if (!MOSCA.complete || !MOSCA.naturalWidth) return;
+      var mw = MOSCA.naturalWidth / 4, mhh = MOSCA.naturalHeight, ms = 2 * P.moscaT / 100, dw = Math.round(mw * ms), dh = Math.round(mhh * ms);
+      flies.forEach(function (f) {
+        var sx = Math.round(f.x / 2) * 2, sy = Math.round((f.y - cam) / 2) * 2; if (sy < -40 || sy > H + 40) return;
+        var al = Math.min(1, f.age / 0.35) * (f.die > 0 ? f.die / 0.4 : 1), fr = Math.floor(clock * 10 + f.ph * 2) % 4;
+        g.fillStyle = "rgba(8,36,64," + (0.2 * al).toFixed(2) + ")"; var gy = Math.round((f.host.y - cam + 6) / 2) * 2, sw = Math.round(dw * 0.5 / 2) * 2; g.fillRect(sx - sw / 2, gy, sw, 2); g.fillRect(sx - sw / 2 + 2, gy + 2, sw - 4, 2);
+        g.globalAlpha = al; g.drawImage(MOSCA, fr * mw, 0, mw, mhh, sx - Math.round(dw / 2), sy - Math.round(dh / 2), dw, dh); g.globalAlpha = 1;
+      });
+    }
     var SCENE = api.tint(api.img("assets/inicio-lagoa.png"));
     function sceneRow(y) { /* extensão da água na linha y (mundo) dentro da cena */
       var r = Math.max(0, Math.min(MASK.length - 1, Math.floor((y - STOP) / MC))), m = MASK[r], a = m.indexOf("1"), b = m.lastIndexOf("1");
@@ -316,7 +358,7 @@ Studio.register({
       if (p.type === "fake") { p.st = "wob"; p.t = 0; }
     }
 
-    Studio._dbg = { padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) { /* tela de escolha do sapo: tocar num cartão escolhe; tocar fora começa o jogo */
         for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { skin = SKINS[i].k; try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
@@ -387,6 +429,7 @@ Studio.register({
           else if (p.st === "sink") { p.t += dt; if (pig.on === p && p.t > 0.12 && pig.st === "idle") { pig.on = null; fall(); } if (p.t > 0.5) { p.st = "gone"; p.t = 0; } }
           else if (p.st === "gone" && p.mv) { p.t += dt; if (p.t > 0.8) { var Rn = Math.random; p.u = Rn(); p.jx = Rn() * 2 - 1; p.z = Rn() * 2 - 1; p.pj = Rn() * 2 - 1; p.v = Math.floor(Rn() * 8); p.type = p.k > 0 && Rn() * 100 < P.falsas ? "fake" : "real"; p.st = "idle"; p.t = 0; p.born = clock; } }
         });
+        updateFlies(dt, cam);
         if (pig.st === "idle" && pig.hq && pig.hq.length) { pig.hw -= dt; if (pig.hw <= 0) jumpTo(pig.hq.shift()); }
         if (pig.sq > 0) pig.sq = Math.max(0, pig.sq - dt * 0.9);
         if (pig.st === "jump") {
@@ -432,16 +475,9 @@ Studio.register({
           if (p.st === "sink") { var u = p.t / 0.5; sc *= 1 - u * 0.4; a *= 1 - u; sy += u * 8; }
           if (pig.on === p && pig.st === "idle" && p.type !== "stone") sy += 2 + Math.sin(performance.now() / 220);
           g.globalAlpha = a; g.drawImage(spr, Math.round(sx - spr.width * sc / 2 + off), Math.round(sy - spr.height * sc / 2), spr.width * sc, spr.height * sc); g.globalAlpha = 1;
-          if (p.type === "fake" && P.moscaFalsa > 0 && MOSCA.complete && MOSCA.naturalWidth) { /* mosquinha parada no ar perto da folha falsa: isca do cenário */
-            var mh = ((p.r * 73856093) ^ (p.k * 19349663) ^ seed) >>> 0;
-            if (mh % 100 < P.moscaFalsa) {
-              var mw = MOSCA.naturalWidth / 4, mhh = MOSCA.naturalHeight, ms = 2 * P.moscaT / 100, dw = Math.round(mw * ms), dh = Math.round(mhh * ms), fr = Math.floor(clock * 10) % 4, side = (mh >> 8) % 2 ? 1 : -1, bob = Math.round(Math.sin(clock * 3 + (mh % 7)) * 2) * 2;
-              g.globalAlpha = a; g.drawImage(MOSCA, fr * mw, 0, mw, mhh, Math.round(sx + side * 16 * sc - dw / 2 + off), Math.round(sy - dh + 4 * sc + bob), dw, dh); g.globalAlpha = 1;
-            }
-          }
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
         });
-        fishPass(g, cam, 2);
+        fishPass(g, cam, 2); drawFlies(g, cam);
         /* ilhas-obstáculo */
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) g.drawImage(ISL[o.k], ix, iy, o.w, o.h); });
         /* sapo: pixels inteiros, sem esticar */
