@@ -202,7 +202,7 @@ Studio.register({
       var xa = Math.min(P.patoA, P.patoB), xb = Math.max(P.patoA, P.patoB), L = Math.max(1, xb - xa), sp = Math.max(0.2, P.patoV), Tt = L / sp, pause = 3, per = 2 * (Tt + pause), t = clock % per, p, dir;
       if (t < Tt) { p = t * sp; dir = 1; } else if (t < Tt + pause) { p = L; dir = 1; } else if (t < 2 * Tt + pause) { p = L - (t - Tt - pause) * sp; dir = -1; } else { p = 0; dir = -1; }
       var moving = !(t >= Tt && t < Tt + pause) && !(t >= 2 * Tt + pause), cx = Math.round(xa + p), bob = Math.floor(clock * 1.4) % 2;
-      var left = SLEFT + cx * CELL - Math.round(dw / 2), top = Math.round(STOP - cam) + P.patoY * CELL - dh + bob * CELL, wl = top + dh - Math.round(dh * 0.1) + (bob ? 0 : 0);
+      var left = SLEFT + cx * CELL - Math.round(dw / 2), top = Math.round(STOP - cam) + P.patoY * CELL - dh + bob * CELL, wl = top + Math.round(dh * 0.74);
       if (top > H + 40 || top + dh < -40) return;
       g.save(); g.imageSmoothingEnabled = false;
       if (INV) { g.translate(0, 2 * (top + dh / 2)); g.scale(1, -1); } /* em pé na fase invertida */
@@ -211,11 +211,10 @@ Studio.register({
       [0, 1].forEach(function (q) { var u = ((clock / 2.6 + q * 0.5) % 1), r = 7 + u * 13, ry = r * 0.28; g.fillStyle = "rgba(225,247,255," + (0.8 * (1 - u)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 1 / r) g.fillRect(Math.round((cxp + Math.cos(an) * r * CELL * pc) / CELL) * CELL, Math.round((wl + Math.sin(an) * ry * CELL * pc) / CELL) * CELL, CELL, CELL); });
       /* esteira atrás dele quando anda: pontinhos que somem */
       if (moving) for (var q = 1; q <= 4; q++) { var wx = cxp - dir * (dw * 0.35 + q * 5 * CELL * pc), wy = wl + ((q + Math.floor(clock * 2)) % 2) * CELL; g.fillStyle = "rgba(235,250,255," + (0.8 - q * 0.17).toFixed(2) + ")"; g.fillRect(Math.round(wx / CELL) * CELL, Math.round(wy / CELL) * CELL, CELL * 2, CELL); }
+      if (Math.floor(clock * 2.2) % 3 === 0) { g.fillStyle = "#fffce1"; g.fillRect(cxp + dir * Math.round(dw * 0.55 / CELL) * CELL, wl + CELL, CELL, CELL); } /* brilho de 1 pixel, atrás do patinho */
       var ccx = left + dw / 2, ccy = top + dh / 2; g.translate(ccx, ccy); if (dir > 0) g.scale(-1, 1); /* o desenho olha para a esquerda */ if (P.patoR) g.rotate(P.patoR * Math.PI / 180); g.translate(-ccx, -ccy); /* giro do patinho (gira junto com o lado para onde ele olha) */
       g.drawImage(DUCK, left, top, dw, dh);
-      /* brilho de 1 pixel na água, piscando */
       g.restore();
-      g.save(); if (INV) { g.translate(0, 2 * (top + dh / 2)); g.scale(1, -1); } if (Math.floor(clock * 2.2) % 3 === 0) { g.fillStyle = "#fffce1"; g.fillRect(cxp + dir * Math.round(dw * 0.55 / CELL) * CELL, wl + CELL, CELL, CELL); } g.restore();
     }
     var ARV = api.img("assets/cenario/arvore.png"), TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
     var ARV2 = api.img("assets/cenario/arvore-suave.png"); /* mesma árvore com verde mais calmo; o editor mistura as duas */
