@@ -5,6 +5,7 @@ Studio.register({
   id: "vitoria-regia", nome: "Pulo do Sapo",
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
+    { g: "Sapo", k: "sapoCaindoInv", nome: "Tamanho do sapo afundando, fase invertida (%)", min: 20, max: 150, step: 5, def: 60 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
     { g: "Sombra do sapo", k: "sombra", nome: "Opacidade da sombra (%)", min: 0, max: 300, step: 5, def: 60 },
     { g: "Sombra do sapo", k: "sombraTom", nome: "Tom: 0 claro · 50 azulado · 100 preto", min: 0, max: 100, step: 5, def: 50 },
@@ -375,7 +376,7 @@ Studio.register({
       INV = !INV; pig.y = 2 * SEAM - pig.y; pig.on = { x: pig.x, y: pig.y, type: "start", st: "idle", t: 0, v: 0, r: 0 }; pig.hq = [];
       cam = pig.y - (INV ? H - sy : sy); fx = []; fly = null; idleT = 0; secFlash = 0;
     }
-    Studio._dbg = { secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) {
         if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
@@ -536,8 +537,14 @@ Studio.register({
           for (var li = 0; li < nL; li++) { var tt = nL > 1 ? li / (nL - 1) : 0; pe(px_ + lx * (1 - 0.2 * tt), py + ld, rx * (1 - 0.34 * tt), ry * (1 - 0.38 * tt), "rgba(" + Math.round(cc[0]) + "," + Math.round(cc[1]) + "," + Math.round(cc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt) * 2 / nL * al) + ")"); }
         }
         if (sp && sp.img.complete && sp.img.naturalWidth) {
-          var sw = sp.w * K, sh = sp.h * K, bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
-          if (pig.st === "fall") { var f = Math.min(1, fallT / 0.5); g.save(); g.globalAlpha = 1 - f; g.beginPath(); g.rect(0, 0, W, py + 6); g.clip(); g.drawImage(sp.img, Math.round(px_ - sw / 2), Math.round(py + 4 - sh + f * 20), sw, sh); g.restore(); }
+          var sw = sp.w * K, sh = sp.h * K; if (INV && kind === "caindo") { var kf = P.sapoCaindoInv / 100; sw *= kf; sh *= kf; } var bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
+          if (pig.st === "fall") { /* afundando: espirra, o sapo desce devagar sob a linha da água, anéis e bolhas sobem */
+            var ft = fallT, u = Math.min(1, ft / 0.6), e = u * u * (3 - 2 * u), sk = Math.round(e * sh * 0.8), hop = ft < 0.14 ? -Math.round(Math.sin(ft / 0.14 * Math.PI) * 7) : 0, wq = 1 + 0.12 * Math.sin(Math.min(1, ft / 0.3) * Math.PI);
+            g.save(); g.globalAlpha = ft < 0.45 ? 1 : Math.max(0, 1 - (ft - 0.45) / 0.25); g.beginPath(); g.rect(0, 0, W, py + 6); g.clip(); g.drawImage(sp.img, Math.round(px_ - sw * wq / 2), Math.round(py + 4 - sh + sk + hop), Math.round(sw * wq), sh); g.restore();
+            for (var rk = 0; rk < 3; rk++) { var ra = ft - rk * 0.12; if (ra <= 0 || ra > 0.6) continue; var rr = ra / 0.6, rxx = (8 + 0.55 * sw) * rr + 6, ryy = rxx * 0.38; g.fillStyle = "rgba(225,247,255," + (0.8 * (1 - rr)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 2 / rxx) g.fillRect(Math.round((px_ + Math.cos(an) * rxx) / 2) * 2, Math.round((py + 4 + Math.sin(an) * ryy) / 2) * 2, 2, 2); }
+            if (ft < 0.38) for (var di = 0; di < 8; di++) { var dvx = (di - 3.5) * 17, dvy = -(80 + (di % 3) * 28), dx2 = px_ + dvx * ft, dy2 = py + 3 + dvy * ft + 0.5 * 300 * ft * ft; g.fillStyle = "rgba(255,255,255," + (1 - ft / 0.38).toFixed(2) + ")"; g.fillRect(Math.round(dx2 / 2) * 2, Math.round(dy2 / 2) * 2, 2, 2); }
+            for (var bi = 0; bi < 6; bi++) { var ba = ft - 0.14 - bi * 0.06; if (ba <= 0 || ba > 0.5) continue; var bx = px_ + (bi - 2.5) * sw * 0.1 + Math.round(Math.sin(ba * 13 + bi) * 3), by = py + 2 - ba * 56 + Math.round(sh * 0.12), bs = bi % 2 ? 4 : 6; g.fillStyle = "rgba(225,247,255," + (0.9 * (1 - ba / 0.5)).toFixed(2) + ")"; g.fillRect(Math.round(bx / 2) * 2, Math.round(by / 2) * 2, bs, 2); g.fillRect(Math.round(bx / 2) * 2, Math.round(by / 2) * 2 + bs - 2, bs, 2); g.fillRect(Math.round(bx / 2) * 2, Math.round(by / 2) * 2, 2, bs); g.fillRect(Math.round(bx / 2) * 2 + bs - 2, Math.round(by / 2) * 2, 2, bs); }
+          }
           else {
             var fdir = pig.st === "jump" ? pig.face : 0, flip = (sp.olha === "esq" && fdir > 0) || (sp.olha === "dir" && fdir < 0);
             if (flip) { g.save(); g.translate(px_, 0); g.scale(-1, 1); g.drawImage(sp.img, Math.round(-sw / 2), py + 4 - sh - lift + bob, sw, sh); g.restore(); }
