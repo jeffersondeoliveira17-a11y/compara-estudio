@@ -255,10 +255,11 @@ Studio.register({
       var r = Math.max(0, Math.min(MASK.length - 1, Math.floor((y - STOP) / MC))), m = MASK[r], a = m.indexOf("1"), b = m.lastIndexOf("1");
       return a < 0 ? { L: W / 2 - 40, R: W / 2 + 40 } : { L: SLEFT + a * MC, R: SLEFT + (b + 1) * MC };
     }
+    var INV = false; /* fase invertida: o mesmo rio, visto de cabeça para baixo (a água segue para BAIXO) */
     var SECRET = false, secN = 0, secFlash = 0; /* segredo: mosquinha + 5 pulinhos simples para baixo liberam o sentido contrário */
     function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return P.arvY - H * 0.6 + ah - 3 * T; } /* y do mundo onde a árvore "pisa" */
     function drawTree(g, cam) {
-      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (ay2 < H && ay2 + ah2 > 0) { g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; } }
+      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (ay2 < H && ay2 + ah2 > 0) { if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ay2 = H - (ay2 + ah2); } g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; if (INV) g.restore(); } }
     }
     function walkable(x, y) { /* só a grama, longe da água; abaixo da linha de espelho a grama é toda livre (segredo) */
       if (ARV.complete && ARV.naturalWidth) { var tb = treeBase(), tw3 = ARV.naturalWidth * P.arvT * 0.14; if (Math.abs(x - P.arvX) < tw3 && y > tb - 14 * P.arvT && y < tb + 6) return false; } /* tronco da árvore: não dá para pisar */
@@ -339,7 +340,7 @@ Studio.register({
     /* ---------- estado ---------- */
     var pig, cam, fx, climbed, pop, fallT, idleT = 0, fly = null;
     function reset() {
-      idleT = 0; fly = null; clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
+      INV = false; idleT = 0; fly = null; clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
       pig = { face: -1, x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
       cam = s0.y - H * 0.6; fx = []; climbed = 0; pop = 0; fallT = 0;
     }
@@ -363,7 +364,12 @@ Studio.register({
       if (p.type === "fake") { p.st = "wob"; p.t = 0; }
     }
 
-    Studio._dbg = { flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    function flipWorld() { /* passa da cena normal para a invertida (e de volta): o espelho é perfeito, então a tela continua igual */
+      var sy = INV ? H - (pig.y - cam) : pig.y - cam;
+      INV = !INV; pig.y = 2 * SEAM - pig.y; pig.on = { x: pig.x, y: pig.y, type: "start", st: "idle", t: 0, v: 0, r: 0 }; pig.hq = [];
+      cam = pig.y - (INV ? H - sy : sy); fx = []; fly = null; idleT = 0; secFlash = 0;
+    }
+    Studio._dbg = { secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) {
         if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
@@ -402,7 +408,7 @@ Studio.register({
       reset: reset,
       onDown: function (sx, sy) {
         if (pig.st !== "idle") return;
-        var wx = sx, wy = sy + cam, best = null, bd = 60;
+        var wx = sx, wy = (INV ? H - sy : sy) + cam, best = null, bd = 60;
         pig.hq = [];
         if (pig.on && pig.on.type === "start" && wy >= STOP && !waterAt(wx, wy)) { /* na terra: o sapo vai saltando até onde você tocou */
           var near = false; padsNear(wy - 30, wy + 30).forEach(function (p) { if (p.type !== "start" && !p.hid && Math.hypot(p.x - wx, p.y - wy) < 26) near = true; });
@@ -460,6 +466,7 @@ Studio.register({
         } else if (pig.st === "fall") {
           fallT += dt; if (fallT > 0.7) { api.gameOver(); return; }
         }
+        if (SECRET && pig.st === "idle" && pig.on && pig.on.type === "start" && pig.y > SEAM + 6) flipWorld();
         if (pop > 0) pop -= dt;
         fx.forEach(function (f) { f.t += dt; if (f.k === "d") { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; } });
         fx = fx.filter(function (f) { return f.t < (f.k === "r" ? 0.9 : 0.6); });
@@ -468,6 +475,7 @@ Studio.register({
         g.imageSmoothingEnabled = false;
         var gr = g.createLinearGradient(0, 0, 0, H); var wa = P.agua / 100; function lm(a, b) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * wa); }) + ")"; } var dA = api.delta("Água"); function sh(a) { return [a[0] + dA[0], a[1] + dA[1], a[2] + dA[2]].map(function (v) { return Math.max(0, Math.min(255, v)); }); } gr.addColorStop(0, lm(sh([57, 138, 178]), sh([31, 196, 216]))); gr.addColorStop(1, lm(sh([67, 147, 184]), sh([39, 214, 190])));
         g.fillStyle = gr; g.fillRect(0, 0, W, H);
+        if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); } /* fase invertida */
         var oy = -((cam * 0.9) % 160 + 160) % 160;
         for (var yy = oy - 160; yy < H; yy += 160) for (var xx = 0; xx < W; xx += 160) g.drawImage(TILE, xx, yy);
         /* ondulações */
@@ -478,16 +486,17 @@ Studio.register({
         if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.restore(); }
         /* tronco na grama (cena inicial) */
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(P.troncoY - H * 0.6 - cam - th / 2); if (ty < H && ty + th > 0) {
+          if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ty = H - (ty + th); } /* tronco fica em pé */
           g.save(); g.translate(P.troncoX, ty + th / 2); g.rotate(P.troncoR * Math.PI / 180); g.translate(-P.troncoX, -(ty + th / 2)); /* tronco inclinado */
           if (P.troncoSomb > 0) { /* mesma sombra pixelada do sapo, um pouco mais escura */
             var tal = Math.min(3, P.troncoSomb / 100), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * tw * 0.12 / 2) * 2, trx = Math.max(6, tw * 0.5 * P.troncoSombL / 100), try_ = Math.max(3, th * 0.3 * P.troncoSombA / 100), tcy = ty + th - Math.round(th * 0.06) + P.troncoSombD;
             for (var tl = 0; tl < tnL; tl++) { var tt2 = tnL > 1 ? tl / (tnL - 1) : 0, tcx = P.troncoX + tlx * (1 - 0.2 * tt2), ex = trx * (1 - 0.34 * tt2), ey = try_ * (1 - 0.38 * tt2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt2) * 2 / tnL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((tcx - hw) / 2) * 2, Math.round((tcy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
           }
           g.drawImage(TRONCO, Math.round(P.troncoX - tw / 2), ty, tw, th);
-          g.restore();
+          g.restore(); if (INV) g.restore();
         } }
         /* árvore: atrás do sapo quando ele está à frente dela; na frente dele quando ele está atrás (ver depois do sapo) */
-        var treeFront = pig.y < treeBase(); if (!treeFront) drawTree(g, cam);
+        var treeFront = INV ? pig.y > treeBase() : pig.y < treeBase(); if (!treeFront) drawTree(g, cam);
         /* peixes nadando (por baixo das folhas) */
         fishPass(g, cam, 1);
         /* folhas e pedras */
@@ -508,7 +517,8 @@ Studio.register({
         /* ilhas-obstáculo */
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) g.drawImage(ISL[o.k], ix, iy, o.w, o.h); });
         /* sapo: pixels inteiros, sem esticar */
-        var px_ = Math.round(pig.x), py = Math.round(pig.y - cam), lift = 0, K = P.sapo / 100;
+        var px_ = Math.round(pig.x), py = Math.round(INV ? H - (pig.y - cam) : pig.y - cam), lift = 0, K = P.sapo / 100;
+        if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); } /* o sapo fica em pé mesmo na fase invertida */
         var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
         var sp = api.slot(kind) || api.slot("parado");
         if (pig.st === "jump") { var T = (0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520) * 100 / P.pulo, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34 * Math.min(1, 0.4 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 150)); }
@@ -527,8 +537,8 @@ Studio.register({
             else g.drawImage(sp.img, Math.round(px_ - sw / 2), py + 4 - sh - lift + bob, sw, sh);
           }
         } else api.rect(g, px_ - 16, py - 30 - lift, 32, 30, "#3FA85C");
+        if (INV) g.restore();
         if (treeFront) drawTree(g, cam);
-        if (secFlash > 0) { secFlash -= 1 / 60; api.textC(g, "CAMINHO LIBERADO!", W / 2, Math.round(py - 70), 1.6, "#FFF8E8", "#102532"); }
         if (fly) { /* mosquinha dando voltas em torno do sapo */
           var ft = fly.t, cxm = pig.x, cym = pig.y - sp0.h * K * 0.5, ang = ft * 2.4 + Math.sin(ft * 0.9) * 1.2, rad = 34 + 12 * Math.sin(ft * 1.7);
           var fxr = Math.round(cxm + Math.cos(ang) * rad * 1.15), fyr = Math.round(cym - cam + Math.sin(ang) * rad * 0.6 + Math.sin(ft * 11) * 2), fl = Math.floor(ft * 24) % 2;
@@ -536,6 +546,8 @@ Studio.register({
         }
         /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
+        if (INV) g.restore();
+        if (secFlash > 0) { secFlash -= 1 / 60; api.textC(g, "CAMINHO LIBERADO!", W / 2, Math.round(py - 70), 1.6, "#FFF8E8", "#102532"); }
       },
     };
   },
