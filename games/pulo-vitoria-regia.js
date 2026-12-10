@@ -6,7 +6,7 @@ Studio.register({
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
     { g: "Folhas", k: "moscaFalsa", nome: "Moscas nas folhas falsas (%)", min: 0, max: 100, step: 5, def: 35 },
-    { g: "Folhas", k: "moscaT", nome: "Tamanho da mosca (%)", min: 30, max: 250, step: 5, def: 70 },
+    { g: "Folhas", k: "moscaT", nome: "Tamanho da mosca (%)", min: 30, max: 250, step: 5, def: 55 },
     { g: "Cenário", k: "nuvens", nome: "Nuvens passando (quantas, 0 a 4)", min: 0, max: 4, step: 1, def: 4 },
     { g: "Cenário", k: "nuvemOp", nome: "Opacidade das nuvens (%)", min: 20, max: 100, step: 5, def: 80 },
     { g: "Cenário", k: "nuvemT", nome: "Tamanho das nuvens (px por quadradinho)", min: 1, max: 6, step: 0.5, def: 3 },
@@ -40,7 +40,7 @@ Studio.register({
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
-  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/mosca-cenario-tira.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/nuvem-1.png", nome: "Nuvem 1" }, { src: "assets/cenario/nuvem-2.png", nome: "Nuvem 2" }, { src: "assets/cenario/nuvem-3.png", nome: "Nuvem 3" }, { src: "assets/cenario/nuvem-6.png", nome: "Nuvem 6" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
+  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (grande)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/nuvem-1.png", nome: "Nuvem 1" }, { src: "assets/cenario/nuvem-2.png", nome: "Nuvem 2" }, { src: "assets/cenario/nuvem-3.png", nome: "Nuvem 3" }, { src: "assets/cenario/nuvem-6.png", nome: "Nuvem 6" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
   slots: [
     { k: "parado", nome: "Parado", info: "Sapo parado numa folha, enquanto a tela sobe.", def: "sapo-5" },
     { k: "pulando", nome: "Pulando", info: "Sapo no ar, de uma folha para a outra. O jogo espelha sozinho conforme a direção.", def: "sapo-7" },
@@ -169,7 +169,7 @@ Studio.register({
       if (bb >= 1 && R() * 100 < P.peixes) { var y = -(bb + 0.2 + R() * 0.6) * BH; if (y < STOP - 70) { var sg = segOf(y), a0 = sg[0] + 26, b0 = sg[1] - 26; if (b0 - a0 > 40) f = { y: y, a: a0, b: b0, v: (14 + R() * 18) * (R() < 0.5 ? -1 : 1), p: R() * 400, ph: R() * 6 }; } }
       return (fishB[bb] = f);
     }
-    var MOSCA = api.img("assets/mosca-cenario-tira.png");
+    var MOSCA = api.img("assets/cenario/mosca.png");
     var SCENE = api.tint(api.img("assets/inicio-lagoa.png"));
     function sceneRow(y) { /* extensão da água na linha y (mundo) dentro da cena */
       var r = Math.max(0, Math.min(MASK.length - 1, Math.floor((y - STOP) / MC))), m = MASK[r], a = m.indexOf("1"), b = m.lastIndexOf("1");
@@ -370,7 +370,13 @@ Studio.register({
         /* cena inicial */
         if (SBOT - cam > 0) { g.fillStyle = "#45324A"; g.fillRect(0, Math.round(SBOT - cam) - 2, W, H); if (SCENE.ready !== false) g.drawImage(SCENE, SLEFT, Math.round(STOP - cam), SW * CELL, SH * CELL); }
         /* tronco na grama (cena inicial) */
-        if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(51 - cam - th / 2); if (ty < H && ty + th > 0) g.drawImage(TRONCO, Math.round(68 - tw / 2), ty, tw, th); }
+        if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(51 - cam - th / 2); if (ty < H && ty + th > 0) {
+          if (P.sombra > 0) { /* mesma sombra pixelada do sapo, um pouco mais escura */
+            var tal = Math.min(3, P.sombra / 100 * 2.6), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * tw * 0.12 / 2) * 2, trx = Math.max(6, tw * 0.52 * P.sombraL / 100), try_ = Math.max(3, th * 0.3 * P.sombraA / 100), tcy = ty + th - Math.round(th * 0.02) + P.sombraD;
+            for (var tl = 0; tl < tnL; tl++) { var tt2 = tnL > 1 ? tl / (tnL - 1) : 0, tcx = 68 + tlx * (1 - 0.2 * tt2), ex = trx * (1 - 0.34 * tt2), ey = try_ * (1 - 0.38 * tt2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt2) * 2 / tnL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((tcx - hw) / 2) * 2, Math.round((tcy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
+          }
+          g.drawImage(TRONCO, Math.round(68 - tw / 2), ty, tw, th);
+        } }
         /* peixes nadando (por baixo das folhas) */
         if (P.peixes > 0 && PEIXE.complete && PEIXE.naturalWidth) for (var fb = Math.floor(-(cam + H + 60) / BH); fb <= Math.floor(-(cam - 60) / BH); fb++) { var fi = fishOf(fb); if (!fi) continue; var span = fi.b - fi.a, pp = ((fi.p + fi.v * clock) % (2 * span) + 2 * span) % (2 * span), fxp = fi.a + (pp < span ? pp : 2 * span - pp), movR = (fi.v > 0) === (pp < span), fw = Math.round(PEIXE.naturalWidth * P.peixeT), fh = Math.round(PEIXE.naturalHeight * P.peixeT), fyp = Math.round(fi.y - cam + Math.sin(clock * 2 + fi.ph) * 2 - fh / 2); if (fyp > H || fyp + fh < 0) continue; g.globalAlpha = 0.92; if (movR) { g.save(); g.translate(Math.round(fxp), 0); g.scale(-1, 1); g.drawImage(PEIXE, Math.round(-fw / 2), fyp, fw, fh); g.restore(); } else g.drawImage(PEIXE, Math.round(fxp - fw / 2), fyp, fw, fh); g.globalAlpha = 1; }
         /* folhas e pedras */
@@ -388,7 +394,7 @@ Studio.register({
           if (p.type === "fake" && P.moscaFalsa > 0 && MOSCA.complete && MOSCA.naturalWidth) { /* mosquinha parada no ar perto da folha falsa: isca do cenário */
             var mh = ((p.r * 73856093) ^ (p.k * 19349663) ^ seed) >>> 0;
             if (mh % 100 < P.moscaFalsa) {
-              var mw = MOSCA.naturalWidth / 4, mhh = MOSCA.naturalHeight, ms = 2 * P.moscaT / 100, dw = Math.round(mw * ms), dh = Math.round(mhh * ms), fr = Math.floor(clock * 10) % 4, side = (mh >> 8) % 2 ? 1 : -1, bob = Math.round(Math.sin(clock * 3 + (mh % 7)) * 2) * 2;
+              var mw = MOSCA.naturalWidth, mhh = MOSCA.naturalHeight, ms = 2 * P.moscaT / 100, dw = Math.round(mw * ms), dh = Math.round(mhh * ms), fr = 0, side = (mh >> 8) % 2 ? 1 : -1, bob = Math.round(Math.sin(clock * 3 + (mh % 7)) * 2) * 2;
               g.globalAlpha = a; g.drawImage(MOSCA, fr * mw, 0, mw, mhh, Math.round(sx + side * 16 * sc - dw / 2 + off), Math.round(sy - dh + 4 * sc + bob), dw, dh); g.globalAlpha = 1;
             }
           }
