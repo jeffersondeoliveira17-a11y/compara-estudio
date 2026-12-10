@@ -57,6 +57,7 @@ Studio.register({
     { k: "caindo", nome: "Caindo", info: "Sapo que caiu na água (folha falsa ou pulo curto): some afundando.", def: "sapo-8" },
     { k: "salvo", nome: "Pedra salva", info: "Sapo comemorando quando está numa zona segura (ilha/pedra).", def: "sapo-6" },
     { k: "invertida", nome: "Invertida (de frente)", info: "Sapo da fase invertida (tela de cabeça para baixo): fica de frente em todas as poses.", def: "sapo-11" },
+    { k: "invertidaPulo", nome: "Invertida pulando (de frente)", info: "Sapo de frente no ar, durante o pulo da fase invertida.", def: "sapo-12" },
   ],
   create: function (api) {
     var P = api.P, W = api.W, H = api.H, ROWH = P.fileira, SC = 2;
@@ -523,7 +524,7 @@ Studio.register({
         var px_ = Math.round(pig.x), py = Math.round(INV ? H - (pig.y - cam) : pig.y - cam), lift = 0, K = P.sapo / 100;
         if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); } /* o sapo fica em pé mesmo na fase invertida */
         var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
-        var sp = api.slot(kind) || api.slot("parado"); if (INV) { var spi = api.slot("invertida"); if (spi) sp = spi; } /* fase invertida: sapo de frente */
+        var sp = api.slot(kind) || api.slot("parado"); if (INV) { var spi = (pig.st === "jump" && api.slot("invertidaPulo")) || api.slot("invertida"); if (spi) sp = spi; } /* fase invertida: sapo de frente */
         if (pig.st === "jump") { var T = (0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520) * 100 / P.pulo, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34 * Math.min(1, 0.4 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 150)); }
         if (P.sombra > 0 && pig.st !== "fall" && sp0 && sp0.w) { /* sombra suave em pixels, encolhe quando o sapo está no ar */
           var sfc = Math.max(0.45, 1 - lift / 70), bw = sp0.w * K * 0.34 * sfc, rx = Math.max(4, bw * P.sombraL / 100), ry = Math.max(2, bw * 0.34 * P.sombraA / 100), al = P.sombra / 100, lx = Math.round(-P.luz / 100 * sp0.w * K * 0.3 / 2) * 2, ld = P.sombraD;
