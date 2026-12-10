@@ -428,7 +428,17 @@ Studio.register({
           g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(fxr - 3, fyr - 4 + fl * 2, 3, 2); g.fillRect(fxr + 1, fyr - 4 + fl * 2, 3, 2); g.fillStyle = "#1c2430"; g.fillRect(fxr - 2, fyr - 1, 5, 3);
         }
         /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
-        for (var ci = 0; ci < Math.min(4, P.nuvens); ci++) { var nm = NUV[ci], np = NUVPOS[ci]; if (!nm.complete || !nm.naturalWidth) continue; var cw = Math.round(nm.naturalWidth * P.nuvemT), ch = Math.round(nm.naturalHeight * P.nuvemT), cx0 = ((np.x0 + performance.now() / 1000 * P.nuvemV * np.v + cw) % (W + cw * 2) + (W + cw * 2)) % (W + cw * 2) - cw; g.globalAlpha = P.nuvemOp / 100; g.drawImage(nm, Math.round(cx0), np.y, cw, ch); g.globalAlpha = 1; }
+        { /* nuvens presas ao mundo: só derivam na horizontal; ao subir, elas ficam para trás */
+          var CB = 190, cb0 = Math.floor((cam - 120) / CB), cb1 = Math.floor((cam + H + 20) / CB), tnow = performance.now() / 1000;
+          for (var cbk = cb0; cbk <= cb1; cbk++) for (var cs = 0; cs < 2; cs++) {
+            var CR = rng(seed * 31 + cbk * 7919 + cs * 104729 + 17); if (CR() * 4 >= P.nuvens) continue;
+            var nm = NUV[Math.floor(CR() * NUV.length)], wy = cbk * CB + cs * CB * 0.5 + CR() * CB * 0.45, nx0 = CR() * 700, nv = 0.6 + CR() * 0.9;
+            if (!nm.complete || !nm.naturalWidth) continue;
+            var cw = Math.round(nm.naturalWidth * P.nuvemT), ch = Math.round(nm.naturalHeight * P.nuvemT), per = W + cw * 2, cx0 = (((nx0 + tnow * P.nuvemV * nv) % per) + per) % per - cw, cy0 = Math.round(wy - cam);
+            if (cy0 > H || cy0 + ch < 0) continue;
+            g.globalAlpha = P.nuvemOp / 100; g.drawImage(nm, Math.round(cx0 / 2) * 2, cy0, cw, ch); g.globalAlpha = 1;
+          }
+        }
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
       },
     };
