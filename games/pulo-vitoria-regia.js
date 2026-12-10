@@ -263,7 +263,7 @@ Studio.register({
     function band(b) { /* ilhas-obstáculo acima da lagoa inicial: no máximo uma por faixa */
       if (isl[b]) return isl[b];
       var R = rng(seed * 13 + b * 811), cy = -(b + 0.5) * BH, o = [];
-      if (cy < STOP - 90 && R() < P.ilhas / 100) { var k = 0; var ix0 = 50 + R() * (W - 100), iy0 = cy + (R() - .5) * 50; o.push({ x: ix0, y: iy0, k: k, w: ISZ[k][0] * CELL, h: ISZ[k][1] * CELL, pad: { x: ix0, y: iy0 - 4, type: "stone", st: "idle", t: 0, v: 0, r: Math.max(1, Math.round(-iy0 / ROWH)) } }); }
+      if (cy < STOP - 90 && R() < P.ilhas / 100) { var k = 0; var ix0 = 50 + R() * (W - 100), iy0 = cy + (R() - .5) * 50; o.push({ x: ix0, y: iy0, k: k, w: ISZ[k][0] * CELL, h: ISZ[k][1] * CELL, pad: { x: ix0 - 12, y: iy0 - 8, type: "stone", st: "idle", t: 0, v: 0, r: Math.max(1, Math.round(-iy0 / ROWH)) } }); }
       return (isl[b] = o);
     }
     function blocked(x, y) {
