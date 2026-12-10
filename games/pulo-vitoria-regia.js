@@ -169,7 +169,7 @@ Studio.register({
     function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v8.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
-    var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
+    var ARV = api.img("assets/cenario/arvore.png"), TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
     var fishB = {};
     function fishOf(bb) { /* peixe da faixa bb (mesmo rio = mesmos peixes) */
       if (fishB[bb] !== undefined) return fishB[bb];
@@ -456,12 +456,16 @@ Studio.register({
         if (SBOT - cam > 0) { g.fillStyle = "#45324A"; g.fillRect(0, Math.round(SBOT - cam) - 2, W, H); if (SCENE.ready !== false) g.drawImage(SCENE, SLEFT, Math.round(STOP - cam), SW * CELL, SH * CELL); }
         /* tronco na grama (cena inicial) */
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(51 - cam - th / 2); if (ty < H && ty + th > 0) {
+          g.save(); g.translate(68, ty + th / 2); g.rotate(-28 * Math.PI / 180); g.translate(-68, -(ty + th / 2)); /* tronco inclinado */
           if (P.troncoSomb > 0) { /* mesma sombra pixelada do sapo, um pouco mais escura */
             var tal = Math.min(3, P.troncoSomb / 100), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * tw * 0.12 / 2) * 2, trx = Math.max(6, tw * 0.5 * P.troncoSombL / 100), try_ = Math.max(3, th * 0.3 * P.troncoSombA / 100), tcy = ty + th - Math.round(th * 0.06) + P.troncoSombD;
             for (var tl = 0; tl < tnL; tl++) { var tt2 = tnL > 1 ? tl / (tnL - 1) : 0, tcx = 68 + tlx * (1 - 0.2 * tt2), ex = trx * (1 - 0.34 * tt2), ey = try_ * (1 - 0.38 * tt2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt2) * 2 / tnL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((tcx - hw) / 2) * 2, Math.round((tcy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
           }
           g.drawImage(TRONCO, Math.round(68 - tw / 2), ty, tw, th);
+          g.restore();
         } }
+        /* árvore no canto inferior direito da cena inicial */
+        if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * 1.7), ah2 = Math.round(ARV.naturalHeight * 1.7), ay2 = Math.round(31 - cam - ah2); if (ay2 < H && ay2 + ah2 > 0) { g.imageSmoothingEnabled = false; g.drawImage(ARV, Math.round(312 - aw2 / 2), ay2, aw2, ah2); } }
         /* peixes nadando (por baixo das folhas) */
         fishPass(g, cam, 1);
         /* folhas e pedras */

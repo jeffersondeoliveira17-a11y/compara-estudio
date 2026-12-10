@@ -193,10 +193,11 @@
       var bw = Math.round(b.naturalWidth * 1.5), bh = Math.round(b.naturalHeight * 1.5);
       if (b.complete && b.naturalWidth) g.drawImage(b, 24, 22, bw, bh);
       text(g, S.tries + 1, 24 + bw + 8, 22 + bh / 2 - 7, 14.5 / 7, "#102532", 0, 1);
-      var ay = 22 + bh + 6, ah = a.naturalHeight || 20, aw = a.naturalWidth || 28, sc3 = (ah + 3) / ah, dw = Math.round(aw * sc3), dh = ah + 3;
-      if (a.complete && a.naturalWidth) g.drawImage(a, 24, ay, dw, dh);
-      text(g, S.score, 24 + dw + 8, ay + dh / 2 - 10, 21 / 7, "#102532");
-      var rt = "RECORDE " + S.best; text(g, rt, W - 10 - textW(rt, 1.2, 1), H - 16, 1.2, "#102532", 0, 1); /* canto inferior direito, pequeno */
+      var ah = a.naturalHeight || 20, aw = a.naturalWidth || 28, sc3 = (ah + 3) / ah, dw = Math.round(aw * sc3), dh = ah + 3, cyy = 22 + bh / 2; /* folha + número no canto superior direito, na linha do sapinho: número à esquerda, folha à direita */
+      var lx = W - 24 - dw, sct = 21 / 7, sw = textW(String(S.score), sct);
+      if (a.complete && a.naturalWidth) g.drawImage(a, lx, Math.round(cyy - dh / 2), dw, dh);
+      text(g, S.score, lx - 8 - sw, Math.round(cyy - 10.5), sct, "#102532");
+      var rt = "RECORDE " + S.best; text(g, rt, W - 10 - textW(rt, 1.2, 1), H - 28, 1.2, "#102532", 0, 1); /* canto inferior direito, pequeno */
       return;
     }
     coin(g, 24 + 11, 24 + 9, 10);
