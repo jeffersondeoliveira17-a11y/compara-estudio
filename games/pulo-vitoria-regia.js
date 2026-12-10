@@ -2,7 +2,7 @@
    Toque na folha para onde quer pular. Folha falsa afunda logo depois que você pousa.
    Pedra = descanso seguro. Cair = fim da tentativa; vale quantas folhas você sobe sem afundar. */
 Studio.register({
-  id: "vitoria-regia", nome: "Pulo na Vitória-Régia",
+  id: "vitoria-regia", nome: "O Pulo do Sapo",
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
@@ -350,7 +350,7 @@ Studio.register({
       },
       drawReady: function (g) {
         g.fillStyle = "rgba(255,248,232,.82)"; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
-        api.textC(g, "PULO NA", W / 2, 34, 3, "#102532", "#F6B003"); api.textC(g, "VITORIA-REGIA", W / 2, 66, 3, "#102532", "#F6B003");
+        api.textC(g, "O PULO DO", W / 2, 26, 3, "#102532", "#F6B003"); api.textC(g, "SAPO", W / 2, 56, 5, "#102532", "#F6B003");
         api.textC(g, "ESCOLHA SEU SAPO", W / 2, 106, 1.6, "#102532");
         SKINS.forEach(function (sk, i) {
           var b = pickBox(i), on = sk.k === skin;
