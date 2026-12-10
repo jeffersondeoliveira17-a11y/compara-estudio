@@ -39,7 +39,7 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .hero.land .mid{justify-self:center}
 .hero.land .wing{flex-direction:row;flex-wrap:wrap;width:100%;max-height:none;align-items:stretch}
 .hero.land .wb{flex:1 1 220px}
-#wr .gal{grid-template-columns:repeat(3,1fr)}#wr .states,.states{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}.states .st b{white-space:nowrap}.states .st{display:flex;flex-direction:column;align-items:center;text-align:center}.states select{width:100%;max-width:120px}.inf{display:inline-block;width:14px;height:14px;line-height:14px;border:1px solid var(--ink2);border-radius:50%;font-size:9px;font-style:normal;text-align:center;cursor:help;margin-left:3px;vertical-align:middle}#wr .wb h5 .sub{float:right;margin:-2px 0 0}#wr{overflow:auto;scrollbar-width:thin}#wr::-webkit-scrollbar{width:4px}
+#wr .gal{display:block}#wr .galb{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 4px}.galg{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}.galg:first-child{margin-top:0}.galb div{text-align:center;font-size:10px;color:var(--mid)}.galb img{image-rendering:pixelated;height:26px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px}#wr .states,.states{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}.states .st b{white-space:nowrap}.states .st{display:flex;flex-direction:column;align-items:center;text-align:center}.states select{width:100%;max-width:120px}.inf{display:inline-block;width:14px;height:14px;line-height:14px;border:1px solid var(--ink2);border-radius:50%;font-size:9px;font-style:normal;text-align:center;cursor:help;margin-left:3px;vertical-align:middle}#wr .wb h5 .sub{float:right;margin:-2px 0 0}#wr{overflow:auto;scrollbar-width:thin}#wr::-webkit-scrollbar{width:4px}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:16px}
 .hero{background:#EFEBE0;border-radius:26px;min-height:0;position:relative}
 #fitbox{position:relative}
@@ -203,7 +203,15 @@ function slotsUI(){var d=Studio.games[cur()],box=$("sl");box.innerHTML="";var sv
   var ii=w.querySelector(".inf");if(ii)ii.onclick=function(){say(s.nome+": "+s.info)};w.querySelector("select").onchange=function(e){var x=slotVals();x[s.k]=e.target.value;localStorage.setItem("st_s_"+cur(),JSON.stringify(x));w.querySelector("img").src=src(e.target.value);play()};
   box.appendChild(w)});
  if(!(d.slots||[]).length)box.innerHTML='<span class="mute">Este jogo não tem imagens para escolher.</span>';
- $("gal").innerHTML=Studio.assets.map(function(a){return'<div><img src="'+Studio.res(a.src)+'" title="'+a.nome+'">'+a.id.replace("sapo-","Sapo ")+'</div>'}).join("")}
+ var GU='<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,8 6,4 10,8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',GD='<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ var GRP=[["verde","Sapinho verde"],["azul","Sapinho azul"],["laranja","Sapinho laranja"]],gf={};try{gf=JSON.parse(localStorage.getItem("st_galfold")||"{}")}catch(_){}
+ function gnum(a){var m=a.id.match(/(\d+)/);return m?+m[1]:0}
+ function gcor(a){return /-azul$/.test(a.id)?"azul":/-laranja$/.test(a.id)?"laranja":"verde"}
+ function paintGal(){var h="";GRP.forEach(function(g){var l=Studio.assets.filter(function(a){return gcor(a)===g[0]}).sort(function(a,b){return gnum(a)-gnum(b)});if(!l.length)return;
+  h+='<div class="galg" data-g="'+g[0]+'"><span>'+g[1]+'</span><button class="fold" title="'+(gf[g[0]]?"Mostrar":"Ocultar")+'">'+(gf[g[0]]?GD:GU)+'</button></div>';
+  h+='<div class="galb"'+(gf[g[0]]?' style="display:none"':'')+'>'+l.map(function(a){return'<div><img src="'+Studio.res(a.src)+'" title="'+a.nome+'">Sapo '+gnum(a)+'</div>'}).join("")+'</div>'});
+  $("gal").innerHTML=h;Array.prototype.forEach.call($("gal").querySelectorAll(".galg"),function(el){el.querySelector(".fold").onclick=function(){var k=el.getAttribute("data-g");gf[k]=!gf[k];try{localStorage.setItem("st_galfold",JSON.stringify(gf))}catch(_){}paintGal()}})}
+ paintGal()}
 function refresh(){var c=sel.value;sel.innerHTML="";Studio.order.forEach(function(id){var o=document.createElement("option");o.value=id;o.textContent=Studio.games[id].nome;sel.appendChild(o)});if(c&&Studio.games[c])sel.value=c}
 window.StudioUI={refresh:refresh};
 sel.onchange=function(){saveUI();libSel=null;showOther=false;panel();loadNota();play()};
