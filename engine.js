@@ -156,7 +156,7 @@
     function pos(e) { var r = cv.getBoundingClientRect(), k = W / (r.width || W); inp.x = (e.clientX - r.left) * k; inp.y = (e.clientY - r.top) * k; }
     cv.addEventListener("pointerdown", function (e) {
       pos(e); inp.down = true; inp.tap = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-      if (S.state === "ready") reset(); else if (S.state === "over" && S.overT > 0.6) reset();
+      if (S.state === "ready") { if (!(game.readyDown && game.readyDown(inp.x, inp.y))) reset(); } else if (S.state === "over" && S.overT > 0.6) reset();
       else if (S.state === "play" && game.onDown) game.onDown(inp.x, inp.y);
     });
     cv.addEventListener("pointermove", pos);
@@ -173,7 +173,7 @@
       g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
       game.draw(g);
       hud(g, S, W, def);
-      if (S.state === "ready") overlay(g, W, "TOQUE PARA JOGAR", def.nome);
+      if (S.state === "ready") { if (game.drawReady) game.drawReady(g); else overlay(g, W, "TOQUE PARA JOGAR", def.nome); }
       if (S.state === "over") over(g, W, S);
       inp.tap = false;
     }
