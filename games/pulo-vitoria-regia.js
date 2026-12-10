@@ -8,6 +8,10 @@ Studio.register({
     { g: "Folhas", k: "moscaFalsa", nome: "Moscas nas folhas falsas (%)", min: 0, max: 100, step: 5, def: 35 },
     { g: "Folhas", k: "moscaT", nome: "Tamanho da mosca (%)", min: 30, max: 250, step: 5, def: 55 },
     { g: "Cenário", k: "nuvens", nome: "Nuvens passando (quantas, 0 a 4)", min: 0, max: 4, step: 1, def: 4 },
+    { g: "Sombra do tronco", k: "troncoSomb", nome: "Opacidade (%)", min: 0, max: 300, step: 5, def: 130 },
+    { g: "Sombra do tronco", k: "troncoSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 80 },
+    { g: "Sombra do tronco", k: "troncoSombA", nome: "Altura (%)", min: 10, max: 200, step: 5, def: 60 },
+    { g: "Sombra do tronco", k: "troncoSombD", nome: "Distância da base (px)", min: -10, max: 30, step: 1, def: 0 },
     { g: "Cenário", k: "nuvemOp", nome: "Opacidade das nuvens (%)", min: 20, max: 100, step: 5, def: 80 },
     { g: "Cenário", k: "nuvemT", nome: "Tamanho das nuvens (px por quadradinho)", min: 1, max: 6, step: 0.5, def: 3 },
     { g: "Cenário", k: "nuvemV", nome: "Velocidade das nuvens (px/s)", min: 0, max: 40, step: 1, def: 9 },
@@ -371,8 +375,8 @@ Studio.register({
         if (SBOT - cam > 0) { g.fillStyle = "#45324A"; g.fillRect(0, Math.round(SBOT - cam) - 2, W, H); if (SCENE.ready !== false) g.drawImage(SCENE, SLEFT, Math.round(STOP - cam), SW * CELL, SH * CELL); }
         /* tronco na grama (cena inicial) */
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(51 - cam - th / 2); if (ty < H && ty + th > 0) {
-          if (P.sombra > 0) { /* mesma sombra pixelada do sapo, um pouco mais escura */
-            var tal = Math.min(3, P.sombra / 100 * 2.6), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * tw * 0.12 / 2) * 2, trx = Math.max(6, tw * 0.52 * P.sombraL / 100), try_ = Math.max(3, th * 0.3 * P.sombraA / 100), tcy = ty + th - Math.round(th * 0.02) + P.sombraD;
+          if (P.troncoSomb > 0) { /* mesma sombra pixelada do sapo, um pouco mais escura */
+            var tal = Math.min(3, P.troncoSomb / 100), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * tw * 0.12 / 2) * 2, trx = Math.max(6, tw * 0.5 * P.troncoSombL / 100), try_ = Math.max(3, th * 0.3 * P.troncoSombA / 100), tcy = ty + th - Math.round(th * 0.06) + P.troncoSombD;
             for (var tl = 0; tl < tnL; tl++) { var tt2 = tnL > 1 ? tl / (tnL - 1) : 0, tcx = 68 + tlx * (1 - 0.2 * tt2), ex = trx * (1 - 0.34 * tt2), ey = try_ * (1 - 0.38 * tt2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt2) * 2 / tnL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((tcx - hw) / 2) * 2, Math.round((tcy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
           }
           g.drawImage(TRONCO, Math.round(68 - tw / 2), ty, tw, th);
