@@ -7,6 +7,13 @@ Studio.register({
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
     { g: "Folhas", k: "moscaFalsa", nome: "Moscas nas folhas falsas (%)", min: 0, max: 100, step: 5, def: 35 },
     { g: "Folhas", k: "moscaT", nome: "Tamanho da mosca (%)", min: 30, max: 250, step: 5, def: 70 },
+    { g: "Cenário", k: "nuvens", nome: "Nuvens passando (quantas, 0 a 4)", min: 0, max: 4, step: 1, def: 4 },
+    { g: "Cenário", k: "nuvemOp", nome: "Opacidade das nuvens (%)", min: 20, max: 100, step: 5, def: 80 },
+    { g: "Cenário", k: "nuvemT", nome: "Tamanho das nuvens (px por quadradinho)", min: 1, max: 6, step: 0.5, def: 3 },
+    { g: "Cenário", k: "nuvemV", nome: "Velocidade das nuvens (px/s)", min: 0, max: 40, step: 1, def: 9 },
+    { g: "Cenário", k: "peixes", nome: "Peixes na água (% das faixas)", min: 0, max: 100, step: 5, def: 45 },
+    { g: "Cenário", k: "peixeT", nome: "Tamanho do peixe (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.5 },
+    { g: "Cenário", k: "troncoT", nome: "Tamanho do tronco (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.7 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
     { g: "Sombra", k: "sombra", nome: "Opacidade da sombra (%)", min: 0, max: 300, step: 5, def: 60 },
     { g: "Sombra", k: "sombraTom", nome: "Tom: 0 claro · 50 azulado · 100 preto", min: 0, max: 100, step: 5, def: 50 },
@@ -33,7 +40,7 @@ Studio.register({
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
-  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/mosca-cenario-tira.png", nome: "Mosca do cenário (4 quadros)" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
+  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/mosca-cenario-tira.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/nuvem-1.png", nome: "Nuvem 1" }, { src: "assets/cenario/nuvem-2.png", nome: "Nuvem 2" }, { src: "assets/cenario/nuvem-3.png", nome: "Nuvem 3" }, { src: "assets/cenario/nuvem-6.png", nome: "Nuvem 6" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
   slots: [
     { k: "parado", nome: "Parado", info: "Sapo parado numa folha, enquanto a tela sobe.", def: "sapo-5" },
     { k: "pulando", nome: "Pulando", info: "Sapo no ar, de uma folha para a outra. O jogo espelha sozinho conforme a direção.", def: "sapo-7" },
@@ -154,6 +161,14 @@ Studio.register({
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
+    var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png"), NUV = [6, 1, 2, 3].map(function (n) { return api.img("assets/cenario/nuvem-" + n + ".png"); });
+    var NUVPOS = [{ y: 150, x0: 250, v: 0.8 }, { y: 36, x0: 40, v: 1.0 }, { y: 262, x0: 110, v: 1.3 }, { y: 92, x0: 330, v: 1.1 }], fishB = {};
+    function fishOf(bb) { /* peixe da faixa bb (mesmo rio = mesmos peixes) */
+      if (fishB[bb] !== undefined) return fishB[bb];
+      var R = rng(seed * 5 + bb * 977), f = null;
+      if (bb >= 1 && R() * 100 < P.peixes) { var y = -(bb + 0.2 + R() * 0.6) * BH; if (y < STOP - 70) { var sg = segOf(y), a0 = sg[0] + 26, b0 = sg[1] - 26; if (b0 - a0 > 40) f = { y: y, a: a0, b: b0, v: (14 + R() * 18) * (R() < 0.5 ? -1 : 1), p: R() * 400, ph: R() * 6 }; } }
+      return (fishB[bb] = f);
+    }
     var MOSCA = api.img("assets/mosca-cenario-tira.png");
     var SCENE = api.tint(api.img("assets/inicio-lagoa.png"));
     function sceneRow(y) { /* extensão da água na linha y (mundo) dentro da cena */
@@ -354,6 +369,10 @@ Studio.register({
         fx.forEach(function (f) { if (f.k !== "r") return; var u = f.t / 0.9, rr = (f.big ? 46 : 28) * u + 6; g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - u)) + ")"; g.lineWidth = 2; g.beginPath(); g.ellipse(f.x, f.y - cam, rr, rr * 0.45, 0, 0, 7); g.stroke(); });
         /* cena inicial */
         if (SBOT - cam > 0) { g.fillStyle = "#45324A"; g.fillRect(0, Math.round(SBOT - cam) - 2, W, H); if (SCENE.ready !== false) g.drawImage(SCENE, SLEFT, Math.round(STOP - cam), SW * CELL, SH * CELL); }
+        /* tronco na grama (cena inicial) */
+        if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(51 - cam - th / 2); if (ty < H && ty + th > 0) g.drawImage(TRONCO, Math.round(68 - tw / 2), ty, tw, th); }
+        /* peixes nadando (por baixo das folhas) */
+        if (P.peixes > 0 && PEIXE.complete && PEIXE.naturalWidth) for (var fb = Math.floor(-(cam + H + 60) / BH); fb <= Math.floor(-(cam - 60) / BH); fb++) { var fi = fishOf(fb); if (!fi) continue; var span = fi.b - fi.a, pp = ((fi.p + fi.v * clock) % (2 * span) + 2 * span) % (2 * span), fxp = fi.a + (pp < span ? pp : 2 * span - pp), movR = (fi.v > 0) === (pp < span), fw = Math.round(PEIXE.naturalWidth * P.peixeT), fh = Math.round(PEIXE.naturalHeight * P.peixeT), fyp = Math.round(fi.y - cam + Math.sin(clock * 2 + fi.ph) * 2 - fh / 2); if (fyp > H || fyp + fh < 0) continue; g.globalAlpha = 0.92; if (movR) { g.save(); g.translate(Math.round(fxp), 0); g.scale(-1, 1); g.drawImage(PEIXE, Math.round(-fw / 2), fyp, fw, fh); g.restore(); } else g.drawImage(PEIXE, Math.round(fxp - fw / 2), fyp, fw, fh); g.globalAlpha = 1; }
         /* folhas e pedras */
         var list = padsNear(cam - 40, cam + H + 40).slice().sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (p) {
@@ -402,6 +421,8 @@ Studio.register({
           var fxr = Math.round(cxm + Math.cos(ang) * rad * 1.15), fyr = Math.round(cym - cam + Math.sin(ang) * rad * 0.6 + Math.sin(ft * 11) * 2), fl = Math.floor(ft * 24) % 2;
           g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(fxr - 3, fyr - 4 + fl * 2, 3, 2); g.fillRect(fxr + 1, fyr - 4 + fl * 2, 3, 2); g.fillStyle = "#1c2430"; g.fillRect(fxr - 2, fyr - 1, 5, 3);
         }
+        /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
+        for (var ci = 0; ci < Math.min(4, P.nuvens); ci++) { var nm = NUV[ci], np = NUVPOS[ci]; if (!nm.complete || !nm.naturalWidth) continue; var cw = Math.round(nm.naturalWidth * P.nuvemT), ch = Math.round(nm.naturalHeight * P.nuvemT), cx0 = ((np.x0 + performance.now() / 1000 * P.nuvemV * np.v + cw) % (W + cw * 2) + (W + cw * 2)) % (W + cw * 2) - cw; g.globalAlpha = P.nuvemOp / 100; g.drawImage(nm, Math.round(cx0), np.y, cw, ch); g.globalAlpha = 1; }
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
       },
     };
