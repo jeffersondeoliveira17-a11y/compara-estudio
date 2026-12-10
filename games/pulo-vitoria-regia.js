@@ -32,6 +32,11 @@ Studio.register({
     { g: "Peixe", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
     { g: "Patinho", k: "pato", nome: "Patinho na lagoa (0 = some · 100 = aparece)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 0 },
+    { g: "Patinho", k: "patoSeg", nome: "Água acompanha o giro do patinho (%) · negativo = gira pro outro lado", min: -100, max: 100, step: 25, def: 100 },
+    { g: "Patinho", k: "patoRA", nome: "Girar só a água (graus, soma ao anterior)", min: -180, max: 180, step: 5, def: 0 },
+    { g: "Patinho", k: "patoFixo", nome: "Posição: 0 = parado no ponto X/Y abaixo · 100 = passeia pela lagoa", min: 0, max: 100, step: 100, def: 100 },
+    { g: "Patinho", k: "patoX", nome: "Ponto X do patinho parado (quadradinhos da cena)", min: 40, max: 200, step: 1, def: 100 },
+    { g: "Patinho", k: "patoY", nome: "Ponto Y do patinho parado (quadradinhos da cena)", min: 60, max: 170, step: 1, def: 112 },
     { g: "Patinho", k: "patoT", nome: "Tamanho do patinho (%)", min: 40, max: 300, step: 10, def: 100 },
     { g: "Patinho", k: "patoV", nome: "Velocidade do passeio (quadradinhos por segundo)", min: 1, max: 12, step: 0.5, def: 3 },
     { g: "Folhas", k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
@@ -198,6 +203,7 @@ Studio.register({
       var dt = clock - duck.last; duck.last = clock;
       if (duck.last < 0 || dt < 0 || dt > 0.25 || !duck.x) { if (dt < 0 || !duck.x) { duck.x = SLEFT + DWP[0][0] * CELL; duck.y = STOP + DWP[0][1] * CELL; duck.wp = 0; duck.wait = 2; } dt = dt > 0 && dt <= 0.25 ? dt : 0; }
       if (dt <= 0) return;
+      if (P.patoFixo < 50) { duck.x = SLEFT + P.patoX * CELL; duck.y = STOP + P.patoY * CELL; duck.mv = false; return; }
       var sp = Math.max(0.2, P.patoV) * CELL, tx = SLEFT + DWP[duck.wp][0] * CELL, ty = STOP + DWP[duck.wp][1] * CELL, dx = tx - duck.x, dy = ty - duck.y, dd = Math.sqrt(dx * dx + dy * dy), vx = 0, vy = 0;
       if (duck.wait > 0) duck.wait -= dt; else if (dd < 2) { duck.wp = (duck.wp + 1) % DWP.length; duck.wait = 2.5; } else { vx = dx / dd * sp; vy = dy / dd * sp; }
       var near = padsNear(duck.y - 140, duck.y + 140), bx = 0, by = 0;
@@ -216,7 +222,7 @@ Studio.register({
       if (top > H + 40 || top + dh < -40) return;
       g.save(); g.imageSmoothingEnabled = false;
       if (INV) { g.translate(0, 2 * (top + dh / 2)); g.scale(1, -1); } /* em pé na fase invertida */
-      var th = (P.patoR || 0) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th), mir = dir > 0 ? -1 : 1;
+      var th = (P.patoR || 0) * Math.PI / 180, tw = ((P.patoR || 0) * (P.patoSeg == null ? 100 : P.patoSeg) / 100 + (P.patoRA || 0)) * Math.PI / 180, cs = Math.cos(tw), sn = Math.sin(tw), mir = dir > 0 ? -1 : 1;
       /* ondinhas: anel que abre e some, inclinado no mesmo ângulo do patinho */
       [0, 1].forEach(function (q) { var u = ((clock / 2.6 + q * 0.5) % 1), r = (7 + u * 13) * CELL * pc, ry = r * 0.28; g.fillStyle = "rgba(225,247,255," + (0.8 * (1 - u)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 1 / (r / CELL)) { var lx = Math.cos(an) * r, ly = Math.sin(an) * ry, rx2 = mir * (lx * cs - ly * sn), ry2 = lx * sn + ly * cs; g.fillRect(Math.round((cxp + rx2) / CELL) * CELL, Math.round((wl + ry2) / CELL) * CELL, CELL, CELL); } });
       /* esteira atrás dele quando anda: pontinhos que somem */
