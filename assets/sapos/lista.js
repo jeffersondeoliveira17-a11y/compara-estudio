@@ -326,7 +326,7 @@ Studio.assets = (Studio.assets || []).concat([
  "nome": "Sapo 14 — Pegando a mosca (boca aberta, versão Gemini)",
  "src": "assets/sapos/sapo-14.svg",
  "w": 23,
- "h": 59,
+ "h": 60,
  "olha": "frente"
 },
 {
@@ -335,6 +335,14 @@ Studio.assets = (Studio.assets || []).concat([
  "src": "assets/sapos/sapo-15.svg",
  "w": 23,
  "h": 60,
+ "olha": "frente"
+},
+{
+ "id": "sapo-16",
+ "nome": "Sapo 16 — Pegando a mosca (língua reta, contorno azul)",
+ "src": "assets/sapos/sapo-16.svg",
+ "w": 23,
+ "h": 59,
  "olha": "frente"
 }
 ]);
