@@ -263,12 +263,12 @@ Studio.register({
         g.globalAlpha = al; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(MOSCA, fr * mw, 0, mw, mhh, sx - Math.round(dw / 2), sy - Math.round(dh / 2), dw, dh); if (INV) g.restore(); g.globalAlpha = 1;
       });
     }
-    var SCENE = api.tint(api.img("assets/inicio-lagoa.png")), ILMASK = api.img("assets/cenario/ilha-lagoa.png"), SCENE2 = { ready: false }, ILAGOA = { ready: false }, ILX = 117, ILY = 18, ILW = 75, ILH = 41, SPLIT = false; /* a ilha da lagoa separada, para ficar em pé na fase invertida */
+    var SCENE = api.tint(api.img("assets/inicio-lagoa.png")), ILMASK = api.img("assets/cenario/ilha-lagoa.png"), SCENE2 = { ready: false }, ILAGOA = { ready: false }, ILX = 106, ILY = 16, ILW = 94, ILH = 46, SPLIT = false; /* a ilha da lagoa separada, para ficar em pé na fase invertida */
     function splitScene() { /* separa a ilha da MESMA imagem da cena (inclusive se você trocou a arte ou a paleta), assim o verde fica igual nas duas metades */
       if (SPLIT) return; var ok = SCENE.tagName === "IMG" ? (SCENE.complete && SCENE.naturalWidth) : SCENE.ready !== false; if (!ok || !(ILMASK.complete && ILMASK.naturalWidth)) return; SPLIT = true;
       var w = SCENE.naturalWidth || SCENE.width, h = SCENE.naturalHeight || SCENE.height, c1 = document.createElement("canvas"), c2 = document.createElement("canvas"), x1 = c1.getContext("2d"), x2 = c2.getContext("2d");
-      c1.width = w; c1.height = h; x1.drawImage(SCENE, 0, 0); x1.globalCompositeOperation = "destination-out"; x1.drawImage(ILMASK, ILX, ILY);
-      c2.width = ILW; c2.height = ILH; x2.drawImage(SCENE, ILX, ILY, ILW, ILH, 0, 0, ILW, ILH); x2.globalCompositeOperation = "destination-in"; x2.drawImage(ILMASK, 0, 0);
+      c1.width = w; c1.height = h; x1.drawImage(SCENE, 0, 0); x1.globalCompositeOperation = "destination-out"; for (var rp = 0; rp < 6; rp++) x1.drawImage(ILMASK, ILX, ILY); /* repete para tirar também a espuma semitransparente */
+      c2.width = ILW; c2.height = ILH; x2.drawImage(SCENE, ILX, ILY, ILW, ILH, 0, 0, ILW, ILH);
       SCENE2 = c1; ILAGOA = c2;
     }
     function sceneRow(y) { /* extensão da água na linha y (mundo) dentro da cena */
