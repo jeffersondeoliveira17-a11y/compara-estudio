@@ -57,6 +57,8 @@ Studio.register({
     { k: "caindo", nome: "Caindo", info: "Sapo que caiu na água (folha falsa ou pulo curto): some afundando.", def: "sapo-8" },
     { k: "salvo", nome: "Pedra salva", info: "Sapo comemorando quando está numa zona segura (ilha/pedra).", def: "sapo-6" },
     { k: "invertida", nome: "Invertida (de frente)", info: "Sapo da fase invertida (tela de cabeça para baixo): fica de frente em todas as poses.", def: "sapo-11" },
+    { k: "invertidaSalva", nome: "Invertida pedra salva (de frente)", info: "Sapo de frente comemorando numa zona segura da fase invertida.", def: "sapo-9" },
+    { k: "invertidaCaindo", nome: "Invertida caindo (de frente)", info: "Sapo de frente quando a folha cai / ele afunda na fase invertida (saltando, afundando).", def: "sapo-12" },
     { k: "invertidaPulo", nome: "Invertida pulando (de frente)", info: "Sapo de frente no ar, durante o pulo da fase invertida.", def: "sapo-12" },
   ],
   create: function (api) {
@@ -204,9 +206,10 @@ Studio.register({
         var air = !!st.jmp, hgt = air ? st.jmp.H * 4 * st.u * (1 - st.u) : 0, top = Math.round(base - fh / 2 - hgt + (air ? 0 : Math.sin(clock * 2 + fi.ph) * 2));
         if (air) { var sr = fw * 0.3 * (1 - 0.4 * hgt / (st.jmp.H || 1)); g.fillStyle = "rgba(8,36,64,0.22)"; g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base - 2, Math.round(sr * 1.2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr) / 2) * 2, base, Math.round(sr * 2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base + 2, Math.round(sr * 1.2 / 2) * 2, 2); }
         var tl = air ? (1 - 2 * st.u) * 0.32 : 0, wagA = air ? 1.8 : 1.0, ph = clock * (air ? 16 : 9) + fi.ph;
+        if (INV) { g.save(); g.translate(0, 2 * (top + fh / 2)); g.scale(1, -1); } /* peixe em pé na fase invertida */
         g.save(); g.translate(Math.round(st.x), 0); if (st.movR) g.scale(-1, 1); g.globalAlpha = air ? 1 : 0.92;
         for (var cx = 0; cx < nw; cx++) { var wag = wagA * Math.sin(ph - cx * 0.4) * Math.max(0, Math.min(1, (cx - 7) / 14)), oy = Math.round(Math.round(-tl * (nw / 2 - cx) + wag) * s), x0 = Math.round(cx * s), x1 = Math.round((cx + 1) * s); g.drawImage(PEIXE, cx, 0, 1, nh, Math.round(-fw / 2) + x0, top + oy, Math.max(1, x1 - x0), fh); }
-        g.restore(); g.globalAlpha = 1;
+        g.restore(); g.globalAlpha = 1; if (INV) g.restore();
       }
     }
     var MOSCA = api.img("assets/cenario/mosca.png");
@@ -249,7 +252,7 @@ Studio.register({
         var sx = Math.round(f.x / 2) * 2, sy = Math.round((f.y - cam) / 2) * 2; if (sy < -40 || sy > H + 40) return;
         var al = Math.min(1, f.age / 0.35) * (f.die > 0 ? f.die / 0.4 : 1), fr = Math.floor(clock * 10 + f.ph * 2) % 4;
         g.fillStyle = "rgba(8,36,64," + (0.2 * al).toFixed(2) + ")"; var gy = Math.round((f.host.y - cam + 6) / 2) * 2, sw = Math.round(dw * 0.5 / 2) * 2; g.fillRect(sx - sw / 2, gy, sw, 2); g.fillRect(sx - sw / 2 + 2, gy + 2, sw - 4, 2);
-        g.globalAlpha = al; g.drawImage(MOSCA, fr * mw, 0, mw, mhh, sx - Math.round(dw / 2), sy - Math.round(dh / 2), dw, dh); g.globalAlpha = 1;
+        g.globalAlpha = al; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(MOSCA, fr * mw, 0, mw, mhh, sx - Math.round(dw / 2), sy - Math.round(dh / 2), dw, dh); if (INV) g.restore(); g.globalAlpha = 1;
       });
     }
     var SCENE = api.tint(api.img("assets/inicio-lagoa.png"));
@@ -514,17 +517,17 @@ Studio.register({
           if (p.st === "wob") off = Math.sin(p.t * 60) * 1.5;
           if (p.st === "sink") { var u = p.t / 0.5; sc *= 1 - u * 0.4; a *= 1 - u; sy += u * 8; }
           if (pig.on === p && pig.st === "idle" && p.type !== "stone") sy += 2 + Math.sin(performance.now() / 220);
-          g.globalAlpha = a; g.drawImage(spr, Math.round(sx - spr.width * sc / 2 + off), Math.round(sy - spr.height * sc / 2), spr.width * sc, spr.height * sc); g.globalAlpha = 1;
+          g.globalAlpha = a; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(spr, Math.round(sx - spr.width * sc / 2 + off), Math.round(sy - spr.height * sc / 2), spr.width * sc, spr.height * sc); if (INV) g.restore(); g.globalAlpha = 1;
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
         });
         fishPass(g, cam, 2); drawFlies(g, cam);
         /* ilhas-obstáculo */
-        for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) g.drawImage(ISL[o.k], ix, iy, o.w, o.h); });
+        for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
         /* sapo: pixels inteiros, sem esticar */
         var px_ = Math.round(pig.x), py = Math.round(INV ? H - (pig.y - cam) : pig.y - cam), lift = 0, K = P.sapo / 100;
         if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); } /* o sapo fica em pé mesmo na fase invertida */
         var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
-        var sp = api.slot(kind) || api.slot("parado"); if (INV) { var spi = (pig.st === "jump" && api.slot("invertidaPulo")) || api.slot("invertida"); if (spi) sp = spi; } /* fase invertida: sapo de frente */
+        var sp = api.slot(kind) || api.slot("parado"); if (INV) { var spi = (kind === "caindo" && api.slot("invertidaCaindo")) || (kind === "salvo" && api.slot("invertidaSalva")) || (kind === "pulando" && api.slot("invertidaPulo")) || api.slot("invertida"); if (spi) sp = spi; } /* fase invertida: sapo de frente */
         if (pig.st === "jump") { var T = (0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520) * 100 / P.pulo, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34 * Math.min(1, 0.4 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 150)); }
         if (P.sombra > 0 && pig.st !== "fall" && sp0 && sp0.w) { /* sombra suave em pixels, encolhe quando o sapo está no ar */
           var sfc = Math.max(0.45, 1 - lift / 70), bw = sp0.w * K * 0.34 * sfc, rx = Math.max(4, bw * P.sombraL / 100), ry = Math.max(2, bw * 0.34 * P.sombraA / 100), al = P.sombra / 100, lx = Math.round(-P.luz / 100 * sp0.w * K * 0.3 / 2) * 2, ld = P.sombraD;
