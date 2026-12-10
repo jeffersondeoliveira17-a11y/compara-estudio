@@ -12,11 +12,14 @@ Studio.register({
     { g: "Sombra do tronco", k: "troncoSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 80 },
     { g: "Sombra do tronco", k: "troncoSombA", nome: "Altura (%)", min: 10, max: 200, step: 5, def: 60 },
     { g: "Sombra do tronco", k: "troncoSombD", nome: "Distância da base (px)", min: -10, max: 30, step: 1, def: 0 },
+    { g: "Cenário", k: "nuvemAcima", nome: "Nuvens: 1 = por cima de tudo, 0 = por baixo das folhas", min: 0, max: 1, step: 1, def: 1 },
     { g: "Cenário", k: "nuvemOp", nome: "Opacidade das nuvens (%)", min: 20, max: 100, step: 5, def: 80 },
-    { g: "Cenário", k: "nuvemT", nome: "Tamanho das nuvens (px por quadradinho)", min: 1, max: 6, step: 0.5, def: 3 },
+    { g: "Cenário", k: "nuvemT", nome: "Tamanho das nuvens (px por quadradinho)", min: 1, max: 6, step: 0.5, def: 2 },
     { g: "Cenário", k: "nuvemV", nome: "Velocidade das nuvens (px/s)", min: 0, max: 40, step: 1, def: 9 },
     { g: "Cenário", k: "peixes", nome: "Peixes na água (% das faixas)", min: 0, max: 100, step: 5, def: 45 },
     { g: "Cenário", k: "peixeT", nome: "Tamanho do peixe (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.5 },
+    { g: "Cenário", k: "peixePulo", nome: "Peixes que pulam (% de chance por ciclo)", min: 0, max: 100, step: 5, def: 75 },
+    { g: "Cenário", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
     { g: "Cenário", k: "troncoT", nome: "Tamanho do tronco (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.7 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
     { g: "Sombra", k: "sombra", nome: "Opacidade da sombra (%)", min: 0, max: 300, step: 5, def: 60 },
@@ -44,7 +47,7 @@ Studio.register({
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
-  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/nuvem-1.png", nome: "Nuvem 1" }, { src: "assets/cenario/nuvem-2.png", nome: "Nuvem 2" }, { src: "assets/cenario/nuvem-3.png", nome: "Nuvem 3" }, { src: "assets/cenario/nuvem-6.png", nome: "Nuvem 6" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
+  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/nuvem-v-1.png", nome: "Nuvem 1" }, { src: "assets/cenario/nuvem-v-2.png", nome: "Nuvem 2" }, { src: "assets/cenario/nuvem-v-3.png", nome: "Nuvem 3" }, { src: "assets/cenario/nuvem-v-4.png", nome: "Nuvem 4" }, { src: "assets/cenario/nuvem-v-5.png", nome: "Nuvem 5" }, { src: "assets/cenario/nuvem-v-6.png", nome: "Nuvem 6" }, { src: "assets/cenario/nuvem-v-7.png", nome: "Nuvem 7" }, { src: "assets/cenario/nuvem-v-8.png", nome: "Nuvem 8" }, { src: "assets/cenario/nuvem-v-9.png", nome: "Nuvem 9" }, { src: "assets/cenario/nuvem-v-10.png", nome: "Nuvem 10" }, { src: "assets/cenario/nuvem-v-11.png", nome: "Nuvem 11" }, { src: "assets/cenario/nuvem-v-12.png", nome: "Nuvem 12" }, { src: "assets/cenario/nuvem-v-13.png", nome: "Nuvem 13" }, { src: "assets/cenario/nuvem-v-14.png", nome: "Nuvem 14" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
   slots: [
     { k: "parado", nome: "Parado", info: "Sapo parado numa folha, enquanto a tela sobe.", def: "sapo-5" },
     { k: "pulando", nome: "Pulando", info: "Sapo no ar, de uma folha para a outra. O jogo espelha sozinho conforme a direção.", def: "sapo-7" },
@@ -165,13 +168,47 @@ Studio.register({
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
-    var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png"), NUV = [6, 1, 2, 3].map(function (n) { return api.img("assets/cenario/nuvem-" + n + ".png"); });
-    var NUVPOS = [{ y: 150, x0: 250, v: 0.8 }, { y: 36, x0: 40, v: 1.0 }, { y: 262, x0: 110, v: 1.3 }, { y: 92, x0: 330, v: 1.1 }], fishB = {};
+    var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
+    var NUVD = [[1, 60, 71], [2, 43, 57], [3, 66, 40], [4, 47, 27], [5, 33, 22], [6, 38, 17], [7, 20, 17], [8, 24, 15], [9, 7, 9], [10, 14, 8], [11, 21, 9], [12, 56, 25], [13, 13, 6], [14, 30, 15]], NUV = NUVD.map(function (d) { var im = api.img("assets/cenario/nuvem-v-" + d[0] + ".png"); im._wt = 1 / Math.sqrt(d[1] * d[2]); return im; }), NUVW = NUV.reduce(function (s, im) { return s + im._wt; }, 0), fishB = {};
+    function drawClouds(g, cam) { /* nuvens presas ao mundo: só derivam na horizontal; ao subir, elas ficam para trás */
+      var CB = 190, cb0 = Math.floor((cam - 120) / CB), cb1 = Math.floor((cam + H + 20) / CB), tnow = performance.now() / 1000;
+      for (var cbk = cb0; cbk <= cb1; cbk++) for (var cs = 0; cs < 2; cs++) {
+        var CR = rng(seed * 31 + cbk * 7919 + cs * 104729 + 17); if (CR() * 4 >= P.nuvens) continue;
+        var pk = CR() * NUVW, nm = NUV[NUV.length - 1]; for (var ni = 0; ni < NUV.length; ni++) { pk -= NUV[ni]._wt; if (pk <= 0) { nm = NUV[ni]; break; } }
+        var wy = cbk * CB + cs * CB * 0.5 + CR() * CB * 0.45, nx0 = CR() * 700, nv = 0.6 + CR() * 0.9;
+        if (!nm.complete || !nm.naturalWidth) continue;
+        var cw = Math.round(nm.naturalWidth * P.nuvemT), ch = Math.round(nm.naturalHeight * P.nuvemT), per = W + cw * 2, cx0 = (((nx0 + tnow * P.nuvemV * nv) % per) + per) % per - cw, cy0 = Math.round(wy - cam);
+        if (cy0 > H || cy0 + ch < 0) continue;
+        g.globalAlpha = P.nuvemOp / 100; g.drawImage(nm, Math.round(cx0 / 2) * 2, cy0, cw, ch); g.globalAlpha = 1;
+      }
+    }
     function fishOf(bb) { /* peixe da faixa bb (mesmo rio = mesmos peixes) */
       if (fishB[bb] !== undefined) return fishB[bb];
       var R = rng(seed * 5 + bb * 977), f = null;
-      if (bb >= 1 && R() * 100 < P.peixes) { var y = -(bb + 0.2 + R() * 0.6) * BH; if (y < STOP - 70) { var sg = segOf(y), a0 = sg[0] + 26, b0 = sg[1] - 26; if (b0 - a0 > 40) f = { y: y, a: a0, b: b0, v: (14 + R() * 18) * (R() < 0.5 ? -1 : 1), p: R() * 400, ph: R() * 6 }; } }
+      if (bb >= 1 && R() * 100 < P.peixes) { var y = -(bb + 0.2 + R() * 0.6) * BH; if (y < STOP - 70) { var sg = segOf(y), a0 = sg[0] + 26, b0 = sg[1] - 26; if (b0 - a0 > 40) f = { y: y, a: a0, b: b0, v: (14 + R() * 18) * (R() < 0.5 ? -1 : 1), p: R() * 400, ph: R() * 6, S: 5 + R() * 3.5, t0: R() * 8 }; } }
       return (fishB[bb] = f);
+    }
+    /* peixes: nadam por baixo das folhas e de vez em quando pulam da água de um ponto A a um ponto B */
+    function fishSlot(fi, k) { if (fi.jm[k]) return fi.jm[k]; var R = rng(Math.floor(fi.y * 7) + k * 7919 + seed), list = [], sz = P.peixePuloT / 100; if (R() * 100 < P.peixePulo) { var n = R() < 0.28 ? 2 : 1, o = 0.7 + R() * 1.5; for (var q = 0; q < n; q++) { var d = 0.5 + R() * 0.35; list.push({ o: o, d: d, L: (24 + R() * 46) * sz, H: (10 + R() * 17) * sz }); o += d + 0.25 + R() * 0.2; } } return (fi.jm[k] = list); }
+    function fishCum(fi, k) { var key = P.peixePulo + "|" + P.peixePuloT; if (fi.key !== key) { fi.key = key; fi.cum = [0]; fi.jm = []; } while (fi.cum.length <= k) { var kk = fi.cum.length - 1, t = 0; fishSlot(fi, kk).forEach(function (j) { t += j.L; }); fi.cum.push(fi.cum[kk] + t); } return fi.cum[k]; }
+    function fishAt(fi, c) { var tt = c + fi.t0, k = Math.floor(tt / fi.S), ts = tt - k * fi.S, boost = fishCum(fi, k), jmp = null, u = 0, jl = fishSlot(fi, k); for (var q = 0; q < jl.length; q++) { var j = jl[q], uu = (ts - j.o) / j.d; if (uu >= 1) boost += j.L; else if (uu > 0) { boost += j.L * uu; jmp = j; u = uu; } } var span = fi.b - fi.a, s = fi.p + fi.v * c + (fi.v > 0 ? 1 : -1) * boost, pp = ((s % (2 * span)) + 2 * span) % (2 * span); return { x: fi.a + (pp < span ? pp : 2 * span - pp), movR: (fi.v > 0) === (pp < span), jmp: jmp, u: u }; }
+    function fishPass(g, cam, pass) { /* pass 1: nadando e respingos (por baixo das folhas) · pass 2: peixe no ar (por cima) */
+      if (P.peixes <= 0 || !PEIXE.complete || !PEIXE.naturalWidth) return;
+      var s = P.peixeT, nw = PEIXE.naturalWidth, nh = PEIXE.naturalHeight, fw = nw * s, fh = Math.round(nh * s);
+      for (var fb = Math.floor(-(cam + H + 60) / BH); fb <= Math.floor(-(cam - 60) / BH); fb++) {
+        var fi = fishOf(fb); if (!fi) continue; fishCum(fi, 0); var st = fishAt(fi, clock), base = Math.round(fi.y - cam); if (base > H + 40 || base < -60) continue;
+        if (pass === 1) { /* anéis e gotas do pulo, perto da água */
+          var k0 = Math.floor((clock + fi.t0) / fi.S);
+          for (var kk = k0 - 1; kk <= k0; kk++) { if (kk < 0) continue; fishSlot(fi, kk).forEach(function (j) { [0, 1].forEach(function (landing) { var te = kk * fi.S + j.o - fi.t0 + (landing ? j.d : 0), age = clock - te; if (age < 0 || age > 0.85) return; var ex = Math.round(fishAt(fi, te + (landing ? 0.0001 : 0)).x), r = age / 0.85, rx = (5 + 17 * r) * (landing ? 1 : 0.85), ry = rx * 0.38; g.fillStyle = "rgba(225,247,255," + (0.75 * (1 - r)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 2 / rx) g.fillRect(Math.round((ex + Math.cos(an) * rx) / 2) * 2, Math.round((base + Math.sin(an) * ry) / 2) * 2, 2, 2); if (age < 0.5) for (var q = 0; q < 5; q++) { var vx = (q - 2) * 11 + 4 * Math.sin(q * 7.3), vy = (landing ? 34 : 48) + (q % 3) * 9, dx = ex + vx * age, dy = base - (vy * age - 0.5 * 230 * age * age); g.fillStyle = "rgba(255,255,255," + (1 - age / 0.5).toFixed(2) + ")"; g.fillRect(Math.round(dx / 2) * 2, Math.round(dy / 2) * 2, 2, 2); } }); }); }
+        }
+        if ((pass === 1) === !!st.jmp) continue;
+        var air = !!st.jmp, hgt = air ? st.jmp.H * 4 * st.u * (1 - st.u) : 0, top = Math.round(base - fh / 2 - hgt + (air ? 0 : Math.sin(clock * 2 + fi.ph) * 2));
+        if (air) { var sr = fw * 0.3 * (1 - 0.4 * hgt / (st.jmp.H || 1)); g.fillStyle = "rgba(8,36,64,0.22)"; g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base - 2, Math.round(sr * 1.2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr) / 2) * 2, base, Math.round(sr * 2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base + 2, Math.round(sr * 1.2 / 2) * 2, 2); }
+        var tl = air ? (1 - 2 * st.u) * 0.32 : 0, wagA = air ? 1.8 : 1.0, ph = clock * (air ? 16 : 9) + fi.ph;
+        g.save(); g.translate(Math.round(st.x), 0); if (st.movR) g.scale(-1, 1); g.globalAlpha = air ? 1 : 0.92;
+        for (var cx = 0; cx < nw; cx++) { var wag = wagA * Math.sin(ph - cx * 0.4) * Math.max(0, Math.min(1, (cx - 7) / 14)), oy = Math.round(Math.round(-tl * (nw / 2 - cx) + wag) * s), x0 = Math.round(cx * s), x1 = Math.round((cx + 1) * s); g.drawImage(PEIXE, cx, 0, 1, nh, Math.round(-fw / 2) + x0, top + oy, Math.max(1, x1 - x0), fh); }
+        g.restore(); g.globalAlpha = 1;
+      }
     }
     var MOSCA = api.img("assets/cenario/mosca.png");
     var SCENE = api.tint(api.img("assets/inicio-lagoa.png"));
@@ -382,7 +419,7 @@ Studio.register({
           g.drawImage(TRONCO, Math.round(68 - tw / 2), ty, tw, th);
         } }
         /* peixes nadando (por baixo das folhas) */
-        if (P.peixes > 0 && PEIXE.complete && PEIXE.naturalWidth) for (var fb = Math.floor(-(cam + H + 60) / BH); fb <= Math.floor(-(cam - 60) / BH); fb++) { var fi = fishOf(fb); if (!fi) continue; var span = fi.b - fi.a, pp = ((fi.p + fi.v * clock) % (2 * span) + 2 * span) % (2 * span), fxp = fi.a + (pp < span ? pp : 2 * span - pp), movR = (fi.v > 0) === (pp < span), fw = Math.round(PEIXE.naturalWidth * P.peixeT), fh = Math.round(PEIXE.naturalHeight * P.peixeT), fyp = Math.round(fi.y - cam + Math.sin(clock * 2 + fi.ph) * 2 - fh / 2); if (fyp > H || fyp + fh < 0) continue; g.globalAlpha = 0.92; if (movR) { g.save(); g.translate(Math.round(fxp), 0); g.scale(-1, 1); g.drawImage(PEIXE, Math.round(-fw / 2), fyp, fw, fh); g.restore(); } else g.drawImage(PEIXE, Math.round(fxp - fw / 2), fyp, fw, fh); g.globalAlpha = 1; }
+        fishPass(g, cam, 1); if (!P.nuvemAcima) drawClouds(g, cam);
         /* folhas e pedras */
         var list = padsNear(cam - 40, cam + H + 40).slice().sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (p) {
@@ -404,6 +441,7 @@ Studio.register({
           }
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
         });
+        fishPass(g, cam, 2);
         /* ilhas-obstáculo */
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) g.drawImage(ISL[o.k], ix, iy, o.w, o.h); });
         /* sapo: pixels inteiros, sem esticar */
@@ -432,17 +470,7 @@ Studio.register({
           g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(fxr - 3, fyr - 4 + fl * 2, 3, 2); g.fillRect(fxr + 1, fyr - 4 + fl * 2, 3, 2); g.fillStyle = "#1c2430"; g.fillRect(fxr - 2, fyr - 1, 5, 3);
         }
         /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
-        { /* nuvens presas ao mundo: só derivam na horizontal; ao subir, elas ficam para trás */
-          var CB = 190, cb0 = Math.floor((cam - 120) / CB), cb1 = Math.floor((cam + H + 20) / CB), tnow = performance.now() / 1000;
-          for (var cbk = cb0; cbk <= cb1; cbk++) for (var cs = 0; cs < 2; cs++) {
-            var CR = rng(seed * 31 + cbk * 7919 + cs * 104729 + 17); if (CR() * 4 >= P.nuvens) continue;
-            var nm = NUV[Math.floor(CR() * NUV.length)], wy = cbk * CB + cs * CB * 0.5 + CR() * CB * 0.45, nx0 = CR() * 700, nv = 0.6 + CR() * 0.9;
-            if (!nm.complete || !nm.naturalWidth) continue;
-            var cw = Math.round(nm.naturalWidth * P.nuvemT), ch = Math.round(nm.naturalHeight * P.nuvemT), per = W + cw * 2, cx0 = (((nx0 + tnow * P.nuvemV * nv) % per) + per) % per - cw, cy0 = Math.round(wy - cam);
-            if (cy0 > H || cy0 + ch < 0) continue;
-            g.globalAlpha = P.nuvemOp / 100; g.drawImage(nm, Math.round(cx0 / 2) * 2, cy0, cw, ch); g.globalAlpha = 1;
-          }
-        }
+        if (P.nuvemAcima) drawClouds(g, cam);
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
       },
     };
