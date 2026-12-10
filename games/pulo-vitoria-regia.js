@@ -43,7 +43,7 @@ Studio.register({
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
-  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
+  biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/botao-start.png", nome: "Botão START (48 quadros)" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }, { src: "assets/gemini/sapo-pedra.gif", nome: "Sapo na pedra (animado)" }, { src: "assets/gemini/sapo-folha-grande.gif", nome: "Sapo na folha grande (animado)" }, { src: "assets/gemini/sapo-costas.gif", nome: "Sapo de costas (animado)" }, { src: "assets/gemini/mosca.gif", nome: "Mosquinha (animado)" }],
   slots: [
     { k: "parado", nome: "Parado", info: "Sapo parado numa folha, enquanto a tela sobe.", def: "sapo-5" },
     { k: "pulando", nome: "Pulando", info: "Sapo no ar, de uma folha para a outra. O jogo espelha sozinho conforme a direção.", def: "sapo-7" },
@@ -364,7 +364,11 @@ Studio.register({
           }
           api.textC(g, sk.nome, b.x + b.w / 2, b.y + 100, 1.6, on ? "#102532" : "rgba(16,37,50,.6)");
         });
-        if (Math.floor(performance.now() / 500) % 2) api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
+        var BT = api.img("assets/cenario/botao-start.png"), BTL = [1530, 1600, 1730, 1800, 3330, 3400, 4930, 5000, 5130, 5200, 6730, 6800, 8330, 8400, 8530, 8600, 10130, 10200, 11730, 11800, 11930, 12000, 13530, 13600, 15130, 15200, 15330, 15400, 16930, 17000, 18530, 18600, 18730, 18800, 20330, 20400, 21930, 22000, 22130, 22200, 23730, 23800, 25330, 25400, 25530, 25600, 27130, 27200];
+        if (BT && BT.complete && BT.naturalWidth) { /* botão START animado (62x29 células, 3 px por célula) */
+          var bm = performance.now() % 27200, bn = 0; while (BTL[bn] <= bm) bn++;
+          g.drawImage(BT, bn * 62, 0, 62, 29, Math.round(W / 2 - 93), 266, 186, 87);
+        } else if (Math.floor(performance.now() / 500) % 2) api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
       },
       reset: reset,
       onDown: function (sx, sy) {
