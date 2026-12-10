@@ -163,7 +163,8 @@ Studio.register({
       return c || sp;
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
-    var btnDown = false;
+    var btnDown = false, intro = true, VID = null;
+    function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v7.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
@@ -346,12 +347,20 @@ Studio.register({
 
     Studio._dbg = { flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
-      readyDown: function (sx, sy) { /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
+      readyDown: function (sx, sy) {
+        if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
         var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; return true; }
         for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { skin = SKINS[i].k; try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
         return false;
       },
       drawReady: function (g) {
+        if (intro) {
+          var V = vid(); g.imageSmoothingEnabled = false;
+          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } g.drawImage(V, 0, 150, 400, 388, 0, 0, W, H); } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
+          api.textC(g, "O PULO DO", W / 2, 22, 3, "#FFF8E8", "#102532"); api.textC(g, "SAPO", W / 2, 52, 6, "#F6B003", "#102532");
+          if (Math.floor(performance.now() / 500) % 2 === 0) api.textC(g, "TOQUE PARA COMECAR", W / 2, H - 28, 1.6, "#FFF8E8", "#102532");
+          return;
+        }
         g.fillStyle = "rgba(255,248,232,.82)"; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
         api.textC(g, "O PULO DO", W / 2, 26, 3, "#102532", "#F6B003"); api.textC(g, "SAPO", W / 2, 56, 5, "#102532", "#F6B003");
         api.textC(g, "ESCOLHA SEU SAPO", W / 2, 106, 1.6, "#102532");
