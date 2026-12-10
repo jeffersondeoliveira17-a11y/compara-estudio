@@ -164,7 +164,7 @@ Studio.register({
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false;
-    function btnBox() { return { x: Math.round(W / 2 - 62), y: 270, w: 124, h: 58 }; }
+    function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
     var fishB = {};
