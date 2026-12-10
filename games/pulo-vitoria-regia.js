@@ -5,6 +5,8 @@ Studio.register({
   id: "vitoria-regia", nome: "Pulo do Sapo",
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
+    { g: "Sapo", k: "sapoSalvoNormal", nome: "Tamanho do sapo na pedra salva, fase normal (%)", min: 20, max: 250, step: 5, def: 80 },
+    { g: "Sapo", k: "sapoSalvoInv", nome: "Tamanho do sapo na pedra salva, fase invertida (%)", min: 20, max: 250, step: 5, def: 80 },
     { g: "Sapo", k: "sapoCaindoNormal", nome: "Tamanho do sapo afundando, fase normal (%)", min: 20, max: 250, step: 5, def: 100 },
     { g: "Sapo", k: "sapoCaindoInv", nome: "Tamanho do sapo afundando, fase invertida (%)", min: 20, max: 150, step: 5, def: 60 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
@@ -543,7 +545,7 @@ Studio.register({
           for (var li = 0; li < nL; li++) { var tt = nL > 1 ? li / (nL - 1) : 0; pe(px_ + lx * (1 - 0.2 * tt), py + ld, rx * (1 - 0.34 * tt), ry * (1 - 0.38 * tt), "rgba(" + Math.round(cc[0]) + "," + Math.round(cc[1]) + "," + Math.round(cc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt) * 2 / nL * al) + ")"); }
         }
         if (sp && sp.img.complete && sp.img.naturalWidth) {
-          var sw = sp.w * K, sh = sp.h * K; if (kind === "caindo") { var kf = (INV ? P.sapoCaindoInv : P.sapoCaindoNormal) / 100; sw *= kf; sh *= kf; } var bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
+          var sw = sp.w * K, sh = sp.h * K; if (kind === "caindo" || kind === "salvo") { var kf = (kind === "caindo" ? (INV ? P.sapoCaindoInv : P.sapoCaindoNormal) : (INV ? P.sapoSalvoInv : P.sapoSalvoNormal)) / 100; sw *= kf; sh *= kf; } var bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
           if (pig.st === "fall") { /* afundando: espirra, o sapo desce devagar sob a linha da água, anéis e bolhas sobem */
             var ft = fallT, u = Math.min(1, ft / 0.6), e = u * u * (3 - 2 * u), sk = Math.round(e * sh * 0.8), hop = ft < 0.14 ? -Math.round(Math.sin(ft / 0.14 * Math.PI) * 7) : 0, wq = 1 + 0.12 * Math.sin(Math.min(1, ft / 0.3) * Math.PI);
             g.save(); g.globalAlpha = ft < 0.45 ? 1 : Math.max(0, 1 - (ft - 0.45) / 0.25); g.beginPath(); g.rect(0, 0, W, py + 6); g.clip(); g.drawImage(sp.img, Math.round(px_ - sw * wq / 2), Math.round(py + 4 - sh + sk + hop), Math.round(sw * wq), sh); g.restore();
