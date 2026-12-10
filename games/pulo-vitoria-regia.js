@@ -5,6 +5,7 @@ Studio.register({
   id: "vitoria-regia", nome: "Pulo do Sapo",
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
+    { g: "Sapo", k: "sapoCaindoNormal", nome: "Tamanho do sapo afundando, fase normal (%)", min: 20, max: 250, step: 5, def: 100 },
     { g: "Sapo", k: "sapoCaindoInv", nome: "Tamanho do sapo afundando, fase invertida (%)", min: 20, max: 150, step: 5, def: 60 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
     { g: "Sombra do sapo", k: "sombra", nome: "Opacidade da sombra (%)", min: 0, max: 300, step: 5, def: 60 },
@@ -256,7 +257,7 @@ Studio.register({
         g.globalAlpha = al; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(MOSCA, fr * mw, 0, mw, mhh, sx - Math.round(dw / 2), sy - Math.round(dh / 2), dw, dh); if (INV) g.restore(); g.globalAlpha = 1;
       });
     }
-    var SCENE = api.tint(api.img("assets/inicio-lagoa.png"));
+    var SCENE = api.tint(api.img("assets/inicio-lagoa.png")), SCENE2 = api.tint(api.img("assets/inicio-lagoa-sem-ilha.png")), ILAGOA = api.tint(api.img("assets/cenario/ilha-lagoa.png")), ILX = 117, ILY = 18, ILW = 75, ILH = 41; /* a ilha da lagoa separada, para ficar em pé na fase invertida */
     function sceneRow(y) { /* extensão da água na linha y (mundo) dentro da cena */
       var r = Math.max(0, Math.min(MASK.length - 1, Math.floor((y - STOP) / MC))), m = MASK[r], a = m.indexOf("1"), b = m.lastIndexOf("1");
       return a < 0 ? { L: W / 2 - 40, R: W / 2 + 40 } : { L: SLEFT + a * MC, R: SLEFT + (b + 1) * MC };
@@ -376,7 +377,7 @@ Studio.register({
       INV = !INV; pig.y = 2 * SEAM - pig.y; pig.on = { x: pig.x, y: pig.y, type: "start", st: "idle", t: 0, v: 0, r: 0 }; pig.hq = [];
       cam = pig.y - (INV ? H - sy : sy); fx = []; fly = null; idleT = 0; secFlash = 0;
     }
-    Studio._dbg = { fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) {
         if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
@@ -489,7 +490,12 @@ Studio.register({
         /* ondulações */
         fx.forEach(function (f) { if (f.k !== "r") return; var u = f.t / 0.9, rr = (f.big ? 46 : 28) * u + 6; g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - u)) + ")"; g.lineWidth = 2; g.beginPath(); g.ellipse(f.x, f.y - cam, rr, rr * 0.45, 0, 0, 7); g.stroke(); });
         /* cena inicial */
-        if (SEAM - cam > 0 && SCENE.ready !== false) g.drawImage(SCENE, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
+        if (SEAM - cam > 0 && SCENE.ready !== false) {
+          if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { /* fase invertida: lagoa virada, mas a ilha fica em pé */
+            g.drawImage(SCENE2, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
+            var idx = SLEFT + ILX * CELL, idy = Math.round(STOP - cam) + ILY * CELL; g.save(); g.translate(0, 2 * idy + ILH * CELL); g.scale(1, -1); g.drawImage(ILAGOA, idx, idy, ILW * CELL, ILH * CELL); g.restore();
+          } else g.drawImage(SCENE, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
+        }
         /* segredo: a mesma cena virada de cabeça para baixo logo abaixo (a grama continua, lago invertido embaixo) */
         if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.restore(); }
         /* tronco na grama (cena inicial) */
@@ -537,7 +543,7 @@ Studio.register({
           for (var li = 0; li < nL; li++) { var tt = nL > 1 ? li / (nL - 1) : 0; pe(px_ + lx * (1 - 0.2 * tt), py + ld, rx * (1 - 0.34 * tt), ry * (1 - 0.38 * tt), "rgba(" + Math.round(cc[0]) + "," + Math.round(cc[1]) + "," + Math.round(cc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt) * 2 / nL * al) + ")"); }
         }
         if (sp && sp.img.complete && sp.img.naturalWidth) {
-          var sw = sp.w * K, sh = sp.h * K; if (INV && kind === "caindo") { var kf = P.sapoCaindoInv / 100; sw *= kf; sh *= kf; } var bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
+          var sw = sp.w * K, sh = sp.h * K; if (kind === "caindo") { var kf = (INV ? P.sapoCaindoInv : P.sapoCaindoNormal) / 100; sw *= kf; sh *= kf; } var bob = pig.sq > 0 ? Math.round(pig.sq * 6) : 0;
           if (pig.st === "fall") { /* afundando: espirra, o sapo desce devagar sob a linha da água, anéis e bolhas sobem */
             var ft = fallT, u = Math.min(1, ft / 0.6), e = u * u * (3 - 2 * u), sk = Math.round(e * sh * 0.8), hop = ft < 0.14 ? -Math.round(Math.sin(ft / 0.14 * Math.PI) * 7) : 0, wq = 1 + 0.12 * Math.sin(Math.min(1, ft / 0.3) * Math.PI);
             g.save(); g.globalAlpha = ft < 0.45 ? 1 : Math.max(0, 1 - (ft - 0.45) / 0.25); g.beginPath(); g.rect(0, 0, W, py + 6); g.clip(); g.drawImage(sp.img, Math.round(px_ - sw * wq / 2), Math.round(py + 4 - sh + sk + hop), Math.round(sw * wq), sh); g.restore();
