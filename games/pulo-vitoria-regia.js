@@ -499,7 +499,7 @@ Studio.register({
           } else g.drawImage(SCENE, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
         }
         /* segredo: a mesma cena virada de cabeça para baixo logo abaixo (a grama continua, lago invertido embaixo) */
-        if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.restore(); }
+        if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { g.drawImage(SCENE2, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.drawImage(ILAGOA, ILX * CELL, ILY * CELL, ILW * CELL, ILH * CELL); } else g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.restore(); } /* na fase invertida as duas metades usam a mesma imagem (sem tom diferente na emenda) */
         /* tronco na grama (cena inicial) */
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(P.troncoY - H * 0.6 - cam - th / 2); if (ty < H && ty + th > 0) {
           if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ty = H - (ty + th); } /* tronco fica em pé */
