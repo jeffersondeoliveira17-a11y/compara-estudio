@@ -278,12 +278,12 @@ Studio.register({
     var flipFx = null; /* transição suave da fase invertida: escurece, vira, clareia */
     var INV = false; /* fase invertida: o mesmo rio, visto de cabeça para baixo (a água segue para BAIXO) */
     var SECRET = false, secN = 0, secFlash = 0; /* segredo: mosquinha + 5 pulinhos simples para baixo liberam o sentido contrário */
-    function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return P.arvY - H * 0.6 + ah - 3 * T; } /* y do mundo onde a árvore "pisa" */
+    function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return INV ? P.arvY - H * 0.6 + 3 * T : P.arvY - H * 0.6 + ah - 3 * T; } /* na fase invertida a árvore fica em pé na caixa espelhada: o pé dela está do outro lado */ /* y do mundo onde a árvore "pisa" */
     function drawTree(g, cam) {
       if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (ay2 < H && ay2 + ah2 > 0) { if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ay2 = H - (ay2 + ah2); } g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; if (INV) g.restore(); } }
     }
     function walkable(x, y) { /* só a grama, longe da água; abaixo da linha de espelho a grama é toda livre (segredo) */
-      if (ARV.complete && ARV.naturalWidth) { var tb = treeBase(), tw3 = ARV.naturalWidth * P.arvT * 0.14; if (Math.abs(x - P.arvX) < tw3 && y > tb - 14 * P.arvT && y < tb + 6) return false; } /* tronco da árvore: não dá para pisar */
+      if (ARV.complete && ARV.naturalWidth) { var tb = treeBase(), tw3 = ARV.naturalWidth * P.arvT * 0.14; if (Math.abs(x - P.arvX) < tw3 && (INV ? (y > tb - 6 && y < tb + 14 * P.arvT) : (y > tb - 14 * P.arvT && y < tb + 6))) return false; } /* tronco da árvore: não dá para pisar */
       if (y > SEAM) { if (!SECRET) return false; y = 2 * SEAM - y; }
       if (y < STOP || y < -195) return false;
       var cx = Math.floor((x - SLEFT) / MC), cy = Math.floor((y - STOP) / MC);
@@ -575,7 +575,7 @@ Studio.register({
         if (treeFront) drawTree(g, cam);
         if (fly) { /* mosquinha dando voltas em torno do sapo */
           var ft = fly.t, cxm = pig.x, cym = pig.y - sp0.h * K * 0.5, ang = ft * 2.4 + Math.sin(ft * 0.9) * 1.2, rad = 34 + 12 * Math.sin(ft * 1.7);
-          var fxr = Math.round(cxm + Math.cos(ang) * rad * 1.15), fyr = Math.round(cym - cam + Math.sin(ang) * rad * 0.6 + Math.sin(ft * 11) * 2), fl = Math.floor(ft * 24) % 2;
+          var fxr = Math.round(cxm + Math.cos(ang) * rad * 1.15), fyr = Math.round((INV ? pig.y + sp0.h * K * 0.5 - cam : cym - cam) + Math.sin(ang) * rad * 0.6 + Math.sin(ft * 11) * 2), fl = Math.floor(ft * 24) % 2;
           g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(fxr - 3, fyr - 4 + fl * 2, 3, 2); g.fillRect(fxr + 1, fyr - 4 + fl * 2, 3, 2); g.fillStyle = "#1c2430"; g.fillRect(fxr - 2, fyr - 1, 5, 3);
         }
         /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
