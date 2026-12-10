@@ -204,12 +204,12 @@ function slotsUI(){var d=Studio.games[cur()],box=$("sl");box.innerHTML="";var sv
   box.appendChild(w)});
  if(!(d.slots||[]).length)box.innerHTML='<span class="mute">Este jogo não tem imagens para escolher.</span>';
  var GU='<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,8 6,4 10,8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',GD='<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- var GRP=[["verde","Sapinho verde"],["azul","Sapinho azul"],["laranja","Sapinho laranja"]],gf={};try{gf=JSON.parse(localStorage.getItem("st_galfold")||"{}")}catch(_){}
+ var GRP=[["verde","Sapinho verde"],["azul","Sapinho azul"],["laranja","Sapinho laranja"],["outros","Outros personagens"]],gf={};try{gf=JSON.parse(localStorage.getItem("st_galfold")||"{}")}catch(_){}
  function gnum(a){var m=a.id.match(/(\d+)/);return m?+m[1]:0}
- function gcor(a){return /-azul$/.test(a.id)?"azul":/-laranja$/.test(a.id)?"laranja":"verde"}
+ function gcor(a){return !/^sapo/.test(a.id)?"outros": /-azul$/.test(a.id)?"azul":/-laranja$/.test(a.id)?"laranja":"verde"}
  function paintGal(){var h="";GRP.forEach(function(g){var l=Studio.assets.filter(function(a){return gcor(a)===g[0]}).sort(function(a,b){return gnum(a)-gnum(b)});if(!l.length)return;
   h+='<div class="galg" data-g="'+g[0]+'"><span>'+g[1]+'</span><button class="fold" title="'+(gf[g[0]]?"Mostrar":"Ocultar")+'">'+(gf[g[0]]?GD:GU)+'</button></div>';
-  h+='<div class="galb"'+(gf[g[0]]?' style="display:none"':'')+'>'+l.map(function(a){return'<div><img src="'+Studio.res(a.src)+'" title="'+a.nome+'">Sapo '+gnum(a)+'</div>'}).join("")+'</div>'});
+  h+='<div class="galb"'+(gf[g[0]]?' style="display:none"':'')+'>'+l.map(function(a){return'<div><img src="'+Studio.res(a.src)+'" title="'+a.nome+'">'+(/^sapo/.test(a.id)?'Sapo '+gnum(a):a.nome.split(' — ')[0])+'</div>'}).join("")+'</div>'});
   $("gal").innerHTML=h;Array.prototype.forEach.call($("gal").querySelectorAll(".galg"),function(el){el.querySelector(".fold").onclick=function(){var k=el.getAttribute("data-g");gf[k]=!gf[k];try{localStorage.setItem("st_galfold",JSON.stringify(gf))}catch(_){}paintGal()}})}
  paintGal()}
 function refresh(){var c=sel.value;sel.innerHTML="";Studio.order.forEach(function(id){var o=document.createElement("option");o.value=id;o.textContent=Studio.games[id].nome;sel.appendChild(o)});if(c&&Studio.games[c])sel.value=c}

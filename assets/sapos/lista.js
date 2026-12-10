@@ -312,5 +312,13 @@ Studio.assets = (Studio.assets || []).concat([
  "w": 28,
  "h": 22,
  "olha": "frente"
+},
+{
+ "id": "patinho",
+ "nome": "Patinho — boiando na água",
+ "src": "assets/animais/patinho.svg",
+ "w": 25,
+ "h": 25,
+ "olha": "esq"
 }
 ]);
