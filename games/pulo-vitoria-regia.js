@@ -232,7 +232,8 @@ Studio.register({
       var th = (P.patoR || 0) * Math.PI / 180, tw = ((P.patoR || 0) * (P.patoSeg == null ? 100 : P.patoSeg) / 100 + (P.patoRA || 0)) * Math.PI / 180, cs = Math.cos(tw), sn = Math.sin(tw), mir = dir > 0 ? -1 : 1;
       /* água: anel pequeno que se mexe só 2 px (1 quadradinho) de lá pra cá, no mesmo ângulo */
       var st = Math.floor(clock * 2) % 2;
-      [0, 1].forEach(function (q) { var r = (8 + q * 5 + ((st + q) % 2)) * CELL * pc, ry = r * 0.3; g.fillStyle = "rgba(225,247,255," + (q ? 0.45 : 0.8) + ")"; for (var an = 0; an < 6.2832; an += 1 / (r / CELL)) { var lx = Math.cos(an) * r, ly = Math.sin(an) * ry, rx2 = mir * (lx * cs - ly * sn), ry2 = lx * sn + ly * cs; g.fillRect(Math.round((cxp + rx2) / CELL) * CELL, Math.round((wl + ry2) / CELL) * CELL, CELL, CELL); } });
+      var pcx = cxp + mir * (-Math.sin(th) * dh * 0.24), pcy = top + dh / 2 + Math.cos(th) * dh * 0.24; /* centro da água gira junto com o corpo do patinho */
+      [0, 1].forEach(function (q) { var r = (8 + q * 5 + ((st + q) % 2)) * CELL * pc, ry = r * 0.3; g.fillStyle = "rgba(225,247,255," + (q ? 0.45 : 0.8) + ")"; for (var an = 0; an < 6.2832; an += 1 / (r / CELL)) { var lx = Math.cos(an) * r, ly = Math.sin(an) * ry, rx2 = mir * (lx * cs - ly * sn), ry2 = lx * sn + ly * cs; g.fillRect(Math.round((pcx + rx2) / CELL) * CELL, Math.round((pcy + ry2) / CELL) * CELL, CELL, CELL); } });
       if (moving) for (var q = 1; q <= 4; q++) { var wx = cxp - dir * (dw * 0.35 + q * 5 * CELL * pc), wy = wl + ((q + Math.floor(clock * 2)) % 2) * CELL; g.fillStyle = "rgba(235,250,255," + (0.8 - q * 0.17).toFixed(2) + ")"; g.fillRect(Math.round(wx / CELL) * CELL, Math.round(wy / CELL) * CELL, CELL * 2, CELL); }
       var ccx = left + dw / 2, ccy = top + dh / 2; g.translate(ccx, ccy); if (dir > 0) g.scale(-1, 1); /* o desenho olha para a esquerda */ if (P.patoR) g.rotate(th); g.translate(-ccx, -ccy);
       g.drawImage(DUCK, left, top, dw, dh);
