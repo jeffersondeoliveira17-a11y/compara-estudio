@@ -2,7 +2,7 @@
    Toque na folha para onde quer pular. Folha falsa afunda logo depois que você pousa.
    Pedra = descanso seguro. Cair = fim da tentativa; vale quantas folhas você sobe sem afundar. */
 Studio.register({
-  id: "vitoria-regia", nome: "O Pulo do Sapo",
+  id: "vitoria-regia", nome: "Pulo do Sapo",
   params: [
     { g: "Sapo", k: "sapo", nome: "Tamanho do sapo (%)", min: 40, max: 400, step: 5, def: 200 },
     { g: "Sapo", mais: 1, k: "mosca", nome: "Espera da mosquinha (s, 0 = nunca)", min: 0, max: 20, step: 1, def: 5 },
@@ -164,7 +164,7 @@ Studio.register({
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false, intro = true, VID = null;
-    function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v7.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
+    function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v8.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
@@ -357,12 +357,12 @@ Studio.register({
         if (intro) {
           var V = vid(); g.imageSmoothingEnabled = false;
           if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } g.drawImage(V, 0, 150, 400, 388, 0, 0, W, H); } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
-          api.textC(g, "O PULO DO", W / 2, 22, 3, "#FFF8E8", "#102532"); api.textC(g, "SAPO", W / 2, 52, 6, "#F6B003", "#102532");
+          api.textC(g, "PULO DO", W / 2, 22, 3, "#FFF8E8", "#102532"); api.textC(g, "SAPO", W / 2, 52, 6, "#F6B003", "#102532");
           if (Math.floor(performance.now() / 500) % 2 === 0) api.textC(g, "TOQUE PARA COMECAR", W / 2, H - 28, 1.6, "#FFF8E8", "#102532");
           return;
         }
         g.fillStyle = "rgba(255,248,232,.82)"; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
-        api.textC(g, "O PULO DO", W / 2, 26, 3, "#102532", "#F6B003"); api.textC(g, "SAPO", W / 2, 56, 5, "#102532", "#F6B003");
+        api.textC(g, "PULO DO", W / 2, 26, 3, "#102532", "#F6B003"); api.textC(g, "SAPO", W / 2, 56, 5, "#102532", "#F6B003");
         api.textC(g, "ESCOLHA SEU SAPO", W / 2, 106, 1.6, "#102532");
         SKINS.forEach(function (sk, i) {
           var b = pickBox(i), on = sk.k === skin;
