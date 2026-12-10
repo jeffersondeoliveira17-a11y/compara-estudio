@@ -56,6 +56,7 @@ Studio.register({
     { k: "pulando", nome: "Pulando", info: "Sapo no ar, de uma folha para a outra. O jogo espelha sozinho conforme a direção.", def: "sapo-7" },
     { k: "caindo", nome: "Caindo", info: "Sapo que caiu na água (folha falsa ou pulo curto): some afundando.", def: "sapo-8" },
     { k: "salvo", nome: "Pedra salva", info: "Sapo comemorando quando está numa zona segura (ilha/pedra).", def: "sapo-6" },
+    { k: "invertida", nome: "Invertida (de frente)", info: "Sapo da fase invertida (tela de cabeça para baixo): fica de frente em todas as poses.", def: "sapo-11" },
   ],
   create: function (api) {
     var P = api.P, W = api.W, H = api.H, ROWH = P.fileira, SC = 2;
@@ -255,6 +256,7 @@ Studio.register({
       var r = Math.max(0, Math.min(MASK.length - 1, Math.floor((y - STOP) / MC))), m = MASK[r], a = m.indexOf("1"), b = m.lastIndexOf("1");
       return a < 0 ? { L: W / 2 - 40, R: W / 2 + 40 } : { L: SLEFT + a * MC, R: SLEFT + (b + 1) * MC };
     }
+    var flipFx = null; /* transição suave da fase invertida: escurece, vira, clareia */
     var INV = false; /* fase invertida: o mesmo rio, visto de cabeça para baixo (a água segue para BAIXO) */
     var SECRET = false, secN = 0, secFlash = 0; /* segredo: mosquinha + 5 pulinhos simples para baixo liberam o sentido contrário */
     function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return P.arvY - H * 0.6 + ah - 3 * T; } /* y do mundo onde a árvore "pisa" */
@@ -340,7 +342,7 @@ Studio.register({
     /* ---------- estado ---------- */
     var pig, cam, fx, climbed, pop, fallT, idleT = 0, fly = null;
     function reset() {
-      INV = false; idleT = 0; fly = null; clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
+      INV = false; flipFx = null; idleT = 0; fly = null; clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
       pig = { face: -1, x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
       cam = s0.y - H * 0.6; fx = []; climbed = 0; pop = 0; fallT = 0;
     }
@@ -407,7 +409,7 @@ Studio.register({
       readyUp: function (sx, sy) { var was = btnDown, bb = btnBox(); btnDown = false; return was && sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8; },
       reset: reset,
       onDown: function (sx, sy) {
-        if (pig.st !== "idle") return;
+        if (pig.st !== "idle" || flipFx) return;
         var wx = sx, wy = (INV ? H - sy : sy) + cam, best = null, bd = 60;
         pig.hq = [];
         if (pig.on && pig.on.type === "start" && wy >= STOP && !waterAt(wx, wy)) { /* na terra: o sapo vai saltando até onde você tocou */
@@ -466,7 +468,8 @@ Studio.register({
         } else if (pig.st === "fall") {
           fallT += dt; if (fallT > 0.7) { api.gameOver(); return; }
         }
-        if (SECRET && pig.st === "idle" && pig.on && pig.on.type === "start" && pig.y > SEAM + 6) flipWorld();
+        if (!flipFx && SECRET && pig.st === "idle" && pig.on && pig.on.type === "start" && pig.y > SEAM + 6) flipFx = { t: 0, did: false };
+        if (flipFx) { flipFx.t += dt; if (!flipFx.did && flipFx.t >= 0.55) { flipWorld(); flipFx.did = true; } if (flipFx.t >= 1.5) flipFx = null; }
         if (pop > 0) pop -= dt;
         fx.forEach(function (f) { f.t += dt; if (f.k === "d") { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; } });
         fx = fx.filter(function (f) { return f.t < (f.k === "r" ? 0.9 : 0.6); });
@@ -520,7 +523,7 @@ Studio.register({
         var px_ = Math.round(pig.x), py = Math.round(INV ? H - (pig.y - cam) : pig.y - cam), lift = 0, K = P.sapo / 100;
         if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); } /* o sapo fica em pé mesmo na fase invertida */
         var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
-        var sp = api.slot(kind) || api.slot("parado");
+        var sp = api.slot(kind) || api.slot("parado"); if (INV) { var spi = api.slot("invertida"); if (spi) sp = spi; } /* fase invertida: sapo de frente */
         if (pig.st === "jump") { var T = (0.2 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 520) * 100 / P.pulo, u2 = Math.min(1, pig.t / T); lift = Math.round(Math.sin(u2 * Math.PI) * 34 * Math.min(1, 0.4 + Math.hypot(pig.to.x - pig.from.x, pig.to.y - pig.from.y) / 150)); }
         if (P.sombra > 0 && pig.st !== "fall" && sp0 && sp0.w) { /* sombra suave em pixels, encolhe quando o sapo está no ar */
           var sfc = Math.max(0.45, 1 - lift / 70), bw = sp0.w * K * 0.34 * sfc, rx = Math.max(4, bw * P.sombraL / 100), ry = Math.max(2, bw * 0.34 * P.sombraA / 100), al = P.sombra / 100, lx = Math.round(-P.luz / 100 * sp0.w * K * 0.3 / 2) * 2, ld = P.sombraD;
@@ -547,6 +550,7 @@ Studio.register({
         /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
         if (INV) g.restore();
+        if (flipFx) { var ft2 = flipFx.t, fa = ft2 < 0.55 ? ft2 / 0.55 : ft2 < 0.75 ? 1 : Math.max(0, 1 - (ft2 - 0.75) / 0.75); fa = fa * fa * (3 - 2 * fa); g.fillStyle = "rgba(16,37,50," + fa.toFixed(3) + ")"; g.fillRect(0, 0, W, H); }
         if (secFlash > 0) { secFlash -= 1 / 60; api.textC(g, "CAMINHO LIBERADO!", W / 2, Math.round(py - 70), 1.6, "#FFF8E8", "#102532"); }
       },
     };
