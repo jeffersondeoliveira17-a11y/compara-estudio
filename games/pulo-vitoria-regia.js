@@ -30,6 +30,12 @@ Studio.register({
     { g: "Peixe", k: "peixeT", nome: "Tamanho do peixe (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.5 },
     { g: "Peixe", k: "peixePulo", nome: "Peixes que pulam (% de chance por ciclo)", min: 0, max: 100, step: 5, def: 75 },
     { g: "Peixe", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
+    { g: "Patinho", k: "pato", nome: "Patinho na lagoa (0 = some · 100 = aparece)", min: 0, max: 100, step: 100, def: 100 },
+    { g: "Patinho", k: "patoT", nome: "Tamanho do patinho (%)", min: 40, max: 300, step: 10, def: 100 },
+    { g: "Patinho", k: "patoV", nome: "Velocidade do passeio (quadradinhos por segundo)", min: 1, max: 12, step: 0.5, def: 3 },
+    { g: "Patinho", k: "patoY", nome: "Altura na lagoa (quadradinhos da cena)", min: 70, max: 135, step: 1, def: 104 },
+    { g: "Patinho", k: "patoA", nome: "Início do passeio (x, quadradinhos)", min: 60, max: 160, step: 1, def: 84 },
+    { g: "Patinho", k: "patoB", nome: "Fim do passeio (x, quadradinhos)", min: 60, max: 160, step: 1, def: 140 },
     { g: "Folhas", k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
     { g: "Folhas", k: "folhaVar", nome: "Variação entre folhas (%)", min: 0, max: 70, step: 5, def: 25 },
     { g: "Folhas", k: "dens", nome: "Folhas por fileira", min: 2, max: 6, step: 1, def: 4 },
@@ -188,6 +194,28 @@ Studio.register({
     function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v8.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
+    var DUCK = api.img("assets/animais/patinho.png");
+    function drawDuck(g, cam) { /* patinho que passeia devagar na lagoa da cena inicial, com ondinhas em pixel */
+      if (P.pato <= 0 || !DUCK.complete || !DUCK.naturalWidth) return;
+      var pc = P.patoT / 100, dw = Math.round(DUCK.naturalWidth * CELL * pc), dh = Math.round(DUCK.naturalHeight * CELL * pc);
+      var xa = Math.min(P.patoA, P.patoB), xb = Math.max(P.patoA, P.patoB), L = Math.max(1, xb - xa), sp = Math.max(0.2, P.patoV), Tt = L / sp, pause = 3, per = 2 * (Tt + pause), t = clock % per, p, dir;
+      if (t < Tt) { p = t * sp; dir = 1; } else if (t < Tt + pause) { p = L; dir = 1; } else if (t < 2 * Tt + pause) { p = L - (t - Tt - pause) * sp; dir = -1; } else { p = 0; dir = -1; }
+      var moving = !(t >= Tt && t < Tt + pause) && !(t >= 2 * Tt + pause), cx = Math.round(xa + p), bob = Math.floor(clock * 1.4) % 2;
+      var left = SLEFT + cx * CELL - Math.round(dw / 2), top = Math.round(STOP - cam) + P.patoY * CELL - dh + bob * CELL, wl = top + dh - Math.round(dh * 0.1) + (bob ? 0 : 0);
+      if (top > H + 40 || top + dh < -40) return;
+      g.save(); g.imageSmoothingEnabled = false;
+      if (INV) { g.translate(0, 2 * (top + dh / 2)); g.scale(1, -1); } /* em pé na fase invertida */
+      var cxp = SLEFT + cx * CELL;
+      /* ondinhas: anel que abre e some, no nível da água */
+      [0, 1].forEach(function (q) { var u = ((clock / 2.6 + q * 0.5) % 1), r = 7 + u * 13, ry = r * 0.28; g.fillStyle = "rgba(225,247,255," + (0.8 * (1 - u)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 1 / r) g.fillRect(Math.round((cxp + Math.cos(an) * r * CELL * pc) / CELL) * CELL, Math.round((wl + Math.sin(an) * ry * CELL * pc) / CELL) * CELL, CELL, CELL); });
+      /* esteira atrás dele quando anda: pontinhos que somem */
+      if (moving) for (var q = 1; q <= 4; q++) { var wx = cxp - dir * (dw * 0.35 + q * 5 * CELL * pc), wy = wl + ((q + Math.floor(clock * 2)) % 2) * CELL; g.fillStyle = "rgba(235,250,255," + (0.8 - q * 0.17).toFixed(2) + ")"; g.fillRect(Math.round(wx / CELL) * CELL, Math.round(wy / CELL) * CELL, CELL * 2, CELL); }
+      if (dir > 0) { g.translate(2 * (left + dw / 2), 0); g.scale(-1, 1); } /* o desenho olha para a esquerda */
+      g.drawImage(DUCK, left, top, dw, dh);
+      /* brilho de 1 pixel na água, piscando */
+      g.restore();
+      g.save(); if (INV) { g.translate(0, 2 * (top + dh / 2)); g.scale(1, -1); } if (Math.floor(clock * 2.2) % 3 === 0) { g.fillStyle = "#fffce1"; g.fillRect(cxp + dir * Math.round(dw * 0.55 / CELL) * CELL, wl + CELL, CELL, CELL); } g.restore();
+    }
     var ARV = api.img("assets/cenario/arvore.png"), TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
     var ARV2 = api.img("assets/cenario/arvore-suave.png"); /* mesma árvore com verde mais calmo; o editor mistura as duas */
     var fishB = {};
@@ -541,7 +569,7 @@ Studio.register({
           g.globalAlpha = a; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(spr, Math.round(sx - spr.width * sc / 2 + off), Math.round(sy - spr.height * sc / 2), spr.width * sc, spr.height * sc); if (INV) g.restore(); g.globalAlpha = 1;
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
         });
-        fishPass(g, cam, 2); drawFlies(g, cam);
+        drawDuck(g, cam); fishPass(g, cam, 2); drawFlies(g, cam);
         /* ilhas-obstáculo */
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
         /* sapo: pixels inteiros, sem esticar */
