@@ -320,5 +320,13 @@ Studio.assets = (Studio.assets || []).concat([
  "w": 25,
  "h": 25,
  "olha": "esq"
+},
+{
+ "id": "sapo-14",
+ "nome": "Sapo 14 — De frente, pegando a mosca (boca aberta)",
+ "src": "assets/sapos/sapo-14.svg",
+ "w": 23,
+ "h": 60,
+ "olha": "frente"
 }
 ]);
