@@ -164,7 +164,7 @@ Studio.register({
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false;
-    function btnBox() { return { x: Math.round(W / 2 - 47), y: 276, w: 94, h: 44 }; }
+    function btnBox() { return { x: Math.round(W / 2 - 62), y: 270, w: 124, h: 58 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
     var fishB = {};
@@ -368,7 +368,7 @@ Studio.register({
           api.textC(g, sk.nome, b.x + b.w / 2, b.y + 100, 1.6, on ? "#102532" : "rgba(16,37,50,.6)");
         });
         var BT = api.img("assets/cenario/botao-start.png"), BB = btnBox();
-        if (BT && BT.complete && BT.naturalWidth) g.drawImage(BT, (btnDown ? 2 : 0) * 62, 0, 62, 29, BB.x, BB.y, BB.w, BB.h); /* botão START parado (44 px de altura); afunda ao apertar */
+        if (BT && BT.complete && BT.naturalWidth) g.drawImage(BT, (btnDown ? 2 : 0) * 62, 0, 62, 29, BB.x, BB.y, BB.w, BB.h); /* botão START parado (2 px por célula, 58 px de altura); afunda ao apertar */
         else api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
       },
       readyUp: function (sx, sy) { var was = btnDown, bb = btnBox(); btnDown = false; return was && sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8; },
