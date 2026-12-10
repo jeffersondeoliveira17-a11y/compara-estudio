@@ -37,6 +37,7 @@ Studio.register({
     { g: "Patinho", k: "patoFixo", nome: "Posição: 0 = parado no ponto X/Y abaixo · 100 = passeia pela lagoa", min: 0, max: 100, step: 100, def: 100 },
     { g: "Patinho", k: "patoX", nome: "Ponto X do patinho parado (quadradinhos da cena)", min: 40, max: 200, step: 1, def: 100 },
     { g: "Patinho", k: "patoY", nome: "Ponto Y do patinho parado (quadradinhos da cena)", min: 60, max: 170, step: 1, def: 112 },
+    { g: "Patinho", k: "patoMais", nome: "Outros patinhos pelo rio (% das faixas)", min: 0, max: 100, step: 5, def: 25 },
     { g: "Patinho", k: "patoT", nome: "Tamanho do patinho (%)", min: 40, max: 300, step: 10, def: 100 },
     { g: "Patinho", k: "patoV", nome: "Velocidade do passeio (quadradinhos por segundo)", min: 1, max: 12, step: 0.5, def: 3 },
     { g: "Folhas", k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
@@ -198,39 +199,57 @@ Studio.register({
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var DUCK = api.img("assets/animais/patinho.png");
-    var duck = { x: 0, y: 0, vx: 0, wp: 0, wait: 0, dir: -1, last: -1 }, DWP = [[92, 112], [120, 118], [130, 101], [102, 104]];
-    function duckStep(dw) { /* o patinho vai de ponto em ponto da lagoa, devagar, e se afasta das folhas */
-      var dt = clock - duck.last; duck.last = clock;
-      if (duck.last < 0 || dt < 0 || dt > 0.25 || !duck.x) { if (dt < 0 || !duck.x) { duck.x = SLEFT + DWP[0][0] * CELL; duck.y = STOP + DWP[0][1] * CELL; duck.wp = 0; duck.wait = 2; } dt = dt > 0 && dt <= 0.25 ? dt : 0; }
+    var DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
+    function newDuck(wp) { return { x: 0, y: 0, vx: 0, wp: 0, wait: 2, dir: -1, last: -1, mv: false, wps: wp, ok: false }; }
+    function duckPads(d, dw) { var near = padsNear(d.y - 150, d.y + 150), out = []; near.forEach(function (q) { if (q.st === "gone" || q.dp === 0) return; var spr = q.type === "fake" ? FAKES[q.v] : PADS[q.v]; out.push({ x: q.x, y: q.y, r: (spr && spr.width ? spr.width * SC * P.folha / 100 / 2 : 34) + dw * 0.5 + 10 }); }); return out; }
+    function duckStep(d, dw, lagoon) { /* o patinho passeia devagar e se afasta das folhas */
+      var dt = clock - d.last; d.last = clock;
+      if (dt < 0 || dt > 0.25) dt = 0;
+      if (lagoon && P.patoFixo < 50) { d.x = SLEFT + P.patoX * CELL; d.y = STOP + P.patoY * CELL; d.mv = false; return; }
       if (dt <= 0) return;
-      if (P.patoFixo < 50) { duck.x = SLEFT + P.patoX * CELL; duck.y = STOP + P.patoY * CELL; duck.mv = false; return; }
-      var sp = Math.max(0.2, P.patoV) * CELL, tx = SLEFT + DWP[duck.wp][0] * CELL, ty = STOP + DWP[duck.wp][1] * CELL, dx = tx - duck.x, dy = ty - duck.y, dd = Math.sqrt(dx * dx + dy * dy), vx = 0, vy = 0;
-      if (duck.wait > 0) duck.wait -= dt; else if (dd < 2) { duck.wp = (duck.wp + 1) % DWP.length; duck.wait = 2.5; } else { vx = dx / dd * sp; vy = dy / dd * sp; }
-      var near = padsNear(duck.y - 140, duck.y + 140), bx = 0, by = 0;
-      near.forEach(function (q) { if (q.st === "gone" || q.dp === 0) return; var spr = q.type === "fake" ? FAKES[q.v] : PADS[q.v], rr = (spr && spr.width ? spr.width * SC * P.folha / 100 / 2 : 34) + dw * 0.5 + 10, ex = duck.x - q.x, ey = duck.y - q.y, ed = Math.sqrt(ex * ex + ey * ey) || 1; if (ed < rr + 18) { var f = Math.min(1, (rr + 18 - ed) / 18); bx += ex / ed * f * sp * 2.2; by += ey / ed * f * sp * 2.2; } });
-      var nx = duck.x + (vx + bx) * dt, ny = duck.y + (vy + by) * dt;
-      if (waterAt(nx - dw * 0.4, ny) && waterAt(nx + dw * 0.4, ny) && waterAt(nx, ny - dw * 0.3) && waterAt(nx, ny + 6)) { duck.x = nx; duck.y = ny; duck.vx = vx + bx; } else duck.vx = 0;
-      if (Math.abs(duck.vx) > 0.15 * sp) duck.dir = duck.vx > 0 ? 1 : -1;
-      duck.mv = Math.sqrt(vx * vx + vy * vy + bx * bx + by * by) > 0.25 * sp;
+      var sp = Math.max(0.2, P.patoV) * CELL, tw = d.wps[d.wp], tx = tw[0], ty = tw[1], dx = tx - d.x, dy = ty - d.y, dd = Math.sqrt(dx * dx + dy * dy), vx = 0, vy = 0;
+      if (d.wait > 0) d.wait -= dt; else if (dd < 2) { d.wp = (d.wp + 1) % d.wps.length; d.wait = 2.5; } else { vx = dx / dd * sp; vy = dy / dd * sp; }
+      var bx = 0, by = 0;
+      duckPads(d, dw).forEach(function (q) { var ex = d.x - q.x, ey = d.y - q.y, ed = Math.sqrt(ex * ex + ey * ey) || 1; if (ed < q.r + 18) { var f = Math.min(1, (q.r + 18 - ed) / 18); bx += ex / ed * f * sp * 2.2; by += ey / ed * f * sp * 2.2; } });
+      var nx = d.x + (vx + bx) * dt, ny = d.y + (vy + by) * dt;
+      if (waterAt(nx - dw * 0.4, ny) && waterAt(nx + dw * 0.4, ny) && waterAt(nx, ny - dw * 0.3) && waterAt(nx, ny + 6)) { d.x = nx; d.y = ny; d.vx = vx + bx; } else d.vx = 0;
+      if (Math.abs(d.vx) > 0.15 * sp) d.dir = d.vx > 0 ? 1 : -1;
+      d.mv = Math.sqrt(vx * vx + vy * vy + bx * bx + by * by) > 0.25 * sp;
     }
-    function drawDuck(g, cam) { /* patinho que passeia devagar na lagoa da cena inicial, com ondinhas em pixel */
-      if (P.pato <= 0 || !DUCK.complete || !DUCK.naturalWidth) return;
-      var pc = P.patoT / 100, dw = Math.round(DUCK.naturalWidth * CELL * pc), dh = Math.round(DUCK.naturalHeight * CELL * pc);
-      duckStep(dw);
-      var dir = duck.dir, moving = duck.mv, bob = Math.floor(clock * 1.4) % 2, cxp = Math.round(duck.x / CELL) * CELL;
-      var left = cxp - Math.round(dw / 2), top = Math.round(duck.y - cam) - dh + bob * CELL, wl = top + Math.round(dh * 0.74);
+    function duckSpot(bb, dw) { /* acha, na faixa bb, um ponto de água sem folha por perto */
+      var R = rng(bb * 104729 + seed + 17), y0 = -(bb + 0.3 + R() * 0.4) * BH, sg = segOf(y0); if (!sg) return null;
+      var a0 = sg[0] + 30, b0 = sg[1] - 30; if (b0 - a0 < 70) return null;
+      var pads = duckPads({ y: y0 }, dw), best = null, bs = -1e9;
+      for (var i = 0; i <= 30; i++) for (var k = -3; k <= 3; k++) { var x = a0 + (b0 - a0) * i / 30, y = y0 + k * BH * 0.14, sc = 1e9; pads.forEach(function (q) { var dd = Math.sqrt((x - q.x) * (x - q.x) + (y - q.y) * (y - q.y)) - q.r; if (dd < sc) sc = dd; }); if (waterAt(x, y) && sc > bs) { bs = sc; best = [x, y, a0, b0]; } }
+      return bs > -26 ? best : null;
+    }
+    function drawDuckOne(g, cam, d, dw, dh, pc) {
+      var dir = d.dir, moving = d.mv, cxp = Math.round(d.x / CELL) * CELL, bob = Math.floor(clock * 1.4 + d.x * 0.01) % 2;
+      var left = cxp - Math.round(dw / 2), top = Math.round(d.y - cam) - dh + bob * CELL, wl = top + Math.round(dh * 0.74);
       if (top > H + 40 || top + dh < -40) return;
       g.save(); g.imageSmoothingEnabled = false;
       if (INV) { g.translate(0, 2 * (top + dh / 2)); g.scale(1, -1); } /* em pé na fase invertida */
       var th = (P.patoR || 0) * Math.PI / 180, tw = ((P.patoR || 0) * (P.patoSeg == null ? 100 : P.patoSeg) / 100 + (P.patoRA || 0)) * Math.PI / 180, cs = Math.cos(tw), sn = Math.sin(tw), mir = dir > 0 ? -1 : 1;
-      /* ondinhas: anel que abre e some, inclinado no mesmo ângulo do patinho */
-      [0, 1].forEach(function (q) { var u = ((clock / 2.6 + q * 0.5) % 1), r = (7 + u * 13) * CELL * pc, ry = r * 0.28; g.fillStyle = "rgba(225,247,255," + (0.8 * (1 - u)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 1 / (r / CELL)) { var lx = Math.cos(an) * r, ly = Math.sin(an) * ry, rx2 = mir * (lx * cs - ly * sn), ry2 = lx * sn + ly * cs; g.fillRect(Math.round((cxp + rx2) / CELL) * CELL, Math.round((wl + ry2) / CELL) * CELL, CELL, CELL); } });
-      /* esteira atrás dele quando anda: pontinhos que somem */
+      /* água: anel pequeno que se mexe só 2 px (1 quadradinho) de lá pra cá, no mesmo ângulo */
+      var st = Math.floor(clock * 2) % 2;
+      [0, 1].forEach(function (q) { var r = (8 + q * 5 + ((st + q) % 2)) * CELL * pc, ry = r * 0.3; g.fillStyle = "rgba(225,247,255," + (q ? 0.45 : 0.8) + ")"; for (var an = 0; an < 6.2832; an += 1 / (r / CELL)) { var lx = Math.cos(an) * r, ly = Math.sin(an) * ry, rx2 = mir * (lx * cs - ly * sn), ry2 = lx * sn + ly * cs; g.fillRect(Math.round((cxp + rx2) / CELL) * CELL, Math.round((wl + ry2) / CELL) * CELL, CELL, CELL); } });
       if (moving) for (var q = 1; q <= 4; q++) { var wx = cxp - dir * (dw * 0.35 + q * 5 * CELL * pc), wy = wl + ((q + Math.floor(clock * 2)) % 2) * CELL; g.fillStyle = "rgba(235,250,255," + (0.8 - q * 0.17).toFixed(2) + ")"; g.fillRect(Math.round(wx / CELL) * CELL, Math.round(wy / CELL) * CELL, CELL * 2, CELL); }
-      if (Math.floor(clock * 2.2) % 3 === 0) { g.fillStyle = "#fffce1"; g.fillRect(cxp + dir * Math.round(dw * 0.55 / CELL) * CELL, wl + CELL, CELL, CELL); } /* brilho de 1 pixel, atrás do patinho */
       var ccx = left + dw / 2, ccy = top + dh / 2; g.translate(ccx, ccy); if (dir > 0) g.scale(-1, 1); /* o desenho olha para a esquerda */ if (P.patoR) g.rotate(th); g.translate(-ccx, -ccy);
       g.drawImage(DUCK, left, top, dw, dh);
       g.restore();
+    }
+    function drawDuck(g, cam) { /* patinhos: um na lagoa da cena inicial e outros espalhados pelo rio, sempre longe das folhas */
+      if (P.pato <= 0 || !DUCK.complete || !DUCK.naturalWidth) return;
+      var pc = P.patoT / 100, dw = Math.round(DUCK.naturalWidth * CELL * pc), dh = Math.round(DUCK.naturalHeight * CELL * pc);
+      var key = seed + "|" + P.patoMais; if (key !== duckKey) { duckKey = key; ducks = {}; }
+      if (!ducks.L || clock < ducks.L.last) { ducks.L = newDuck(DWP.map(function (w) { return [SLEFT + w[0] * CELL, STOP + w[1] * CELL]; })); ducks.L.x = ducks.L.wps[0][0]; ducks.L.y = ducks.L.wps[0][1]; }
+      duckStep(ducks.L, dw, true); drawDuckOne(g, cam, ducks.L, dw, dh, pc);
+      if (P.patoMais <= 0) return;
+      for (var bb = Math.max(2, Math.floor(-(cam + H + 80) / BH)); bb <= Math.floor(-(cam - 80) / BH); bb++) {
+        if (rng(bb * 7727 + seed + 3)() * 100 >= P.patoMais) continue;
+        var d = ducks[bb]; if (d === undefined) { var sp = duckSpot(bb, dw); if (sp) { d = newDuck([[sp[0], sp[1]], [Math.min(sp[3], sp[0] + 16 * CELL), sp[1]], [Math.min(sp[3], sp[0] + 16 * CELL), sp[1] + 10], [sp[0], sp[1] + 10]]); d.x = sp[0]; d.y = sp[1]; d.last = clock; d.wait = 1 + (bb % 3); ducks[bb] = d; } else ducks[bb] = d = null; }
+        if (!d) continue; duckStep(d, dw, false); drawDuckOne(g, cam, d, dw, dh, pc);
+      }
     }
     var ARV = api.img("assets/cenario/arvore.png"), TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
     var ARV2 = api.img("assets/cenario/arvore-suave.png"); /* mesma árvore com verde mais calmo; o editor mistura as duas */
@@ -434,7 +453,7 @@ Studio.register({
       INV = !INV; pig.y = 2 * SEAM - pig.y; pig.on = { x: pig.x, y: pig.y, type: "start", st: "idle", t: 0, v: 0, r: 0 }; pig.hq = [];
       cam = pig.y - (INV ? H - sy : sy); fx = []; fly = null; idleT = 0; secFlash = 0;
     }
-    Studio._dbg = { flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y)]; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) {
         if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
