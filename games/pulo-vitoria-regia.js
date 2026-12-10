@@ -275,7 +275,11 @@ Studio.register({
           g.fillStyle = on ? "#FFFFFF" : "rgba(255,255,255,.5)"; g.fillRect(b.x, b.y, b.w, b.h);
           g.fillStyle = on ? "#F6B003" : "rgba(16,37,50,.25)"; var t = on ? 4 : 2; g.fillRect(b.x, b.y, b.w, t); g.fillRect(b.x, b.y + b.h - t, b.w, t); g.fillRect(b.x, b.y, t, b.h); g.fillRect(b.x + b.w - t, b.y, t, b.h);
           var a = (Studio.assets || []).filter(function (x) { return x.id === (sk.k === "verde" ? "sapo-2" : "sapo-2-" + sk.k); })[0], im = a && api.img(a.src);
-          if (im && im.complete && im.naturalWidth) { var sc = on ? 3 : 2.6, dw = Math.round(a.w * sc), dh = Math.round(a.h * sc); g.drawImage(im, Math.round(b.x + b.w / 2 - dw / 2), Math.round(b.y + 54 - dh / 2 - (on ? 3 : 0)), dw, dh); }
+          if (im && im.complete && im.naturalWidth) {
+            var sc = on ? 3 : 2.6, dw = Math.round(a.w * sc), dh = Math.round(a.h * sc), fx0 = Math.round(b.x + b.w / 2 - dw / 2), fy0 = Math.round(b.y + 54 - dh / 2 - (on ? 3 : 0)), scx = b.x + b.w / 2, scy = fy0 + dh - 2, sal = Math.min(2.5, P.sombra / 100 * 2.5);
+            for (var sl = 0; sl < 2; sl++) { var srx = Math.round(dw * (sl ? 0.3 : 0.46)), sry = Math.round(dw * (sl ? 0.07 : 0.11)); g.fillStyle = "rgba(8,36,64," + (sl ? 0.16 : 0.13) * sal + ")"; for (var sdy = -sry; sdy < sry; sdy += 2) { var shw = srx * Math.sqrt(1 - Math.pow((sdy + 1) / sry, 2)); g.fillRect(Math.round((scx - shw) / 2) * 2, Math.round((scy + sdy) / 2) * 2, Math.max(2, Math.round(shw) * 2), 2); } }
+            g.drawImage(im, fx0, fy0, dw, dh);
+          }
           api.textC(g, sk.nome, b.x + b.w / 2, b.y + 100, 1.6, on ? "#102532" : "rgba(16,37,50,.6)");
         });
         if (Math.floor(performance.now() / 500) % 2) api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
