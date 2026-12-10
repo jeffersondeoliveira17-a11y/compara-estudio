@@ -326,7 +326,7 @@ Studio.assets = (Studio.assets || []).concat([
  "nome": "Sapo 14 — Pegando a mosca (boca aberta, versão Gemini)",
  "src": "assets/sapos/sapo-14.svg",
  "w": 23,
- "h": 60,
+ "h": 59,
  "olha": "frente"
 },
 {
