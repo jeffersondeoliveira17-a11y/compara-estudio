@@ -354,6 +354,30 @@ Studio.assets = (Studio.assets || []).concat([
  "olha": "frente"
 },
 {
+ "id": "porquinho-laranja-grid",
+ "nome": "Porquinho laranja — no grid (colorido)",
+ "src": "assets/cenario/porquinho-laranja-grid.svg",
+ "w": 44,
+ "h": 38,
+ "olha": "frente"
+},
+{
+ "id": "porquinho-prata-grid",
+ "nome": "Porquinho prata — no grid (para a moeda)",
+ "src": "assets/cenario/porquinho-prata-grid.svg",
+ "w": 44,
+ "h": 38,
+ "olha": "frente"
+},
+{
+ "id": "moeda-prata-porquinho",
+ "nome": "Moeda de prata com o porquinho",
+ "src": "assets/cenario/moeda-prata-porquinho.svg",
+ "w": 66,
+ "h": 70,
+ "olha": "frente"
+},
+{
  "id": "sapo-14",
  "nome": "Sapo 14 — Pegando a mosca (boca aberta, versão Gemini)",
  "src": "assets/sapos/sapo-14.svg",
