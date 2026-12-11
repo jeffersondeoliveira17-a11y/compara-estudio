@@ -30,6 +30,8 @@ Studio.register({
     { g: "Peixe", k: "peixeT", nome: "Tamanho do peixe (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.5 },
     { g: "Peixe", k: "peixePulo", nome: "Peixes que pulam (% de chance por ciclo)", min: 0, max: 100, step: 5, def: 75 },
     { g: "Peixe", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
+    { g: "Som", k: "somOn", nome: "Sons (0 = mudo · 100 = ligado)", min: 0, max: 100, step: 100, def: 100 },
+    { g: "Som", k: "somVol", nome: "Volume dos sons (%)", min: 0, max: 100, step: 5, def: 70 },
     { g: "Escolha do sapo", k: "molduraT", nome: "Espessura da moldura (px por quadradinho)", min: 1, max: 8, step: 1, def: 4 },
     { g: "Patinho", k: "pato", nome: "Patinho na lagoa (0 = some · 100 = aparece)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 0 },
@@ -198,6 +200,9 @@ Studio.register({
     var btnDown = false, intro = true, VID = null;
     function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v8.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
+    /* sons sintetizados (códigos do https://sfxr.me/): troque o código e o som muda */
+    var SND = { escolher: "34T6Pkv88hHe2BHBBRqgMzJJnj4AqfGdUJC1b8Fj4CE8RfC98hoPq1F9NwrmGW6URbzyP5SXXwbwNCKdc8KipKEvJvBxzcsRmj7BJkzaxQoVit5PParewY5dq", mesmo: "34T6PkrTf6ZmGekfgCW6B4HGBAhSx1iLQziYn2nHYXWRctveTvmRCZ168tiV2UypiCXzzDrUwbib6dHxhNm9AFGbkXFQ9cajiuHn8oXhdn9jd45KgvG6JyhAf", apertar: "11111BFZZ5akhLLth3gSfWiMPAxA4i7sDE2fswQPkZ1rnD9gfkkG953qTqW5Yrr86dvoMxdPHm63N81287fGoF6ZVMZSV4C9BvAdsRVmtkkMLs72mk9wkQXZ", comecar: "11111BFZZ5fDa9GoRLLAsacuvifZLrMiwsF38Jb4L2fYEbNMnGNurZtcckSBTBSTiMJXn5CKhiCAivjxquzkWdVRYRjDE5ztuDoJ3zurxgnDwGfDATHTppVM" }, somVolAtual = -1;
+    function som(nome, v) { var X = window.Studio && Studio.sfx; if (!X || P.somOn <= 0 || !SND[nome]) return; if (somVolAtual !== P.somVol) { somVolAtual = P.somVol; X.vol(P.somVol / 100); } X.play(SND[nome], v == null ? 1 : v); }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var DUCK = api.img("assets/animais/patinho.png");
     var DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
@@ -471,8 +476,8 @@ Studio.register({
     return {
       readyDown: function (sx, sy) {
         if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
-        var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; return true; }
-        for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { skin = SKINS[i].k; applyHud(); try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
+        var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; som("apertar"); return true; }
+        for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { som(skin === SKINS[i].k ? "mesmo" : "escolher"); skin = SKINS[i].k; applyHud(); try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
         return false;
       },
       drawReady: function (g) {
@@ -512,7 +517,7 @@ Studio.register({
         if (BT && BT.complete && BT.naturalWidth) g.drawImage(BT, (btnDown ? 2 : 0) * 62, 0, 62, 29, BB.x, BB.y, BB.w, BB.h); /* botão START parado (2 px por célula, 58 px de altura); afunda ao apertar */
         else api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
       },
-      readyUp: function (sx, sy) { var was = btnDown, bb = btnBox(); btnDown = false; return was && sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8; },
+      readyUp: function (sx, sy) { var was = btnDown, bb = btnBox(); btnDown = false; var ok = was && sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8; if (ok) som("comecar"); return ok; },
       reset: reset,
       onDown: function (sx, sy) {
         if (pig.st !== "idle" || flipFx) return;
