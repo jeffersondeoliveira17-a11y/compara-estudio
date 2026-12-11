@@ -487,8 +487,18 @@ Studio.register({
         api.textC(g, "ESCOLHA SEU SAPO", W / 2, 106, 1.6, "#102532");
         SKINS.forEach(function (sk, i) {
           var b = pickBox(i), on = sk.k === skin;
-          g.fillStyle = on ? "#FFFFFF" : "rgba(255,255,255,.5)"; g.fillRect(b.x, b.y, b.w, b.h);
-          g.fillStyle = on ? "#F6B003" : "rgba(16,37,50,.25)"; var t = on ? 4 : 2; g.fillRect(b.x, b.y, b.w, t); g.fillRect(b.x, b.y + b.h - t, b.w, t); g.fillRect(b.x, b.y, t, b.h); g.fillRect(b.x + b.w - t, b.y, t, b.h);
+          var MOL = on && api.img("assets/selecao/moldura-" + sk.k + ".png");
+          if (MOL && MOL.complete && MOL.naturalWidth) { /* escolhido: cartão cresce 4 px pra cada lado e ganha a moldura em pixel (verde/azul/laranja conforme o sapo) */
+            var gx = b.x - 4, gy = b.y - 4, gw = b.w + 8, gh = b.h + 8, cu = 2, cc = 6, cw = cc * cu, mid = 11;
+            g.fillStyle = "#FFFFFF"; g.fillRect(gx + cw / 2, gy + cw / 2, gw - cw, gh - cw);
+            g.drawImage(MOL, 0, 0, cc, cc, gx, gy, cw, cw); g.drawImage(MOL, 22 - cc, 0, cc, cc, gx + gw - cw, gy, cw, cw);
+            g.drawImage(MOL, 0, 22 - cc, cc, cc, gx, gy + gh - cw, cw, cw); g.drawImage(MOL, 22 - cc, 22 - cc, cc, cc, gx + gw - cw, gy + gh - cw, cw, cw);
+            g.drawImage(MOL, mid, 0, 1, cc, gx + cw, gy, gw - 2 * cw, cw); g.drawImage(MOL, mid, 22 - cc, 1, cc, gx + cw, gy + gh - cw, gw - 2 * cw, cw);
+            g.drawImage(MOL, 0, mid, cc, 1, gx, gy + cw, cw, gh - 2 * cw); g.drawImage(MOL, 22 - cc, mid, cc, 1, gx + gw - cw, gy + cw, cw, gh - 2 * cw);
+          } else {
+            g.fillStyle = on ? "#FFFFFF" : "rgba(255,255,255,.5)"; g.fillRect(b.x, b.y, b.w, b.h);
+            g.fillStyle = on ? "#F6B003" : "rgba(16,37,50,.25)"; var t = on ? 4 : 2; g.fillRect(b.x, b.y, b.w, t); g.fillRect(b.x, b.y + b.h - t, b.w, t); g.fillRect(b.x, b.y, t, b.h); g.fillRect(b.x + b.w - t, b.y, t, b.h);
+          }
           var a = (Studio.assets || []).filter(function (x) { return x.id === (sk.k === "verde" ? "sapo-2" : "sapo-2-" + sk.k); })[0], im = a && api.img(a.src);
           if (im && im.complete && im.naturalWidth) {
             var sc = on ? 3 : 2.6, dw = Math.round(a.w * sc), dh = Math.round(a.h * sc), fx0 = Math.round(b.x + b.w / 2 - dw / 2), fy0 = Math.round(b.y + 54 - dh / 2 - (on ? 3 : 0)), scx = b.x + b.w / 2, scy = fy0 + dh - 2, sal = Math.min(2.5, P.sombra / 100 * 2.5);
