@@ -30,6 +30,7 @@ Studio.register({
     { g: "Peixe", k: "peixeT", nome: "Tamanho do peixe (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.5 },
     { g: "Peixe", k: "peixePulo", nome: "Peixes que pulam (% de chance por ciclo)", min: 0, max: 100, step: 5, def: 75 },
     { g: "Peixe", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
+    { g: "Escolha do sapo", k: "molduraT", nome: "Espessura da moldura (px por quadradinho)", min: 1, max: 8, step: 1, def: 4 },
     { g: "Patinho", k: "pato", nome: "Patinho na lagoa (0 = some · 100 = aparece)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 0 },
     { g: "Patinho", k: "patoSeg", nome: "Água acompanha o giro do patinho (%) · negativo = gira pro outro lado", min: -100, max: 100, step: 25, def: 100 },
@@ -489,7 +490,7 @@ Studio.register({
           var b = pickBox(i), on = sk.k === skin;
           var MOL = on && api.img("assets/selecao/moldura-" + sk.k + ".png");
           if (MOL && MOL.complete && MOL.naturalWidth) { /* escolhido: cartão cresce 4 px pra cada lado e ganha a moldura em pixel (verde/azul/laranja conforme o sapo) */
-            var gx = b.x - 4, gy = b.y - 4, gw = b.w + 8, gh = b.h + 8, cu = 2, cc = 6, cw = cc * cu, mid = 11;
+            var gx = b.x - 4, gy = b.y - 4, gw = b.w + 8, gh = b.h + 8, cu = Math.max(1, Math.round(P.molduraT || 4)), cc = 6, cw = cc * cu, mid = 11;
             g.fillStyle = "#FFFFFF"; g.fillRect(gx + cw / 2, gy + cw / 2, gw - cw, gh - cw);
             g.drawImage(MOL, 0, 0, cc, cc, gx, gy, cw, cw); g.drawImage(MOL, 22 - cc, 0, cc, cc, gx + gw - cw, gy, cw, cw);
             g.drawImage(MOL, 0, 22 - cc, cc, cc, gx, gy + gh - cw, cw, cw); g.drawImage(MOL, 22 - cc, 22 - cc, cc, cc, gx + gw - cw, gy + gh - cw, cw, cw);
