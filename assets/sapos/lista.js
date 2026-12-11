@@ -346,6 +346,14 @@ Studio.assets = (Studio.assets || []).concat([
  "olha": "esq"
 },
 {
+ "id": "moeda-prata",
+ "nome": "Moeda de prata — vazia (para o porquinho)",
+ "src": "assets/cenario/moeda-prata.svg",
+ "w": 66,
+ "h": 70,
+ "olha": "frente"
+},
+{
  "id": "sapo-14",
  "nome": "Sapo 14 — Pegando a mosca (boca aberta, versão Gemini)",
  "src": "assets/sapos/sapo-14.svg",
