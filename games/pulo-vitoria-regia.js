@@ -201,6 +201,7 @@ Studio.register({
     function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v8.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     /* sons sintetizados (códigos do https://sfxr.me/): troque o código e o som muda */
+    function overImg() { return api.img("assets/gameover/game-over-" + (skin === "azul" ? "azul" : skin === "verde" ? "verde" : "laranja") + ".png"); } /* título do game over na cor do sapo */
     var SND = { escolher: "34T6Pkv88hHe2BHBBRqgMzJJnj4AqfGdUJC1b8Fj4CE8RfC98hoPq1F9NwrmGW6URbzyP5SXXwbwNCKdc8KipKEvJvBxzcsRmj7BJkzaxQoVit5PParewY5dq", mesmo: "34T6PkrTf6ZmGekfgCW6B4HGBAhSx1iLQziYn2nHYXWRctveTvmRCZ168tiV2UypiCXzzDrUwbib6dHxhNm9AFGbkXFQ9cajiuHn8oXhdn9jd45KgvG6JyhAf", apertar: "11111BFZZ5akhLLth3gSfWiMPAxA4i7sDE2fswQPkZ1rnD9gfkkG953qTqW5Yrr86dvoMxdPHm63N81287fGoF6ZVMZSV4C9BvAdsRVmtkkMLs72mk9wkQXZ", comecar: "11111BFZZ5fDa9GoRLLAsacuvifZLrMiwsF38Jb4L2fYEbNMnGNurZtcckSBTBSTiMJXn5CKhiCAivjxquzkWdVRYRjDE5ztuDoJ3zurxgnDwGfDATHTppVM" }, somVolAtual = -1;
     function som(nome, v) { var X = window.Studio && Studio.sfx; if (!X || P.somOn <= 0 || !SND[nome]) return; if (somVolAtual !== P.somVol) { somVolAtual = P.somVol; X.vol(P.somVol / 100); } X.play(SND[nome], v == null ? 1 : v); }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
@@ -517,6 +518,7 @@ Studio.register({
         if (BT && BT.complete && BT.naturalWidth) g.drawImage(BT, (btnDown ? 2 : 0) * 62, 0, 62, 29, BB.x, BB.y, BB.w, BB.h); /* botão START parado (2 px por célula, 58 px de altura); afunda ao apertar */
         else api.textC(g, "TOQUE PARA JOGAR", W / 2, 292, 2, "#102532");
       },
+      overImg: overImg,
       readyUp: function (sx, sy) { var was = btnDown, bb = btnBox(); btnDown = false; var ok = was && sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8; if (ok) som("comecar"); return ok; },
       reset: reset,
       onDown: function (sx, sy) {

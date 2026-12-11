@@ -174,7 +174,7 @@
       game.draw(g);
       hud(g, S, W, def);
       if (S.state === "ready") { if (game.drawReady) game.drawReady(g); else overlay(g, W, "TOQUE PARA JOGAR", def.nome); }
-      if (S.state === "over") over(g, W, S);
+      if (S.state === "over") over(g, W, S, game);
       inp.tap = false;
     }
     raf = requestAnimationFrame(frame);
@@ -214,11 +214,15 @@
     else textC(g, nm, W / 2, 120, sc2, "#102532", "#F6B003");
     if (Math.floor(performance.now() / 500) % 2) textC(g, t1, W / 2, 200, 2, "#102532");
   }
-  function over(g, W, S) {
+  function over(g, W, S, game) {
     g.fillStyle = "rgba(13,17,33,.86)"; g.fillRect(0, 0, W, H);
     textC(g, "SCORE " + S.score, W / 2, 40, 3, "#fff");
     textC(g, "RECORDE " + S.best + "  ·  TENTATIVA " + S.tries, W / 2, 80, 2, "#BFD0FF");
-    textC(g, "GAME OVER", W / 2, 130, 5, "#FFE24A", "#2A55E5");
+    var GI = game && game.overImg && game.overImg();
+    if (GI && GI.complete && GI.naturalWidth) { /* título em pixel do jogo (cor muda conforme o sapo): cai com um quique */
+      var sc = Math.max(1, Math.min(4, Math.floor((W - 24) / GI.naturalWidth))), tw = GI.naturalWidth * sc, th = GI.naturalHeight * sc, u = Math.min(1, S.overT / 0.45), yo = u < 1 ? -Math.round((1 - u) * (1 - u) * 90) : Math.round(Math.sin(Math.min(1, (S.overT - 0.45) / 0.5) * Math.PI) * -4);
+      g.drawImage(GI, Math.round((W - tw) / 2), 106 + yo, tw, th);
+    } else textC(g, "GAME OVER", W / 2, 130, 5, "#FFE24A", "#2A55E5");
     if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
   }
 
