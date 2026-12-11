@@ -330,6 +330,22 @@ Studio.assets = (Studio.assets || []).concat([
  "olha": "esq"
 },
 {
+ "id": "pedra-grande-1",
+ "nome": "Pedra grande 1 — com grama",
+ "src": "assets/cenario/pedra-grande-1.svg",
+ "w": 26,
+ "h": 21,
+ "olha": "esq"
+},
+{
+ "id": "pedra-grande-2",
+ "nome": "Pedra grande 2 — com grama",
+ "src": "assets/cenario/pedra-grande-2.svg",
+ "w": 29,
+ "h": 27,
+ "olha": "esq"
+},
+{
  "id": "sapo-14",
  "nome": "Sapo 14 — Pegando a mosca (boca aberta, versão Gemini)",
  "src": "assets/sapos/sapo-14.svg",
