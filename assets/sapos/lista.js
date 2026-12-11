@@ -378,6 +378,14 @@ Studio.assets = (Studio.assets || []).concat([
  "olha": "frente"
 },
 {
+ "id": "porquinho-laranja-hd",
+ "nome": "Porquinho laranja — grade grande (82×67, 31 tons)",
+ "src": "assets/cenario/porquinho-laranja-grid-hd.svg",
+ "w": 82,
+ "h": 67,
+ "olha": "frente"
+},
+{
  "id": "sapo-14",
  "nome": "Sapo 14 — Pegando a mosca (boca aberta, versão Gemini)",
  "src": "assets/sapos/sapo-14.svg",
