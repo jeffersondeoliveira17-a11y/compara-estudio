@@ -322,6 +322,14 @@ Studio.assets = (Studio.assets || []).concat([
  "olha": "esq"
 },
 {
+ "id": "libelula",
+ "nome": "Libélula — voando",
+ "src": "assets/animais/libelula.svg",
+ "w": 63,
+ "h": 51,
+ "olha": "esq"
+},
+{
  "id": "sapo-14",
  "nome": "Sapo 14 — Pegando a mosca (boca aberta, versão Gemini)",
  "src": "assets/sapos/sapo-14.svg",
