@@ -32,7 +32,6 @@ Studio.register({
     { g: "Peixe", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
     { g: "Som", k: "somOn", nome: "Sons (0 = mudo · 100 = ligado)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Som", k: "somVol", nome: "Volume dos sons (%)", min: 0, max: 100, step: 5, def: 70 },
-    { g: "Sapo", k: "molduraJogo", nome: "Moldura do sapo no jogo (0 = sem · 100 = com)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Escolha do sapo", k: "molduraT", nome: "Espessura da moldura (px por quadradinho)", min: 1, max: 8, step: 1, def: 4 },
     { g: "Patinho", k: "pato", nome: "Patinho na lagoa (0 = some · 100 = aparece)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 0 },
@@ -193,21 +192,6 @@ Studio.register({
     try { skin = localStorage.getItem("st_skin_vitoria-regia") || "verde"; } catch (_) {}
     function applyHud() { var G = Studio.games["vitoria-regia"]; if (G && G.hud) G.hud.recorde = skin === "verde" ? "assets/hud-sapo.png" : "assets/hud-sapo-" + skin + ".png"; } /* sapinho do placar na cor escolhida */
     applyHud();
-    var FRC = {}, FRCOL = { verde: ["#FFFFFF", "#417e46", "#08230f"], azul: ["#FFFFFF", "#075680", "#031e3c"], laranja: ["#FFFFFF", "#ff6a1d", "#46100c"] };
-    function frameFor(sp) { /* moldura em volta do sapo: branco por dentro, cor do sapo e escuro por fora, no mesmo quadriculado do desenho (sem ler pixels: funciona abrindo o arquivo direto) */
-      var key = sp.id + "|" + skin, c = FRC[key]; if (c !== undefined) return c;
-      if (!(sp.img.complete && sp.img.naturalWidth)) return null;
-      var w = sp.w, h = sp.h, N = 3, W2 = w + 2 * N, H2 = h + 2 * N, cols = FRCOL[skin] || FRCOL.verde;
-      function cv() { var e = document.createElement("canvas"); e.width = W2; e.height = H2; var q = e.getContext("2d"); q.imageSmoothingEnabled = false; return [e, q]; }
-      var out = cv(), r, dx, dy;
-      for (r = N; r >= 1; r--) {
-        var t = cv();
-        for (dy = -r; dy <= r; dy++) for (dx = -r; dx <= r; dx++) if (Math.abs(dx) + Math.abs(dy) <= r) t[1].drawImage(sp.img, N + dx, N + dy, w, h);
-        t[1].globalCompositeOperation = "source-in"; t[1].fillStyle = cols[r - 1]; t[1].fillRect(0, 0, W2, H2);
-        out[1].drawImage(t[0], 0, 0);
-      }
-      return (FRC[key] = { img: out[0], N: N });
-    }
     function skinSprite(sp, k) { /* mesmo desenho do slot, na cor escolhida (verde = original) */
       if (!sp || k === "verde") return sp;
       var key = sp.id + "-" + k, c = SKC[key];
@@ -767,11 +751,8 @@ Studio.register({
           }
           else {
             var fdir = pig.st === "jump" ? pig.face : 0, flip = (sp.olha === "esq" && fdir > 0) || (sp.olha === "dir" && fdir < 0);
-            var FR = P.molduraJogo > 0 && frameFor(sp), fcw = sw / sp.w, fch = sh / sp.h, ox0 = flip ? Math.round(-sw / 2) : Math.round(px_ - sw / 2), oy0 = py + 4 - sh - lift + bob;
-            if (flip) { g.save(); g.translate(px_, 0); g.scale(-1, 1); }
-            if (FR) { var sm0 = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(FR.img, ox0 - FR.N * fcw, oy0 - FR.N * fch, FR.img.width * fcw, FR.img.height * fch); g.imageSmoothingEnabled = sm0; }
-            g.drawImage(sp.img, ox0, oy0, sw, sh);
-            if (flip) g.restore();
+            if (flip) { g.save(); g.translate(px_, 0); g.scale(-1, 1); g.drawImage(sp.img, Math.round(-sw / 2), py + 4 - sh - lift + bob, sw, sh); g.restore(); }
+            else g.drawImage(sp.img, Math.round(px_ - sw / 2), py + 4 - sh - lift + bob, sw, sh);
           }
         } else api.rect(g, px_ - 16, py - 30 - lift, 32, 30, "#3FA85C");
         if (INV) g.restore();
