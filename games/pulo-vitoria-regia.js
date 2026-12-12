@@ -37,6 +37,7 @@ Studio.register({
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 0 },
     { g: "Patinho", k: "patoSeg", nome: "Água acompanha o giro do patinho (%) · negativo = gira pro outro lado", min: -100, max: 100, step: 25, def: 100 },
     { g: "Patinho", k: "patoRA", nome: "Girar só a água (graus, soma ao anterior)", min: -180, max: 180, step: 5, def: 0 },
+    { g: "Título", k: "tituloTr", nome: "Transição do título: 1 zoom · 2 queda com quique · 3 pixelada · 4 varredura · 5 flash neon · 6 blocos", min: 1, max: 6, step: 1, def: 2 },
     { g: "Patinho", k: "patoFixo", nome: "Posição: 0 = parado no ponto X/Y abaixo · 100 = vai e volta na faixa sem folhas (direita da ilha)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Patinho", k: "patoX", nome: "Ponto X do patinho parado (quadradinhos da cena)", min: 40, max: 200, step: 1, def: 100 },
     { g: "Patinho", k: "patoY", nome: "Ponto Y do patinho parado (quadradinhos da cena)", min: 60, max: 170, step: 1, def: 112 },
@@ -254,11 +255,37 @@ Studio.register({
       for (var a = -3; a <= 3; a += 3) for (var b = -3; b <= 3; b += 3) if (a || b) o.drawImage(D, a, b);
       o.drawImage(D, 0, 3); o.drawImage(T, 0, 0); return O;
     }
+    var TMP = null;
+    function titleArt(g, p, e) { /* o título entra de um jeito escolhido no editor (P.tituloTr) */
+      var th = 270, ty = 18, mode = Math.round(P.tituloTr || 2), asp = TIT.naturalWidth / TIT.naturalHeight, ww = th * asp, x = W / 2 - ww / 2;
+      g.save(); g.imageSmoothingEnabled = true;
+      if (mode === 2) { /* cai do alto e quica */
+        var b = p < 1 ? (function (u) { var n1 = 7.5625, d1 = 2.75; if (u < 1 / d1) return n1 * u * u; if (u < 2 / d1) return n1 * (u -= 1.5 / d1) * u + 0.75; if (u < 2.5 / d1) return n1 * (u -= 2.25 / d1) * u + 0.9375; return n1 * (u -= 2.625 / d1) * u + 0.984375; })(p) : 1;
+        g.globalAlpha = Math.min(1, p * 5); g.drawImage(TIT, x, ty - (1 - b) * (ty + th + 20), ww, th);
+      } else if (mode === 3) { /* pixelada: começa em blocos grandes e vai afinando até ficar nítida */
+        var bs = Math.max(1, Math.round(28 * (1 - e))), sw = Math.max(1, Math.round(ww / bs)), sh = Math.max(1, Math.round(th / bs));
+        if (!TMP) TMP = document.createElement("canvas"); TMP.width = sw; TMP.height = sh; var tc = TMP.getContext("2d"); tc.clearRect(0, 0, sw, sh); tc.imageSmoothingEnabled = true; tc.drawImage(TIT, 0, 0, sw, sh);
+        g.globalAlpha = Math.min(1, p * 3); g.imageSmoothingEnabled = bs <= 1; g.drawImage(TMP, x, ty, ww, th);
+      } else if (mode === 4) { /* varredura da esquerda pra direita com uma faixa de luz na frente */
+        var cw = ww * e; g.beginPath(); g.rect(x, ty, cw, th); g.clip(); g.drawImage(TIT, x, ty, ww, th); g.restore(); g.save();
+        if (p < 1) { var gr = g.createLinearGradient(x + cw - 26, 0, x + cw + 4, 0); gr.addColorStop(0, "rgba(160,255,200,0)"); gr.addColorStop(1, "rgba(220,255,235,.85)"); g.fillStyle = gr; g.fillRect(x + cw - 26, ty, 30, th); }
+      } else if (mode === 5) { /* flash branco e o título "estoura" (passa do tamanho e assenta) */
+        var u = Math.min(1, p / 0.7), c1 = 1.70158, c3 = c1 + 1, bk = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2), sc = 0.4 + 0.6 * bk, hh = th * sc, w2 = ww * sc;
+        g.globalAlpha = Math.min(1, p * 6); g.drawImage(TIT, W / 2 - w2 / 2, ty + th / 2 - hh / 2, w2, hh); g.restore(); g.save();
+        if (p < 0.4) { g.fillStyle = "rgba(255,255,255," + (0.85 * (1 - p / 0.4)).toFixed(3) + ")"; g.fillRect(0, 0, W, H); }
+      } else if (mode === 6) { /* aparece em quadradinhos, em ordem embaralhada */
+        var B = 12, nx = Math.ceil(ww / B), ny = Math.ceil(th / B), iw = TIT.naturalWidth / ww * B, ih = TIT.naturalHeight / th * B;
+        for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { var hv = (((i * 73856093) ^ (j * 19349663)) >>> 0) % 1000 / 1000; if (hv < e * 1.15) g.drawImage(TIT, i * iw, j * ih, iw, ih, x + i * B, ty + j * B, B, B); }
+      } else { /* 1: aparece crescendo de leve */
+        var s1 = 1.18 - 0.18 * e, h1 = th * s1, w1 = h1 * asp; g.globalAlpha = e; g.drawImage(TIT, W / 2 - w1 / 2, ty + th / 2 - h1 / 2, w1, h1);
+      }
+      g.restore();
+    }
     function drawTitulo(g, now) {
-      var p = tp >= 1 ? Math.min(1, (now - tT0()) / 900) : 0, e = 1 - Math.pow(1 - p, 3), t = now / 1000;
+      var p = tp >= 1 ? Math.min(1, (now - tT0()) / TDUR) : 0, e = 1 - Math.pow(1 - p, 3), t = now / 1000;
       if (p > 0) {
         g.fillStyle = "rgba(2,10,36," + (0.62 * e).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
-        if (TIT.complete && TIT.naturalWidth) { var th = 290, sc = 1.18 - 0.18 * e, hh = th * sc, ww = hh * TIT.naturalWidth / TIT.naturalHeight; g.save(); g.globalAlpha = e; g.imageSmoothingEnabled = true; g.drawImage(TIT, W / 2 - ww / 2, 8 + th / 2 - hh / 2, ww, hh); g.restore(); }
+        if (TIT.complete && TIT.naturalWidth) titleArt(g, p, e);
         if (!SIGN) SIGN = buildSign(); var sc2 = 1.0475, w2 = SIGN.width / 3 * sc2; g.save(); g.globalAlpha = 0.95 * e; g.imageSmoothingEnabled = false; g.drawImage(SIGN, Math.round(195.5 - w2 / 2), 356, w2, SIGN.height / 3 * sc2); g.restore();
       }
       var blink = Math.floor(t * 2.4) % 2 === 0, YT = 309;
@@ -267,7 +294,7 @@ Studio.register({
       else if (tp === 2 && blink) { g.save(); g.shadowColor = "#3dffb0"; g.shadowBlur = 8; api.textC(g, "PRESS START", W / 2, YT + 3, 2, "#3dffb0"); g.restore(); }
       if (tp === 3) { var f = Math.min(1, (now - tT) / 350); g.fillStyle = "rgba(255,248,232," + f.toFixed(3) + ")"; g.fillRect(0, 0, W, H); if (f >= 1) { intro = false; tp = 0; } }
     }
-    var tT1 = 0; function tT0() { return tT1; }
+    var TDUR = 1100, tT1 = 0; function tT0() { return tT1; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     /* sons sintetizados (códigos do https://sfxr.me/): troque o código e o som muda */
     function overImg() { return api.img("assets/gameover/game-over-" + (skin === "azul" ? "azul" : skin === "verde" ? "verde" : "laranja") + ".png"); } /* título do game over na cor do sapo */
@@ -536,7 +563,7 @@ Studio.register({
     Studio._dbg = { reseed: function () { reset(); }, duckPadsDbg: function (y, dw) { return duckPads({ y: y }, dw || 0); }, lagoonInfo: function () { return JSON.stringify({ SLEFT: SLEFT, STOP: STOP, CELL: CELL, W: W, H: H, ROWH: ROWH, BH: BH, SBOT: SBOT, SEAM: SEAM }); }, duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) {
-        if (intro) { var n0 = performance.now(); if (tp === 0) { tp = 1; tT = tT1 = n0; } else if (tp === 1 && n0 - tT1 > 900) { tp = 1.5; tT = n0; som("escolher"); } else if (tp === 2) { tp = 3; tT = n0; som("comecar"); } return true; } /* abertura: toque pula pro título · INSERT COIN · PRESS START · escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
+        if (intro) { var n0 = performance.now(); if (tp === 0) { tp = 1; tT = tT1 = n0; } else if (tp === 1 && n0 - tT1 > TDUR) { tp = 1.5; tT = n0; som("escolher"); } else if (tp === 2) { tp = 3; tT = n0; som("comecar"); } return true; } /* abertura: toque pula pro título · INSERT COIN · PRESS START · escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
         var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; som("apertar"); return true; }
         for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { som(skin === SKINS[i].k ? "mesmo" : "escolher"); skin = SKINS[i].k; applyHud(); try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
         return false;
