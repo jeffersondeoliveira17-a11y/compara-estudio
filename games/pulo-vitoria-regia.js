@@ -10,6 +10,7 @@ Studio.register({
     { g: "Sapo", k: "sapoPulandoNormal", nome: "Tamanho do sapo pulando, fase normal (%)", min: 20, max: 250, step: 5, def: 100 },
     { g: "Sapo", k: "sapoPulandoInv", nome: "Tamanho do sapo pulando, fase invertida (%)", min: 20, max: 250, step: 5, def: 100 },
     { g: "Sapo", k: "sapoSalvoNormal", nome: "Tamanho do sapo na pedra salva, fase normal (%)", min: 20, max: 250, step: 5, def: 80 },
+    { g: "Sapo", k: "sapoIlhaY", nome: "Altura do sapo na ilha segura (px pra cima)", min: 0, max: 30, step: 1, def: 8 },
     { g: "Sapo", k: "sapoSalvoInv", nome: "Tamanho do sapo na pedra salva, fase invertida (%)", min: 20, max: 250, step: 5, def: 80 },
     { g: "Sapo", k: "sapoCaindoNormal", nome: "Tamanho do sapo afundando, fase normal (%)", min: 20, max: 250, step: 5, def: 100 },
     { g: "Sapo", k: "sapoCaindoInv", nome: "Tamanho do sapo afundando, fase invertida (%)", min: 20, max: 150, step: 5, def: 60 },
@@ -730,6 +731,7 @@ Studio.register({
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
         /* sapo: pixels inteiros, sem esticar */
         var px_ = Math.round(pig.x), py = Math.round(INV ? H - (pig.y - cam) : pig.y - cam), lift = 0, K = P.sapo / 100;
+        if (pig.st === "idle" && pig.on && pig.on.type === "stone") py -= Math.round(P.sapoIlhaY || 0); /* na ilha segura o sapo fica mais alto */
         if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); } /* o sapo fica em pé mesmo na fase invertida */
         var sp0 = api.slot("parado"); var kind = pig.st === "jump" ? "pulando" : pig.st === "fall" ? "caindo" : (pop > 0 && pig.on && pig.on.type === "stone" ? "salvo" : "parado");
         var sp = api.slot(kind) || api.slot("parado"); if (INV) { var spi = (kind === "caindo" && api.slot("invertidaCaindo")) || (kind === "salvo" && api.slot("invertidaSalva")) || (kind === "pulando" && api.slot("invertidaPulo")) || api.slot("invertida"); if (spi) sp = spi; } /* fase invertida: sapo de frente */
