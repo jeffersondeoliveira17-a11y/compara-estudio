@@ -55,6 +55,7 @@ Studio.register({
     { g: "Folhas", mais: 1, k: "dica", nome: "Dica visual da falsa", min: 0, max: 100, step: 5, def: 60 },
     { g: "Árvore (cenário)", k: "arvX", nome: "Posição horizontal (centro, px)", min: -200, max: 600, step: 2, def: 328 },
     { g: "Árvore (cenário)", k: "arvY", nome: "Posição vertical (topo, px)", min: -200, max: 600, step: 2, def: 150 },
+    { g: "Árvore (cenário)", k: "arvAnim", nome: "Árvore: 0 = desenho antigo · 100 = árvore animada nova", min: 0, max: 100, step: 100, def: 100 },
     { g: "Árvore (cenário)", k: "arvSat", nome: "Intensidade do verde (0 = calmo · 100 = vibrante)", min: 0, max: 100, step: 5, def: 40 },
     { g: "Árvore (cenário)", k: "arvT", nome: "Tamanho (px por quadradinho)", min: 0.5, max: 8, step: 0.1, def: 2.6 },
     { g: "Tronco", k: "troncoX", nome: "Posição horizontal (centro, px)", min: -100, max: 500, step: 2, def: 68 },
@@ -359,6 +360,7 @@ Studio.register({
       }
     }
     var ARV = api.img("assets/cenario/arvore.png"), TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
+    var ARVA = api.img("assets/cenario/arvore-animada.png"), ARVA_N = 8; /* árvore animada (8 quadros de 58x92), só a árvore, sem a ilha */
     var ARV2 = api.img("assets/cenario/arvore-suave.png"); /* mesma árvore com verde mais calmo; o editor mistura as duas */
     var fishB = {};
     function fishOf(bb) { /* peixe da faixa bb (mesmo rio = mesmos peixes) */
@@ -450,7 +452,8 @@ Studio.register({
     var SECRET = false, secN = 0, secFlash = 0; /* segredo: mosquinha + 5 pulinhos simples para baixo liberam o sentido contrário */
     function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return INV ? P.arvY - H * 0.6 + 3 * T : P.arvY - H * 0.6 + ah - 3 * T; } /* na fase invertida a árvore fica em pé na caixa espelhada: o pé dela está do outro lado */ /* y do mundo onde a árvore "pisa" */
     function drawTree(g, cam) {
-      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (ay2 < H && ay2 + ah2 > 0) { if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ay2 = H - (ay2 + ah2); } g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; if (INV) g.restore(); } }
+      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (P.arvAnim >= 50 && ARVA.complete && ARVA.naturalWidth) { var fw = ARVA.naturalWidth / ARVA_N, fh = ARVA.naturalHeight, bw = Math.round(fw * P.arvT), bh = Math.round(fh * P.arvT), by = ay2 + ah2 - bh, fr = Math.floor(clock / 0.12) % ARVA_N; if (by < H && by + bh > 0) { g.save(); if (INV) { g.translate(0, H); g.scale(1, -1); by = H - (by + bh); } g.imageSmoothingEnabled = false; g.drawImage(ARVA, fr * fw, 0, fw, fh, Math.round(P.arvX - bw / 2), by, bw, bh); g.restore(); } return; }
+      if (ay2 < H && ay2 + ah2 > 0) { if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ay2 = H - (ay2 + ah2); } g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; if (INV) g.restore(); } }
     }
     function walkable(x, y) { /* só a grama, longe da água; abaixo da linha de espelho a grama é toda livre (segredo) */
       if (ARV.complete && ARV.naturalWidth) { var tb = treeBase(), tw3 = ARV.naturalWidth * P.arvT * 0.14; if (Math.abs(x - P.arvX) < tw3 && (INV ? (y > tb - 6 && y < tb + 14 * P.arvT) : (y > tb - 14 * P.arvT && y < tb + 6))) return false; } /* tronco da árvore: não dá para pisar */
