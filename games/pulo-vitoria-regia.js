@@ -37,7 +37,7 @@ Studio.register({
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 0 },
     { g: "Patinho", k: "patoSeg", nome: "Água acompanha o giro do patinho (%) · negativo = gira pro outro lado", min: -100, max: 100, step: 25, def: 100 },
     { g: "Patinho", k: "patoRA", nome: "Girar só a água (graus, soma ao anterior)", min: -180, max: 180, step: 5, def: 0 },
-    { g: "Patinho", k: "patoFixo", nome: "Posição: 0 = parado no ponto X/Y abaixo · 100 = passeia pela lagoa", min: 0, max: 100, step: 100, def: 100 },
+    { g: "Patinho", k: "patoFixo", nome: "Posição: 0 = parado no ponto X/Y abaixo · 100 = vai e volta na faixa sem folhas (direita da ilha)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Patinho", k: "patoX", nome: "Ponto X do patinho parado (quadradinhos da cena)", min: 40, max: 200, step: 1, def: 100 },
     { g: "Patinho", k: "patoY", nome: "Ponto Y do patinho parado (quadradinhos da cena)", min: 60, max: 170, step: 1, def: 112 },
     { g: "Patinho", k: "patoMais", nome: "Outros patinhos pelo rio (% das faixas)", min: 0, max: 100, step: 5, def: 25 },
@@ -206,7 +206,7 @@ Studio.register({
     function som(nome, v) { var X = window.Studio && Studio.sfx; if (!X || P.somOn <= 0 || !SND[nome]) return; if (somVolAtual !== P.somVol) { somVolAtual = P.somVol; X.vol(P.somVol / 100); } X.play(SND[nome], v == null ? 1 : v); }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
     var DUCK = api.img("assets/animais/patinho.png");
-    var DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
+    var LANE = [[362, -282], [312, -282]] /* faixa de água onde nenhuma folha passa: direita da ilha; vai até o fim e volta */, DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
     function newDuck(wp) { return { x: 0, y: 0, vx: 0, wp: 0, wait: 2, dir: -1, last: -1, mv: false, wps: wp, ok: false }; }
     function duckPads(d, dw) { var near = padsNear(d.y - 150, d.y + 150), out = []; near.forEach(function (q) { if (q.st === "gone" || q.dp === 0) return; var spr = q.type === "fake" ? FAKES[q.v] : PADS[q.v]; out.push({ x: q.x, y: q.y, r: (spr && spr.width ? spr.width * SC * P.folha / 100 / 2 : 34) + dw * 0.5 + 10 }); }); return out; }
     function duckStep(d, dw, lagoon) { /* o patinho passeia devagar e se afasta das folhas */
@@ -214,15 +214,6 @@ Studio.register({
       if (dt < 0 || dt > 0.25) dt = 0;
       if (lagoon && P.patoFixo < 50) { d.x = SLEFT + P.patoX * CELL; d.y = STOP + P.patoY * CELL; d.mv = false; return; }
       if (dt <= 0) return;
-      if (lagoon) { /* na lagoa: escolhe sempre o ponto de água mais livre de folhas e vai pra lá devagar */
-        d.tt = (d.tt || 0) - dt;
-        if (d.tt <= 0 || !d.tg) {
-          d.tt = 1.2; var lp = duckPads(d, dw), clr = function (x, y) { var m = 1e9; lp.forEach(function (q) { var e = Math.sqrt((x - q.x) * (x - q.x) + (y - q.y) * (y - q.y)) - q.r; if (e < m) m = e; }); return m; }, bst = null, bc = -1e9;
-          for (var gx = 84; gx <= 134; gx += 5) for (var gy = 100; gy <= 124; gy += 4) { var wx = SLEFT + gx * CELL, wy = STOP + gy * CELL; if (!waterAt(wx - dw * 0.4, wy) || !waterAt(wx + dw * 0.4, wy) || !waterAt(wx, wy + 6)) continue; var cc = clr(wx, wy) - Math.sqrt((wx - d.x) * (wx - d.x) + (wy - d.y) * (wy - d.y)) * 0.05; if (cc > bc) { bc = cc; bst = [wx, wy]; } }
-          if (bst && (!d.tg || clr(d.tg[0], d.tg[1]) < 10) && (!d.tg || bc > clr(d.tg[0], d.tg[1]) + 12)) d.tg = bst; else if (bst && !d.tg) d.tg = bst;
-        }
-        if (d.tg) d.wps = [d.tg];
-      }
       var sp = Math.max(0.2, P.patoV) * CELL, tw = d.wps[d.wp], tx = tw[0], ty = tw[1], dx = tx - d.x, dy = ty - d.y, dd = Math.sqrt(dx * dx + dy * dy), vx = 0, vy = 0;
       if (d.wait > 0) d.wait -= dt; else if (dd < 2) { d.wp = (d.wp + 1) % d.wps.length; d.wait = 2.5; } else { vx = dx / dd * sp; vy = dy / dd * sp; }
       var bx = 0, by = 0;
@@ -262,7 +253,7 @@ Studio.register({
       if (P.pato <= 0 || !DUCK.complete || !DUCK.naturalWidth) return;
       var pc = P.patoT / 100, dw = Math.round(DUCK.naturalWidth * CELL * pc), dh = Math.round(DUCK.naturalHeight * CELL * pc);
       var key = seed + "|" + P.patoMais; if (key !== duckKey) { duckKey = key; ducks = {}; }
-      if (!ducks.L || clock < ducks.L.last) { ducks.L = newDuck(DWP.map(function (w) { return [SLEFT + w[0] * CELL, STOP + w[1] * CELL]; })); ducks.L.x = ducks.L.wps[0][0]; ducks.L.y = ducks.L.wps[0][1]; }
+      if (!ducks.L || clock < ducks.L.last) { ducks.L = newDuck(LANE.map(function (w) { return [w[0], w[1]]; })); ducks.L.x = ducks.L.wps[0][0]; ducks.L.y = ducks.L.wps[0][1]; }
       duckStep(ducks.L, dw, true); drawDuckOne(g, cam, ducks.L, dw, dh, pc);
       if (P.patoMais <= 0) return;
       for (var bb = Math.max(2, Math.floor(-(cam + H + 80) / BH)); bb <= Math.floor(-(cam - 80) / BH); bb++) {
@@ -473,7 +464,7 @@ Studio.register({
       INV = !INV; pig.y = 2 * SEAM - pig.y; pig.on = { x: pig.x, y: pig.y, type: "start", st: "idle", t: 0, v: 0, r: 0 }; pig.hq = [];
       cam = pig.y - (INV ? H - sy : sy); fx = []; fly = null; idleT = 0; secFlash = 0;
     }
-    Studio._dbg = { duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { reseed: function () { reset(); }, duckPadsDbg: function (y, dw) { return duckPads({ y: y }, dw || 0); }, lagoonInfo: function () { return JSON.stringify({ SLEFT: SLEFT, STOP: STOP, CELL: CELL, W: W, H: H, ROWH: ROWH, BH: BH, SBOT: SBOT, SEAM: SEAM }); }, duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) {
         if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
