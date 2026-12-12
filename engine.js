@@ -123,7 +123,7 @@
     var api = {
       W: W, H: H, g: g, P: P, input: inp, state: S, img: img, text: text, textC: textC, textW: textW, rect: rect, rnd: rnd, hit: hit, coin: coin,
       addScore: function (n) { S.score += n; if (S.score > S.best) { S.best = S.score; try { localStorage.setItem("st_best_" + id, S.best); } catch (_) {} } },
-      gameOver: function () { if (S.state === "play") { S.state = "over"; S.overT = 0; S.tries++; try { localStorage.setItem("st_tent_" + id, S.tries); } catch (_) {} } },
+      gameOver: function () { if (S.state === "play") { S.state = "over"; S.overT = 0; S.tries++; S.newRec = S.prevBest > 0 && S.score > S.prevBest; S.hs = false; try { localStorage.setItem("st_tent_" + id, S.tries); } catch (_) {} } },
     };
     var sv = {}; try { sv = JSON.parse(localStorage.getItem("st_s_" + id) || "{}"); } catch (_) {}
     var SL = {}; (def.slots || []).forEach(function (s) { var aid = sv[s.k] || s.def, as = (Studio.assets || []).filter(function (a) { return a.id === aid; })[0]; SL[s.k] = as ? { img: img(as.src), w: as.w, h: as.h, id: aid, olha: as.olha } : null; });
@@ -152,29 +152,29 @@
       return c;
     };
     var game = def.create(api);
-    function reset() { S.score = 0; S.t = 0; S.state = "play"; if (game.reset) game.reset(); }
+    function reset() { S.score = 0; S.t = 0; S.state = "play"; S.prevBest = S.best; S.newRec = false; S.hs = false; if (game.reset) game.reset(); }
     function pos(e) { var r = cv.getBoundingClientRect(), k = W / (r.width || W); inp.x = (e.clientX - r.left) * k; inp.y = (e.clientY - r.top) * k; }
     cv.addEventListener("pointerdown", function (e) {
       pos(e); inp.down = true; inp.tap = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-      if (S.state === "ready") { if (!(game.readyDown && game.readyDown(inp.x, inp.y))) reset(); } else if (S.state === "over" && S.overT > 0.6) reset();
+      if (S.state === "ready") { if (!(game.readyDown && game.readyDown(inp.x, inp.y))) reset(); } else if (S.state === "over" && S.overT > 0.6) { if (S.newRec && !S.hs) { S.hs = true; S.hsT = 0; } else if (S.newRec && S.hs) { if (hsTap(S, W, inp.x, inp.y)) reset(); } else reset(); }
       else if (S.state === "play" && game.onDown) game.onDown(inp.x, inp.y);
     });
     cv.addEventListener("pointermove", pos);
     cv.addEventListener("pointerup", function (ev) { pos(ev); inp.down = false; if (S.state === "ready" && game.readyUp) { if (game.readyUp(inp.x, inp.y)) reset(); } if (game.onUp) game.onUp(); });
-    function kd(e) { inp.keys[e.key] = true; if (S.state !== "play" && (e.key === " " || e.key === "Enter")) { if (S.state === "ready" || S.overT > 0.6) reset(); } }
+    function kd(e) { inp.keys[e.key] = true; if (S.state !== "play" && (e.key === " " || e.key === "Enter")) { if (S.state === "ready") reset(); else if (S.overT > 0.6) { if (S.newRec && !S.hs) { S.hs = true; S.hsT = 0; } else reset(); } } }
     function ku(e) { inp.keys[e.key] = false; }
     window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
     var last = performance.now(), raf = 0, dead = false;
     function frame(now) {
       if (dead) return; raf = requestAnimationFrame(frame);
       var dt = Math.min(0.05, (now - last) / 1000) * (P.__vel || 1) * (window.Studio.timeScale || 1); last = now;
-      if (S.state === "play" && !window.Studio.paused) { S.t += dt; game.update(dt); } else if (S.state === "over") S.overT += dt;
+      if (S.state === "play" && !window.Studio.paused) { S.t += dt; game.update(dt); } else if (S.state === "over") { S.overT += dt; S.hsT = (S.hsT || 0) + dt; }
       /* fundo + jogo */
       g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
       game.draw(g);
       hud(g, S, W, def);
       if (S.state === "ready") { if (game.drawReady) game.drawReady(g); else overlay(g, W, "TOQUE PARA JOGAR", def.nome); }
-      if (S.state === "over") over(g, W, S, game);
+      if (S.state === "over") { if (S.newRec && S.hs) highScore(g, W, S); else over(g, W, S, game); }
       inp.tap = false;
     }
     raf = requestAnimationFrame(frame);
@@ -220,10 +220,47 @@
     textC(g, "RECORDE " + S.best + "  ·  TENTATIVA " + S.tries, W / 2, 80, 2, "#BFD0FF");
     var GI = game && game.overImg && game.overImg();
     if (GI && GI.complete && GI.naturalWidth) { /* título em pixel do jogo (cor muda conforme o sapo): cai com um quique */
-      var sc = Math.max(1, Math.min(4, Math.floor((W - 24) / GI.naturalWidth))), tw = GI.naturalWidth * sc, th = GI.naturalHeight * sc, u = Math.min(1, S.overT / 0.45), yo = u < 1 ? -Math.round((1 - u) * (1 - u) * 90) : Math.round(Math.sin(Math.min(1, (S.overT - 0.45) / 0.5) * Math.PI) * -4);
-      var tw2 = tw - 20, th2 = Math.round(th * tw2 / tw); g.imageSmoothingEnabled = false; g.drawImage(GI, Math.round((W - tw2) / 2), 106 + Math.round((th - th2) / 2) + yo, tw2, th2); /* 20 px menor que antes */
+      var sc = 3 /* 3x exato: cada quadradinho do título = 3 px */, tw = GI.naturalWidth * sc, th = GI.naturalHeight * sc, u = Math.min(1, S.overT / 0.45), yo = u < 1 ? -Math.round((1 - u) * (1 - u) * 90) : Math.round(Math.sin(Math.min(1, (S.overT - 0.45) / 0.5) * Math.PI) * -4);
+      g.imageSmoothingEnabled = false; g.drawImage(GI, Math.round((W - tw) / 2), 106 + Math.round((126 - th) / 2) + yo, tw, th);
     } else textC(g, "GAME OVER", W / 2, 130, 5, "#FFE24A", "#2A55E5");
-    if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
+    if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, S.newRec ? "NOVO RECORDE! TOQUE" : "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, S.newRec ? "#FFE600" : "#FFE24A");
+  }
+
+
+  /* ===== HIGH SCORE (estilo arcade, igual ao do jogo das moedas): aparece quando a pessoa bate o próprio recorde ===== */
+  var HS_RIV = ["PAU", "MAR", "RUI", "LUC", "DUD"], HS_F = [1.9, 1.5, 1.2, 0.85, 0.6], HS_L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  function hsName() { var n = ""; try { n = (localStorage.getItem("cf_name") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3); } catch (_) {} while (n.length < 3) n += "A"; return n; }
+  function hsRows(S) { /* 5 linhas: rivais + eu, em ordem de pontos */
+    var all = HS_RIV.map(function (n, i) { return { n: n, s: Math.max(S.score + 1 + i, Math.round(S.score * HS_F[i])) }; });
+    all[3].s = Math.max(1, Math.min(all[3].s, S.score - 1)); all[4].s = Math.max(1, Math.min(all[4].s, all[3].s - 1));
+    all.push({ n: hsName(), s: S.score, me: true });
+    all.sort(function (a, b) { return b.s - a.s || (a.me ? -1 : 1); });
+    return all.slice(0, 5);
+  }
+  function hsGeo(W) { return { x0: Math.round(W / 2 - 150), rowY: 114, rowH: 30, colRank: 14, colScore: 100, colName: 200, ltW: 22, btn: { x: Math.round(W / 2 - 100), y: 304, w: 200, h: 36 } }; }
+  function hsTap(S, W, x, y) { /* toque num rótulo do nome troca a letra; toque no botão de baixo joga de novo */
+    var G = hsGeo(W), rows = hsRows(S), me = -1; rows.forEach(function (r, i) { if (r.me) me = i; });
+    if (y >= G.btn.y - 6 && y <= G.btn.y + G.btn.h + 6 && x >= G.btn.x - 6 && x <= G.btn.x + G.btn.w + 6) return true;
+    if (me >= 0) { var ry = G.rowY + me * G.rowH; if (y >= ry - 4 && y <= ry + G.rowH) { var k = Math.floor((x - (G.x0 + G.colName)) / (G.ltW + 4)); if (k >= 0 && k < 3) { var n = hsName().split(""); var i = HS_L.indexOf(n[k]); n[k] = HS_L[(i + 1) % HS_L.length]; try { localStorage.setItem("cf_name", n.join("")); } catch (_) {} } } }
+    return false;
+  }
+  function highScore(g, W, S) {
+    var G = hsGeo(W), t = performance.now() / 1000, blink = Math.floor(t * 2.4) % 2 === 0;
+    g.fillStyle = "#04050c"; g.fillRect(0, 0, W, H); g.fillStyle = "rgba(255,255,255,.035)"; for (var y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+    if (blink) { g.save(); g.shadowColor = "#FFE600"; g.shadowBlur = 8; textC(g, "NOVO RECORDE!", W / 2, 14, 3, "#FFE600"); g.restore(); }
+    var cr = img("assets/coroa.svg"), sc = String(S.score), sw = textW(sc, 4), cw = cr.complete && cr.naturalWidth ? Math.round(28 * cr.naturalWidth / cr.naturalHeight) : 28;
+    var tx = Math.round((W - (cw + 10 + sw)) / 2); if (cr.complete && cr.naturalWidth) g.drawImage(cr, tx, 44, cw, 28); text(g, sc, tx + cw + 10, 44, 4, "#FFFFFF");
+    textC(g, "HIGH SCORE", W / 2, 78, 2, "#35E0FF");
+    var hy = G.rowY - 16; text(g, "RANK", G.x0 + G.colRank, hy, 1.6, "#FF5FA8"); text(g, "SCORE", G.x0 + G.colScore, hy, 1.6, "#FF5FA8"); text(g, "NAME", G.x0 + G.colName, hy, 1.6, "#FF5FA8");
+    var rows = hsRows(S), ord = ["1ST", "2ND", "3RD", "4TH", "5TH"];
+    rows.forEach(function (r, i) {
+      var y = G.rowY + i * G.rowH, col = r.me ? "#FFE600" : i < 3 ? "#35E0FF" : "#FFFFFF";
+      if (r.me) { g.fillStyle = "rgba(255,230,0,.14)"; g.fillRect(G.x0 + 4, y - 5, 292, G.rowH - 4); g.fillStyle = "#FFE600"; g.fillRect(G.x0 + 4, y - 5, 292, 2); g.fillRect(G.x0 + 4, y + G.rowH - 11, 292, 2); }
+      text(g, ord[i], G.x0 + G.colRank, y + 2, 2, col); text(g, String(r.s), G.x0 + G.colScore, y + 2, 2, col);
+      for (var k = 0; k < 3; k++) { var lx = G.x0 + G.colName + k * (G.ltW + 4); if (r.me) { g.fillStyle = "rgba(255,230,0,.25)"; g.fillRect(lx - 2, y - 2, G.ltW, 20); } text(g, r.n[k], lx + 2, y + 2, 2, col); }
+    });
+    textC(g, "TOQUE NAS LETRAS PARA TROCAR O NOME", W / 2, 276, 1.2, "#9aa3c7");
+    var b = G.btn; g.fillStyle = "#FFE24A"; g.fillRect(b.x, b.y, b.w, b.h); g.fillStyle = "#8a6a00"; g.fillRect(b.x, b.y + b.h - 4, b.w, 4); textC(g, "JOGAR DE NOVO", W / 2, b.y + 11, 2, "#102532");
   }
 
   window.Studio = { res: res, setOv: setOv, hasOv: function (k) { return !!OV[k]; }, timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
