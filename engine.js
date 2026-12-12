@@ -221,7 +221,7 @@
     var GI = game && game.overImg && game.overImg();
     if (GI && GI.complete && GI.naturalWidth) { /* título em pixel do jogo (cor muda conforme o sapo): cai com um quique */
       var sc = Math.max(1, Math.min(4, Math.floor((W - 24) / GI.naturalWidth))), tw = GI.naturalWidth * sc, th = GI.naturalHeight * sc, u = Math.min(1, S.overT / 0.45), yo = u < 1 ? -Math.round((1 - u) * (1 - u) * 90) : Math.round(Math.sin(Math.min(1, (S.overT - 0.45) / 0.5) * Math.PI) * -4);
-      g.drawImage(GI, Math.round((W - tw) / 2), 106 + yo, tw, th);
+      var tw2 = tw - 20, th2 = Math.round(th * tw2 / tw); g.imageSmoothingEnabled = false; g.drawImage(GI, Math.round((W - tw2) / 2), 106 + Math.round((th - th2) / 2) + yo, tw2, th2); /* 20 px menor que antes */
     } else textC(g, "GAME OVER", W / 2, 130, 5, "#FFE24A", "#2A55E5");
     if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, "#FFE24A");
   }
