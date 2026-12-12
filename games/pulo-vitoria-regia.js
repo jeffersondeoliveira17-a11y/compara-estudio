@@ -199,6 +199,75 @@ Studio.register({
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false, intro = true, VID = null;
     function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v8.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
+    /* ===== TELA DE TÍTULO (depois da abertura): título + INSERT COIN → PRESS START + (c) 2026 COMPARA, igual à abertura do cofrinho ===== */
+    var TIT = api.img("assets/abertura/titulo-pulo-do-sapo.png"), COINS = api.img("assets/abertura/moeda-giro.png"), tp = 0, tT = 0, introT0 = 0, SIGN = null;
+    function buildSign() { /* assinatura "© 2026 COMPARA" em pixel: mesmo desenho e mesmas medidas da abertura do cofrinho */
+      var AF = {
+    A: ["..###..", ".##.##.", "##...##", "##...##", "#######", "##...##", "##...##"],
+    B: ["######.", "##...##", "##...##", "######.", "##...##", "##...##", "######."],
+    C: ["..####.", ".##..##", "##.....", "##.....", "##.....", ".##..##", "..####."],
+    D: ["#####..", "##..##.", "##...##", "##...##", "##...##", "##..##.", "#####.."],
+    E: ["#######", "##.....", "##.....", "######.", "##.....", "##.....", "#######"],
+    F: ["#######", "##.....", "##.....", "######.", "##.....", "##.....", "##....."],
+    G: ["..#####", ".##....", "##.....", "##..###", "##...##", ".##..##", "..#####"],
+    H: ["##...##", "##...##", "##...##", "#######", "##...##", "##...##", "##...##"],
+    I: ["#######", "..###..", "..###..", "..###..", "..###..", "..###..", "#######"],
+    J: [".....##", ".....##", ".....##", ".....##", "##...##", "##...##", ".#####."],
+    K: ["##...##", "##..##.", "##.##..", "####...", "#####..", "##.###.", "##..###"],
+    L: ["##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "#######"],
+    M: ["##...##", "###.###", "#######", "#######", "##.#.##", "##...##", "##...##"],
+    N: ["##...##", "###..##", "####.##", "#######", "##.####", "##..###", "##...##"],
+    O: [".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."],
+    P: ["######.", "##...##", "##...##", "##...##", "######.", "##.....", "##....."],
+    Q: [".#####.", "##...##", "##...##", "##...##", "##.####", "##..##.", ".####.#"],
+    R: ["######.", "##...##", "##...##", "##..###", "#####..", "##.###.", "##..###"],
+    S: [".####..", "##..##.", "##.....", ".#####.", ".....##", "##...##", ".#####."],
+    T: ["#######", "..###..", "..###..", "..###..", "..###..", "..###..", "..###.."],
+    U: ["##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."],
+    V: ["##...##", "##...##", "##...##", "###.###", ".#####.", "..###..", "...#..."],
+    W: ["##...##", "##...##", "##...##", "##.#.##", "#######", "###.###", "##...##"],
+    X: ["##...##", "###.###", ".#####.", "..###..", ".#####.", "###.###", "##...##"],
+    Y: ["##...##", "##...##", "##...##", ".#####.", "..###..", "..###..", "..###.."],
+    Z: ["#######", "....###", "...###.", "..###..", ".###...", "###....", "#######"],
+    "?": [".#####.", "##...##", ".....##", "...###.", "..##...", ".......", "..##..."],
+    "!": ["..###..", "..###..", "..###..", "..###..", "..###..", ".......", "..###.."],
+    ">": ["#......", "###....", "#####..", "#######", "#####..", "###....", "#......"],
+    0: [".#####.", "##..###", "##.####", "###.###", "####.##", "###..##", ".#####."],
+    1: ["..###..", ".####..", "..###..", "..###..", "..###..", "..###..", "#######"],
+    2: [".#####.", "##...##", ".....##", "...###.", "..###..", ".###...", "#######"],
+    3: ["######.", ".....##", ".....##", "..####.", ".....##", ".....##", "######."],
+    4: ["##...##", "##...##", "##...##", "#######", ".....##", ".....##", ".....##"],
+    5: ["#######", "##.....", "######.", ".....##", ".....##", "##...##", ".#####."],
+    6: [".#####.", "##.....", "######.", "##...##", "##...##", "##...##", ".#####."],
+    7: ["#######", ".....##", "....##.", "...##..", "..##...", "..##...", "..##..."],
+    8: [".#####.", "##...##", "##...##", ".#####.", "##...##", "##...##", ".#####."],
+    9: [".#####.", "##...##", "##...##", ".######", ".....##", ".....##", ".#####."],
+  };
+      var UY = 3, UC = 3, GAPC = 4, PAD = 6, CP = ["..#####..", ".#.....#.", "#..###..#", "#.#.....#", "#.#.....#", "#.#.....#", "#..###..#", ".#.....#.", "..#####.."];
+      function glyphs(c, t, x0, cw, ch, ex, y0, gap) { var x = x0; for (var i = 0; i < t.length; i++) { var gl = AF[t[i]]; if (gl) for (var r = 0; r < 7; r++) for (var k = 0; k < 7; k++) if (gl[r][k] === "#") c.fillRect(x + k * cw, y0 + r * ch, cw + ex, ch); x += 8 * cw + (gap || 0); } return x; }
+      var Ht = 9 * UY + 2, Wt = 9 * UY + UY * 3 + 4 * 8 * UY + UY * 9 + 7 * (8 * 4 + GAPC), T = document.createElement("canvas");
+      T.width = Wt + PAD * 2; T.height = Ht + PAD * 2; var c = T.getContext("2d"); c.fillStyle = "#fff"; var cy = PAD + Ht / 2;
+      for (var r = 0; r < 9; r++) for (var k = 0; k < 9; k++) if (CP[r][k] === "#") c.fillRect(PAD + k * UY, Math.round(cy - 4.5 * UY) + r * UY, UY, UY);
+      var x = PAD + 9 * UY + UY * 3; x = glyphs(c, "2026", x, UY, UY, 0, Math.round(cy - 3.5 * UY)); x += UY * 9; glyphs(c, "COMPARA", x, 4, UC, 1, Math.round(cy - 3.5 * UC), GAPC);
+      var D = document.createElement("canvas"); D.width = T.width; D.height = T.height; var d = D.getContext("2d"); d.drawImage(T, 0, 0); d.globalCompositeOperation = "source-in"; d.fillStyle = "#020a24"; d.fillRect(0, 0, D.width, D.height);
+      var O = document.createElement("canvas"); O.width = T.width; O.height = T.height; var o = O.getContext("2d");
+      for (var a = -3; a <= 3; a += 3) for (var b = -3; b <= 3; b += 3) if (a || b) o.drawImage(D, a, b);
+      o.drawImage(D, 0, 3); o.drawImage(T, 0, 0); return O;
+    }
+    function drawTitulo(g, now) {
+      var p = tp >= 1 ? Math.min(1, (now - tT0()) / 900) : 0, e = 1 - Math.pow(1 - p, 3), t = now / 1000;
+      if (p > 0) {
+        g.fillStyle = "rgba(2,10,36," + (0.62 * e).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
+        if (TIT.complete && TIT.naturalWidth) { var th = 290, sc = 1.18 - 0.18 * e, hh = th * sc, ww = hh * TIT.naturalWidth / TIT.naturalHeight; g.save(); g.globalAlpha = e; g.imageSmoothingEnabled = true; g.drawImage(TIT, W / 2 - ww / 2, 8 + th / 2 - hh / 2, ww, hh); g.restore(); }
+        if (!SIGN) SIGN = buildSign(); var sc2 = 1.0475, w2 = SIGN.width / 3 * sc2; g.save(); g.globalAlpha = 0.95 * e; g.imageSmoothingEnabled = false; g.drawImage(SIGN, Math.round(195.5 - w2 / 2), 356, w2, SIGN.height / 3 * sc2); g.restore();
+      }
+      var blink = Math.floor(t * 2.4) % 2 === 0, YT = 309;
+      if (tp === 1 && p >= 1) { var tw = api.textW("INSERT COIN", 1.6), cx = Math.round((W - tw) / 2) - 22; g.save(); g.imageSmoothingEnabled = false; if (COINS.complete) g.drawImage(COINS, (Math.floor(t * 10) % 7) * 12, 0, 12, 16, cx, YT, 15, 20); if (blink) { g.shadowColor = "#ffd54a"; g.shadowBlur = 7; api.text(g, "INSERT COIN", cx + 22, YT + 5, 1.6, "#ffd54a"); } g.restore(); }
+      else if (tp === 1.5) { var q = Math.min(1, (now - tT) / 700), s2 = 1 - q * 0.35, yc = YT - 72 + q * 80; g.save(); g.imageSmoothingEnabled = false; if (COINS.complete) g.drawImage(COINS, (Math.floor(t * 14) % 7) * 12, 0, 12, 16, 195 - 18 * s2, yc - 24 * s2, 36 * s2, 48 * s2); g.restore(); if (q >= 1) { tp = 2; tT = now; } }
+      else if (tp === 2 && blink) { g.save(); g.shadowColor = "#3dffb0"; g.shadowBlur = 8; api.textC(g, "PRESS START", W / 2, YT + 3, 2, "#3dffb0"); g.restore(); }
+      if (tp === 3) { var f = Math.min(1, (now - tT) / 350); g.fillStyle = "rgba(255,248,232," + f.toFixed(3) + ")"; g.fillRect(0, 0, W, H); if (f >= 1) { intro = false; tp = 0; } }
+    }
+    var tT1 = 0; function tT0() { return tT1; }
     function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
     /* sons sintetizados (códigos do https://sfxr.me/): troque o código e o som muda */
     function overImg() { return api.img("assets/gameover/game-over-" + (skin === "azul" ? "azul" : skin === "verde" ? "verde" : "laranja") + ".png"); } /* título do game over na cor do sapo */
@@ -467,7 +536,7 @@ Studio.register({
     Studio._dbg = { reseed: function () { reset(); }, duckPadsDbg: function (y, dw) { return duckPads({ y: y }, dw || 0); }, lagoonInfo: function () { return JSON.stringify({ SLEFT: SLEFT, STOP: STOP, CELL: CELL, W: W, H: H, ROWH: ROWH, BH: BH, SBOT: SBOT, SEAM: SEAM }); }, duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       readyDown: function (sx, sy) {
-        if (intro) { intro = false; return true; } /* abertura da lagoa: um toque leva à escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
+        if (intro) { var n0 = performance.now(); if (tp === 0) { tp = 1; tT = tT1 = n0; } else if (tp === 1 && n0 - tT1 > 900) { tp = 1.5; tT = n0; som("escolher"); } else if (tp === 2) { tp = 3; tT = n0; som("comecar"); } return true; } /* abertura: toque pula pro título · INSERT COIN · PRESS START · escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
         var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; som("apertar"); return true; }
         for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { som(skin === SKINS[i].k ? "mesmo" : "escolher"); skin = SKINS[i].k; applyHud(); try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
         return false;
@@ -476,8 +545,8 @@ Studio.register({
         if (intro) {
           var V = vid(); g.imageSmoothingEnabled = false;
           if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } g.drawImage(V, 0, 150, 400, 388, 0, 0, W, H); } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
-          api.textC(g, "PULO DO", W / 2, 22, 3, "#FFF8E8", "#102532"); api.textC(g, "SAPO", W / 2, 52, 6, "#F6B003", "#102532");
-          if (Math.floor(performance.now() / 500) % 2 === 0) api.textC(g, "TOQUE PARA COMECAR", W / 2, H - 28, 1.6, "#FFF8E8", "#102532");
+          var nw = performance.now(); if (!introT0) introT0 = nw; if (tp === 0 && nw - introT0 > 3200) { tp = 1; tT = tT1 = nw; } /* depois de ~3 s de lagoa o título entra sozinho */
+          drawTitulo(g, nw);
           return;
         }
         g.fillStyle = "rgba(255,248,232,.82)"; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
