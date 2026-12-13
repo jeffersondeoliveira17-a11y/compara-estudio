@@ -110,10 +110,10 @@
   function decSave(id) { try { localStorage.setItem("st_dec_" + id, JSON.stringify(DECS[id] || [])); return true; } catch (_) { return false; } }
   function decImg(src) { var k = (window.Studio && window.Studio.decRes && window.Studio.decRes(src)) || res(src); if (!k) return null; if (!IMGS[k]) { var i = new Image(); i.src = k; IMGS[k] = i; } return IMGS[k]; }
   function decSize(d, im) { var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1; return { w: d.w, h: Math.max(1, Math.round(d.w * nh / nw)) }; }
-  function decDraw(g, id, W, off) {
+  function decDraw(g, id, W, off, mode, footY) { /* mode "back": só as que ficam atrás do sapo (base acima dos pés dele) · "front": as outras · sem mode: todas */
     var L = decGet(id); if (!L.length) return;
     g.imageSmoothingEnabled = false; off = off || 0;
-    L.forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); });
+    L.forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2, behind = footY != null && base <= footY; if ((mode === "back") !== behind) return; } g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); });
   }
   function decOff(game) { return game && game.scrollY ? game.scrollY() : 0; }
   function decOn(game, S) { return S.state !== "ready" && !(game && game.decHide && game.decHide()); }
@@ -165,6 +165,8 @@
       if (im.complete && im.naturalWidth) run(); else im.addEventListener("load", run);
       return c;
     };
+    var decFootY = null; /* pés do sapo na tela: imagens colocadas cuja base fica acima dele passam por trás */
+    api.decBack = function (footY) { decFootY = footY; if (decOn(game, S)) decDraw(cv.getContext("2d"), id, W, decOff(game), "back", footY); };
     var game = def.create(api);
     function reset() { S.score = 0; S.t = 0; S.state = "play"; S.prevBest = S.best; S.newRec = false; S.hs = false; if (game.reset) game.reset(); }
     function pos(e) { var r = cv.getBoundingClientRect(), k = W / (r.width || W); inp.x = (e.clientX - r.left) * k; inp.y = (e.clientY - r.top) * k; }
@@ -186,7 +188,7 @@
       /* fundo + jogo */
       g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
       game.draw(g);
-      if (decOn(game, S)) decDraw(g, id, W, decOff(game));
+      if (decOn(game, S)) decDraw(g, id, W, decOff(game), game.decFoot ? "front" : null, decFootY);
       hud(g, S, W, def);
       if (S.state === "ready") { if (game.drawReady) game.drawReady(g); else overlay(g, W, "TOQUE PARA JOGAR", def.nome);  }
       if (S.state === "over") { if (S.newRec && S.hs) highScore(g, W, S); else over(g, W, S, game); }
