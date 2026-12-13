@@ -74,6 +74,8 @@ Studio.register({
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
+  /* imagens fixas na tela (posição vinda do estúdio: x em fração da largura, y em px, w = largura em px) */
+  decoracao: [{ src: "plantas2-vetorizadas/planta2_06.svg", nome: "Planta 2 · 06", fx: 0.572, y: 196, w: 64 }],
   biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/botao-start.png", nome: "Botão START (48 quadros)" }, { src: "assets/sapos/cores/sapo-5-azul.png", nome: "Sapo azul de costas" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }],
   slots: [
     { k: "parado", nome: "Parado", info: "Sapo parado numa folha, enquanto a tela sobe.", def: "sapo-5" },
