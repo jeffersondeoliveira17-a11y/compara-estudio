@@ -30,7 +30,17 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .tb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .live{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px}.live span{color:var(--mid);font-size:9px;letter-spacing:.12em;text-transform:uppercase;align-self:center}.live b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
 .wing textarea{width:100%;min-height:84px;resize:vertical;border:1px solid #d8d1c0;border-radius:10px;background:#fff;padding:7px 9px;font:inherit;font-size:11px;color:var(--ink)}
-.lib{max-height:230px;overflow:auto;padding-right:2px;display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.lib{max-height:440px;display:block;overflow:auto}
+.lsearch{width:100%;border:1px solid #d8d1c0;border-radius:10px;background:#fff;padding:7px 10px;font:inherit;font-size:11px;margin-bottom:8px;color:var(--ink)}
+.lf{margin:0 0 4px}
+.lf>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:10px;font-size:11px;font-weight:600;color:var(--ink);background:rgba(16,37,50,.05);user-select:none}
+.lf>summary::-webkit-details-marker{display:none}
+.lf>summary::before{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;margin:0 2px 0 1px}
+.lf[open]>summary::before{transform:rotate(45deg)}
+.lf>summary b{margin-left:auto;font-weight:500;font-size:9px;color:var(--mid)}
+.lf .lf{margin-left:10px;margin-top:4px}
+.lf .lf>summary{font-weight:500;background:rgba(16,37,50,.03)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;padding:7px 2px 4px}
 .lib button{padding:4px;border-radius:10px;border-color:#d8d1c0;background:#fff;height:42px;display:flex;align-items:center;justify-content:center}
 .lib img{max-width:100%;max-height:100%;image-rendering:pixelated}
 .lib button[draggable=true]{cursor:grab}
@@ -133,7 +143,7 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 <button class="tb" id="tShot" title="Salvar uma imagem da tela do jogo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Captura</span></button>
 <button class="tb" id="tGrid" title="Mostrar a grade de pixels"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16M8 4v16M16 4v16M4 8h16M4 16h16"/></svg><span>Grade</span></button>
 <button class="tb" id="tFull" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tela cheia</span></button>
-</div></div><div class="wb"><h5>Biblioteca do jogo</h5><div class="lib" id="lib"></div><div class="lname" id="lname">Toque numa imagem para trocar.</div><div class="lacts"><button id="lAdd" disabled>Colocar no jogo</button><button id="lUp">+ Subir SVG/PNG</button><button id="lRep" disabled>Substituir</button><button id="lRes" disabled>Restaurar</button><button id="lCp" disabled>Copiar caminho</button><button id="lOther">Outros jogos</button></div><div class="lhint">Duplo clique abre a imagem grande. Arraste para a tela do celular ou use “Colocar no jogo” e toque onde quer.</div><input type="file" id="lFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" style="display:none"></div><div class="wb"><h5>Na tela do jogo</h5><div class="lacts"><button id="dEdit">Mover na tela</button><button id="dClr" disabled>Limpar tudo</button></div><div class="dlist" id="dlist"></div><div class="dctl" id="dctl" style="display:none"><span>Tamanho</span><input type="range" id="dSz" min="8" max="400" step="1"><b id="dSzv">64</b><span>Posição</span><b id="dPos" style="grid-column:2/4;font-weight:500">—</b></div><div class="lacts" style="margin-top:8px"><button id="dDel" disabled>Remover</button><button id="dCp" disabled>Copiar posições</button></div></div></aside><div class="mid" id="mid"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
+</div></div><div class="wb"><h5>Biblioteca do jogo</h5><input class="lsearch" id="lsearch" type="search" placeholder="Buscar imagem (ex.: planta, nuvem, sapo)"><div class="lib" id="lib"></div><div class="lname" id="lname">Toque numa imagem para trocar.</div><div class="lacts"><button id="lAdd" disabled>Colocar no jogo</button><button id="lUp">+ Subir SVG/PNG</button><button id="lRep" disabled>Substituir</button><button id="lRes" disabled>Restaurar</button><button id="lCp" disabled>Copiar caminho</button><button id="lOther">Outros jogos</button></div><div class="lhint">Duplo clique abre a imagem grande. Arraste para a tela do celular ou use “Colocar no jogo” e toque onde quer.</div><input type="file" id="lFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" style="display:none"></div><div class="wb"><h5>Na tela do jogo</h5><div class="lacts"><button id="dEdit">Mover na tela</button><button id="dClr" disabled>Limpar tudo</button></div><div class="dlist" id="dlist"></div><div class="dctl" id="dctl" style="display:none"><span>Tamanho</span><input type="range" id="dSz" min="8" max="400" step="1"><b id="dSzv">64</b><span>Posição</span><b id="dPos" style="grid-column:2/4;font-weight:500">—</b></div><div class="lacts" style="margin-top:8px"><button id="dDel" disabled>Remover</button><button id="dCp" disabled>Copiar posições</button></div></div></aside><div class="mid" id="mid"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
 <div class="screen" id="screen"><div class="sbar" id="sbar"><span>9:41</span><span>●●● ▮</span></div>
 <div id="stage"></div>
 <div class="rest" id="rest"><em>Resto da página</em><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:84%"></i><i style="width:40%"></i></div></div></div></div></div><aside class="wing" id="wr"><div class="wb"><h5>Ao vivo</h5><div class="live"><span>Estado</span><b id="lvS">—</b><span>Pontos</span><b id="lvP">0</b><span>Recorde</span><b id="lvB">0</b><span>Tentativa</span><b id="lvT">1</b><span>Quadros/s</span><b id="lvF">—</b><span>Área do jogo</span><b id="lvA">—</b><span>Celular</span><b id="lvZ">—</b></div></div><div class="wb"><h5>Anotações</h5><textarea id="nota" placeholder="Ideias, o que mudar, o que pedir depois…"></textarea></div><div class="wb"><h5>Estados do personagem</h5><div class="states" id="sl"></div></div><div class="wb"><h5>Imagens</h5><div class="gal" id="gal"></div></div><div class="wb"><h5>Paleta de cores <button class="sub" id="palRes">restaurar</button></h5><div class="pal" id="pal"></div></div></aside></div><div class="side">
@@ -148,6 +158,7 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 <script src="engine.js"></script>
 <script src="sfx.js"></script>
 <script src="assets/sapos/lista.js"></script>
+<script src="biblioteca-lista.js"></script>
 <script src="games/modelo.js"></script>
 <script src="games/pega-moedas.js"></script>
 <script src="games/pulo-vitoria-regia.js"></script>
@@ -252,7 +263,7 @@ function say(t){toast.textContent=t;toast.classList.add("on");clearTimeout(say.t
 $("tPause").onclick=function(){Studio.paused=!Studio.paused;this.classList.toggle("on",Studio.paused);this.querySelector("span").textContent=Studio.paused?"Continuar":"Pausar"};
 var slows=[1,.5,.25],si=0;$("tSlow").onclick=function(){si=(si+1)%slows.length;Studio.timeScale=slows[si];this.classList.toggle("on",si>0);this.querySelector("span").textContent="Lento "+(slows[si]===1?"1":slows[si])+"×"};
 $("tRs").onclick=function(){Studio.paused=false;$("tPause").classList.remove("on");$("tPause").querySelector("span").textContent="Pausar";play()};
-$("tShot").onclick=function(){var c=Studio.canvas();if(!c)return;c.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="compara-"+cur()+".png";a.click();say("Imagem salva")})};
+$("tShot").onclick=function(){var c=Studio.canvas();if(!c)return;try{c.toBlob(function(b){if(!b){say("Não deu para salvar a imagem");return}var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="compara-"+cur()+".png";a.click();say("Imagem salva")})}catch(e){say("O navegador bloqueou a captura de arquivos locais. Abra por servidor local.")}};
 $("tGrid").onclick=function(){this.classList.toggle("on",st.classList.toggle("grid"))};
 $("tFull").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
 var frames=0,t0=performance.now();(function f(){frames++;requestAnimationFrame(f)})();
@@ -262,20 +273,50 @@ var nota=$("nota");function loadNota(){nota.value=localStorage.getItem("st_nota_
 var LIB=[["coroa.svg","Coroa"],["estrela.png","Estrela"],["coracao-asas.svg","Coração com asas"],["hud-folha.png","Folha"],["hud-sapo.png","Rosto do sapo"],["folhas-vitoria-regia.png","Folhas (todas)"],["isla-1.png","Ilha"],["nuvem-pixel-1.svg","Nuvem 1"],["nuvem-pixel-2.svg","Nuvem 2"],["nuvem-pixel-3.svg","Nuvem 3"],["nuvem-pixel-4.svg","Nuvem 4"],["lua-noite.svg","Lua"],["gato.svg","Gato"],["bigorna.svg","Bigorna"],["porco-azul.png","Porco azul"],["porco-laranja.png","Porco laranja"],["cidade-noite.svg","Cidade à noite"]];
 var libSel=null,showOther=false;
 function upList(){try{return JSON.parse(localStorage.getItem("st_up_"+cur())||"[]")}catch(_){return[]}}
-function libItems(){var d=Studio.games[cur()],o=[];
- (d.biblioteca||[]).forEach(function(b){o.push({src:b.src,nome:b.nome,sprite:b.sprite,g:"Arte do jogo"})});
- Studio.assets.forEach(function(a){o.push({src:a.src,nome:a.nome.replace(/ — .*/,""),g:"Sapos"})});
- upList().forEach(function(u,i){o.push({src:"up:"+i,nome:u.nome,data:u.data,up:i,g:"Seus arquivos"})});
- if(showOther)LIB.forEach(function(a){o.push({src:"assets/"+a[0],nome:a[1],g:"Outros jogos"})});
+var OPEN={};try{OPEN=JSON.parse(localStorage.getItem("st_libopen")||"{}")}catch(_){}
+function saveOpen(){try{localStorage.setItem("st_libopen",JSON.stringify(OPEN))}catch(_){}}
+var ORDERCAT=["Personagens","Plantas","Cenário","Itens e moedas","Interface","Seus arquivos","Outros jogos"];
+function libItems(){var d=Studio.games[cur()],o=[],seen={};
+ function put(it){if(it.src&&seen[it.src])return;seen[it.src]=1;o.push(it)}
+ (d.biblioteca||[]).forEach(function(b){put({src:b.src,nome:b.nome,sprite:b.sprite,cat:"Outros"})});
+ Studio.assets.forEach(function(a){put({src:a.src,nome:a.nome.replace(/ — .*/,""),cat:"Personagens/Sapos"})});
+ var man={};(Studio.manifest||[]).forEach(function(m){man[m.src]=m});
+ o.forEach(function(it){var m=man[it.src];if(m){it.cat=m.cat;it.nome=it.nome||m.nome}});
+ (Studio.manifest||[]).forEach(function(m){if(!seen[m.src]){var sp=/^sprite:/.test(m.src);put({src:m.src,nome:m.nome,cat:m.cat,sprite:sp?m.src.slice(7):undefined})}});
+ upList().forEach(function(u,i){put({src:"up:"+i,nome:u.nome,data:u.data,up:i,cat:"Seus arquivos"})});
+ if(showOther)LIB.forEach(function(a){put({src:"assets/"+a[0],nome:a[1],cat:"Outros jogos"})});
  return o}
 function thumb(it){if(it.data)return it.data;if(it.sprite){if(Studio.hasOv(it.src))return Studio.res(it.src);var c=Studio._sprites&&Studio._sprites[it.sprite];return c&&c.toDataURL?c.toDataURL():""}return Studio.res(it.src)}
-function libUI(){var items=libItems(),box=$("lib"),last="";box.innerHTML="";
- items.forEach(function(it){if(it.g!==last){last=it.g;var h=document.createElement("div");h.className="lhead";h.textContent=last;box.appendChild(h)}
-  var b=document.createElement("button");b.title=it.nome+" — "+(it.sprite?"gerada no código":it.src);b.className=(libSel&&libSel.src===it.src?"sel ":"")+(Studio.hasOv(it.src)?"ov":"");
-  b.innerHTML='<img src="'+thumb(it)+'" alt="'+it.nome+'" draggable="false">';b.draggable=true;b.ondragstart=function(e){dragIt=it;libSel=it;try{e.dataTransfer.setData("text/plain",it.src);e.dataTransfer.effectAllowed="copy";var im=b.querySelector("img");if(im)e.dataTransfer.setDragImage(im,im.width/2,im.height/2)}catch(_){}};b.ondragend=function(){dragIt=null;st.classList.remove("dropok")};b.onclick=function(){libSel=it;libUI()};b.ondblclick=function(){openLbx(it)};box.appendChild(b)});
- var it=libSel&&items.filter(function(x){return x.src===libSel.src})[0];libSel=it||null;
+function catRank(c){var t=c.split("/")[0],i=ORDERCAT.indexOf(t);return i<0?99:i}
+function libUI(){var items=libItems(),box=$("lib"),q=($("lsearch").value||"").trim().toLowerCase();
+ box.innerHTML="";
+ if(q)items=items.filter(function(it){return (it.nome+" "+it.cat).toLowerCase().indexOf(q)>=0});
+ /* monta a árvore de pastas */
+ var root={k:{},items:[]};
+ items.forEach(function(it){var n=root;it.cat.split("/").forEach(function(p){n=n.k[p]||(n.k[p]={k:{},items:[]})});n.items.push(it)});
+ function count(n){var c=n.items.length;Object.keys(n.k).forEach(function(k){c+=count(n.k[k])});return c}
+ function build(n,path,host){
+  var keys=Object.keys(n.k);if(!path)keys.sort(function(a,b){return catRank(a)-catRank(b)||a.localeCompare(b)});else keys.sort(function(a,b){return a.localeCompare(b,"pt",{numeric:true})});
+  keys.forEach(function(k){var np=path?path+"/"+k:k,sub=n.k[k],det=document.createElement("details");det.className="lf";det.open=q?true:!!OPEN[np];
+   var sm=document.createElement("summary");sm.innerHTML="<span>"+k+"</span><b>"+count(sub)+"</b>";det.appendChild(sm);
+   det.addEventListener("toggle",function(){if(q)return;if(det.open)OPEN[np]=1;else delete OPEN[np];saveOpen()});
+   build(sub,np,det);host.appendChild(det)});
+  if(n.items.length){var g=document.createElement("div");g.className="lgrid";
+   n.items.forEach(function(it){var b=document.createElement("button");b.title=it.nome+" — "+(it.sprite?"gerada no código":it.src);b.className=(libSel&&libSel.src===it.src?"sel ":"")+(Studio.hasOv(it.src)?"ov":"");
+    b.innerHTML='<img src="'+thumb(it)+'" alt="'+it.nome+'" draggable="false">';
+    b.querySelector("img").onerror=function(){b.remove();clearTimeout(recount.t);recount.t=setTimeout(recount,80)};
+    b.draggable=true;b.ondragstart=function(e){dragIt=it;libSel=it;try{e.dataTransfer.setData("text/plain",it.src);e.dataTransfer.effectAllowed="copy";var im=b.querySelector("img");if(im)e.dataTransfer.setDragImage(im,im.width/2,im.height/2)}catch(_){}};
+    b.ondragend=function(){dragIt=null;st.classList.remove("dropok")};
+    b.onclick=function(){libSel=it;[].forEach.call(box.querySelectorAll("button.sel"),function(x){x.classList.remove("sel")});b.classList.add("sel");libInfo()};
+    b.ondblclick=function(){openLbx(it)};g.appendChild(b)});host.appendChild(g)}}
+ build(root,"",box);
+ if(!items.length)box.innerHTML='<div class="mute">Nada encontrado.</div>';
+ libInfo()}
+function recount(){[].forEach.call(document.querySelectorAll("#lib details.lf"),function(d){var n=d.querySelectorAll("button").length,sm=d.querySelector("summary b");if(sm)sm.textContent=n;d.style.display=n?"":"none"})}
+function libInfo(){var it=libSel;
  $("lname").textContent=it?it.nome+(Studio.hasOv(it.src)?" · trocada por arquivo seu":it.up!=null?" · arquivo seu":""):"Clique numa imagem; duplo clique para ampliar.";
  $("lAdd").disabled=!it;$("lRep").disabled=!it||it.up!=null;$("lRes").disabled=!it||!Studio.hasOv(it.src);$("lCp").disabled=!it||!!it.sprite||it.up!=null}
+$("lsearch").oninput=function(){libUI()};
 function readFile(f,cb){if(!f)return;var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(f)}
 var lFile=$("lFile"),lMode="";
 $("lUp").onclick=function(){lMode="up";lFile.value="";lFile.click()};
