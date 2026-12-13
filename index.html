@@ -255,7 +255,7 @@ dev.onchange=function(){saveUI();layout();play()};
 $("rot").onclick=function(){land=!land;saveUI();layout();play()};
 $("rs").onclick=play;
 $("df").onclick=function(){localStorage.removeItem("st_p_"+cur());localStorage.removeItem("st_s_"+cur());panel();play()};
-$("cp").onclick=function(){var t=JSON.stringify({ajustes:vals(),imagens:slotVals()});(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){prompt("Copie:",t)})};
+$("cp").onclick=function(){var t=JSON.stringify({ajustes:vals(),imagens:slotVals(),decoracao:Studio.dec(cur()).map(function(d){return{imagem:d.src,x_pct:Math.round(d.fx*1000)/10,y_px:d.y,largura_px:d.w}})});(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){prompt("Copie:",t)})};
 
 /* ferramentas e painel ao vivo */
 var toast=document.createElement("div");toast.className="toast";document.body.appendChild(toast);
