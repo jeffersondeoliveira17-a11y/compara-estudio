@@ -145,7 +145,7 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 <button class="tb" id="cp" title="Copiar os ajustes e as imagens dos estados (para me mandar)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar ajustes</span></button>
 <button class="tb" id="df" title="Voltar os ajustes ao padrão"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg><span>Padrão</span></button>
 <button class="tb" id="tFull" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tela cheia</span></button>
-</div></div><div class="wb"><h5>Biblioteca do jogo</h5><input class="lsearch" id="lsearch" type="search" placeholder="Buscar imagem (ex.: planta, nuvem, sapo)"><div class="lib" id="lib"></div><div class="lname" id="lname">Toque numa imagem para trocar.</div><div class="lacts"><button id="lAdd" disabled>Colocar no jogo</button><button id="lUp">+ Subir SVG/PNG</button><button id="lRep" disabled>Substituir</button><button id="lRes" disabled>Restaurar</button><button id="lCp" disabled>Copiar caminho</button><button id="lOther">Outros jogos</button></div><div class="lhint">Duplo clique abre a imagem grande. Com a imagem selecionada, as setas do teclado movem 1 px (Shift = 10 px). Arraste para a tela do celular ou use “Colocar no jogo” e toque onde quer.</div><input type="file" id="lFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" style="display:none"></div></aside><div class="mid" id="mid"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
+</div></div><div class="wb"><h5>Biblioteca do jogo</h5><input class="lsearch" id="lsearch" type="search" placeholder="Buscar imagem (ex.: planta, nuvem, sapo)"><div class="lib" id="lib"></div><div class="lname" id="lname">Toque numa imagem para trocar.</div><div class="lacts"><button id="lAdd" disabled>Colocar no jogo</button><button id="lUp">+ Subir SVG/PNG</button><button id="lRep" disabled>Substituir</button><button id="lRes" disabled>Restaurar</button><button id="lCp" disabled>Copiar caminho</button><button id="lOther">Outros jogos</button></div><div class="lhint">As imagens aparecem durante o jogo (comece a jogar e pause para posicionar). Duplo clique abre a imagem grande. Com a imagem selecionada, as setas do teclado movem 1 px (Shift = 10 px). Arraste para a tela do celular ou use “Colocar no jogo” e toque onde quer.</div><input type="file" id="lFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" style="display:none"></div></aside><div class="mid" id="mid"><div id="fitbox"><div class="phone portrait" id="phone"><i class="notch"></i>
 <div class="screen" id="screen"><div class="sbar" id="sbar"><span>9:41</span><span>●●● ▮</span></div>
 <div id="stage"></div>
 <div class="rest" id="rest"><em>Resto da página</em><i style="width:70%"></i><i style="width:92%"></i><i style="width:55%"></i><i style="width:84%"></i><i style="width:40%"></i></div></div></div></div></div><aside class="wing" id="wr"><div class="wb"><h5>Ao vivo</h5><div class="live"><span>Estado</span><b id="lvS">—</b><span>Pontos</span><b id="lvP">0</b><span>Recorde</span><b id="lvB">0</b><span>Tentativa</span><b id="lvT">1</b><span>Quadros/s</span><b id="lvF">—</b><span>Área do jogo</span><b id="lvA">—</b><span>Celular</span><b id="lvZ">—</b></div></div><div class="wb"><h5>Anotações</h5><textarea id="nota" placeholder="Ideias, o que mudar, o que pedir depois…"></textarea></div><div class="wb"><h5>Estados do personagem</h5><div class="states" id="sl"></div></div><div class="wb"><h5>Adicionado ao jogo</h5><div class="lacts"><button id="dEdit">Mover na tela</button><button id="dClr" disabled>Limpar tudo</button></div><div class="dlist" id="dlist"></div><div class="dctl" id="dctl" style="display:none"><span>Tamanho</span><input type="range" id="dSz" min="8" max="400" step="1"><b id="dSzv">64</b><span>Posição</span><b id="dPos" style="grid-column:2/4;font-weight:500">—</b></div><div class="lacts" style="margin-top:8px"><button id="dDel" disabled>Remover</button><button id="dCp" disabled>Copiar objeto</button></div></div><div class="wb"><h5>Paleta de cores <button class="sub" id="palRes">restaurar</button></h5><div class="pal" id="pal"></div></div></aside></div><div class="side">
@@ -269,7 +269,7 @@ $("tShot").onclick=function(){var c=Studio.canvas();if(!c)return;try{c.toBlob(fu
 $("tGrid").onclick=function(){this.classList.toggle("on",st.classList.toggle("grid"))};
 $("tFull").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
 var frames=0,t0=performance.now();(function f(){frames++;requestAnimationFrame(f)})();
-setInterval(function(){var S=Studio.live(),n=performance.now();$("lvF").textContent=Math.round(frames*1000/(n-t0));frames=0;t0=n;
+setInterval(function(){var S=Studio.live(),n=performance.now();var dk=(Studio.decShown()?1:0)+"|"+Studio.decScroll();if(dk!==window.__dk){window.__dk=dk;if(window.decUI)window.decUI()}$("lvF").textContent=Math.round(frames*1000/(n-t0));frames=0;t0=n;
  if(S){$("lvS").textContent=Studio.paused?"pausado":S.state==="play"?"jogando":S.state==="over"?"fim de jogo":"aguardando";$("lvP").textContent=S.score;$("lvB").textContent=S.best;$("lvT").textContent=(S.tries||0)+(S.state==="over"?0:1)}},500);
 var nota=$("nota");function loadNota(){nota.value=localStorage.getItem("st_nota_"+cur())||""}nota.oninput=function(){localStorage.setItem("st_nota_"+cur(),nota.value)};
 var LIB=[["coroa.svg","Coroa"],["estrela.png","Estrela"],["coracao-asas.svg","Coração com asas"],["hud-folha.png","Folha"],["hud-sapo.png","Rosto do sapo"],["folhas-vitoria-regia.png","Folhas (todas)"],["isla-1.png","Ilha"],["nuvem-pixel-1.svg","Nuvem 1"],["nuvem-pixel-2.svg","Nuvem 2"],["nuvem-pixel-3.svg","Nuvem 3"],["nuvem-pixel-4.svg","Nuvem 4"],["lua-noite.svg","Lua"],["gato.svg","Gato"],["bigorna.svg","Bigorna"],["porco-azul.png","Porco azul"],["porco-laranja.png","Porco laranja"],["cidade-noite.svg","Cidade à noite"]];
@@ -343,7 +343,7 @@ function stagePt(e){var c=Studio.canvas();if(!c)return null;var r=c.getBoundingC
 function addDeco(it,pt){var c=Studio.canvas();if(!c)return;var W=parseFloat(c.style.width)||390,im=Studio.decImg(it.src);
  var nw=(im&&im.naturalWidth)||64,nh=(im&&im.naturalHeight)||64,w=Math.max(8,Math.min(nw,Math.round(64*Math.max(1,nw/Math.max(nw,nh)))));
  w=Math.round(Math.min(nw,nh>nw?64*nw/nh:64));if(w<8)w=8;
- var o={src:it.src,nome:it.nome,fx:pt?pt.x/W:.5,y:pt?Math.round(pt.y):189,w:w};decList().push(o);Studio.decSave(cur());dSel=decList().length-1;
+ var o={src:it.src,nome:it.nome,fx:pt?pt.x/W:.5,y:pt?Math.round(pt.y+Studio.decScroll()):189+Studio.decScroll(),w:w};decList().push(o);Studio.decSave(cur());dSel=decList().length-1;
  editOn=true;placing=null;say("Imagem colocada: arraste para ajustar");decUI()}
 function decUI(){var L=decList(),box=$("dlist");box.innerHTML="";
  L.forEach(function(d,i){var b=document.createElement("div");b.className="di"+(i===dSel?" sel":"");b.innerHTML='<img src="'+(Studio.decRes(d.src)||"")+'" alt=""><span>'+d.nome+'</span>';b.onclick=function(){dSel=i;editOn=true;decUI()};box.appendChild(b)});
@@ -352,13 +352,13 @@ function decUI(){var L=decList(),box=$("dlist");box.innerHTML="";
  $("dDel").disabled=!d;$("dCp").disabled=!L.length;$("dClr").disabled=!L.length;
  $("dEdit").classList.toggle("on",editOn);$("dEdit").textContent=editOn?"Pronto (voltar a jogar)":"Mover na tela";
  if(layer){layer.className=(editOn?"edit ":"")+(placing?"place":"");drawBoxes()}}
-function drawBoxes(){if(!layer)return;layer.innerHTML="";var L=decList();
+function drawBoxes(){if(!layer)return;layer.innerHTML="";var L=Studio.decShown()?decList():[];
  L.forEach(function(d,i){var im=Studio.decImg(d.src),z=Studio.decSize(d,im||{naturalWidth:1,naturalHeight:1});if(im&&im.naturalWidth){}else z={w:d.w,h:d.w};
   var W=layer.clientWidth||390,b=document.createElement("div");b.className="dbox"+(i===dSel?" sel":"");
-  b.style.cssText="left:"+Math.round(d.fx*W-z.w/2)+"px;top:"+Math.round(d.y-z.h/2)+"px;width:"+z.w+"px;height:"+z.h+"px";
+  b.style.cssText="left:"+Math.round(d.fx*W-z.w/2)+"px;top:"+Math.round(d.y-Studio.decScroll()-z.h/2)+"px;width:"+z.w+"px;height:"+z.h+"px";
   b.onpointerdown=function(e){e.preventDefault();e.stopPropagation();dSel=i;var p0=stagePt(e),f0=d.fx,y0=d.y;b.setPointerCapture(e.pointerId);
-   b.onpointermove=function(ev){var p=stagePt(ev);if(!p)return;d.fx=Math.max(0,Math.min(1,f0+(p.x-p0.x)/p.W));d.y=Math.round(Math.max(0,Math.min(378,y0+(p.y-p0.y))));
-    b.style.left=Math.round(d.fx*p.W-z.w/2)+"px";b.style.top=Math.round(d.y-z.h/2)+"px";$("dPos").textContent="x "+Math.round(d.fx*100)+"% · y "+d.y+" px"};
+   b.onpointermove=function(ev){var p=stagePt(ev);if(!p)return;d.fx=Math.max(0,Math.min(1,f0+(p.x-p0.x)/p.W));d.y=Math.round(y0+(p.y-p0.y));
+    b.style.left=Math.round(d.fx*p.W-z.w/2)+"px";b.style.top=Math.round(d.y-Studio.decScroll()-z.h/2)+"px";$("dPos").textContent="x "+Math.round(d.fx*100)+"% · y "+d.y+" px"};
    b.onpointerup=function(){b.onpointermove=null;b.onpointerup=null;Studio.decSave(cur());decUI()};[].forEach.call(layer.children,function(x,j){x.classList.toggle("sel",j===i)})};
   layer.appendChild(b)})}
 /* clicar em "Colocar no jogo" e depois tocar na tela */
@@ -366,7 +366,7 @@ function startPlace(it){if(!it)return;placing=it;editOn=false;if(layer)layer.cla
 document.addEventListener("click",function(e){if(!placing||!layer||!layer.contains(e.target)&&e.target!==layer)return;var it=placing,pt=stagePt(e);placing=null;if(pt)addDeco(it,pt)});
 document.addEventListener("keydown",function(e){var d=editOn&&decList()[dSel];if(!d||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||""))return;var k=e.key,st1=e.shiftKey?10:1,c=Studio.canvas(),W=c?(parseFloat(c.style.width)||390):390;
  if(k==="ArrowLeft")d.fx-=st1/W;else if(k==="ArrowRight")d.fx+=st1/W;else if(k==="ArrowUp")d.y-=st1;else if(k==="ArrowDown")d.y+=st1;else return;
- e.preventDefault();d.fx=Math.max(0,Math.min(1,d.fx));d.y=Math.max(0,Math.min(378,d.y));Studio.decSave(cur());decUI()});
+ e.preventDefault();d.fx=Math.max(0,Math.min(1,d.fx));Studio.decSave(cur());decUI()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(placing){placing=null;decUI();say("Cancelado")}closeLbx()}
  if((e.key==="Delete"||e.key==="Backspace")&&editOn&&dSel>=0&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||"")){e.preventDefault();$("dDel").onclick()}});
 $("lAdd").onclick=function(){startPlace(libSel)};

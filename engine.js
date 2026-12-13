@@ -110,11 +110,13 @@
   function decSave(id) { try { localStorage.setItem("st_dec_" + id, JSON.stringify(DECS[id] || [])); return true; } catch (_) { return false; } }
   function decImg(src) { var k = (window.Studio && window.Studio.decRes && window.Studio.decRes(src)) || res(src); if (!k) return null; if (!IMGS[k]) { var i = new Image(); i.src = k; IMGS[k] = i; } return IMGS[k]; }
   function decSize(d, im) { var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1; return { w: d.w, h: Math.max(1, Math.round(d.w * nh / nw)) }; }
-  function decDraw(g, id, W) {
+  function decDraw(g, id, W, off) {
     var L = decGet(id); if (!L.length) return;
-    g.imageSmoothingEnabled = false;
-    L.forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - z.h / 2), z.w, z.h); });
+    g.imageSmoothingEnabled = false; off = off || 0;
+    L.forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); });
   }
+  function decOff(game) { return game && game.scrollY ? game.scrollY() : 0; }
+  function decOn(game, S) { return S.state !== "ready" && !(game && game.decHide && game.decHide()); }
 
   /* ---------- execução ---------- */
   var run = null;
@@ -184,14 +186,14 @@
       /* fundo + jogo */
       g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
       game.draw(g);
-      if (S.state !== "ready") decDraw(g, id, W);
+      if (decOn(game, S)) decDraw(g, id, W, decOff(game));
       hud(g, S, W, def);
-      if (S.state === "ready") { if (game.drawReady) game.drawReady(g); else overlay(g, W, "TOQUE PARA JOGAR", def.nome);  decDraw(g, id, W); }
+      if (S.state === "ready") { if (game.drawReady) game.drawReady(g); else overlay(g, W, "TOQUE PARA JOGAR", def.nome);  }
       if (S.state === "over") { if (S.newRec && S.hs) highScore(g, W, S); else over(g, W, S, game); }
       inp.tap = false;
     }
     raf = requestAnimationFrame(frame);
-    run = { id: id, S: S, cv: cv, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); if (game.destroy) game.destroy(); } };
+    run = { id: id, S: S, game: game, cv: cv, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); if (game.destroy) game.destroy(); } };
     return run;
   }
   function stop() { if (run) { run.stop(); run = null; } }
@@ -276,5 +278,5 @@
     var b = G.btn; g.fillStyle = "#FFE24A"; g.fillRect(b.x, b.y, b.w, b.h); g.fillStyle = "#8a6a00"; g.fillRect(b.x, b.y + b.h - 4, b.w, 4); textC(g, "JOGAR DE NOVO", W / 2, b.y + 11, 2, "#102532");
   }
 
-  window.Studio = { dec: decGet, decSave: decSave, decImg: decImg, decSize: decSize, res: res, setOv: setOv, hasOv: function (k) { return !!OV[k]; }, timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
+  window.Studio = { decScroll: function () { return run ? decOff(run.game) : 0; }, decShown: function () { return run ? decOn(run.game, run.S) : false; }, dec: decGet, decSave: decSave, decImg: decImg, decSize: decSize, res: res, setOv: setOv, hasOv: function (k) { return !!OV[k]; }, timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
 })();
