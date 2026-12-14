@@ -65,6 +65,12 @@ Studio.register({
     { g: "Tronco", k: "troncoY", nome: "Posição vertical (centro, px)", min: 0, max: 400, step: 2, def: 278 },
     { g: "Tronco", k: "troncoR", nome: "Giro do tronco (graus, negativo = ponta direita sobe)", min: -90, max: 90, step: 1, def: -10 },
     { g: "Tronco", k: "troncoT", nome: "Tamanho do tronco (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.7 },
+    { g: "Sombra das ilhas", k: "ilhaSomb", nome: "Opacidade (%)", min: 0, max: 100, step: 5, def: 55 },
+    { g: "Sombra das ilhas", k: "ilhaSombL", nome: "Largura (% da ilha)", min: 40, max: 200, step: 5, def: 100 },
+    { g: "Sombra das ilhas", k: "ilhaSombX", nome: "Deslocamento X (px)", min: -60, max: 60, step: 1, def: 8 },
+    { g: "Sombra das ilhas", k: "ilhaSombY", nome: "Deslocamento Y (px)", min: -40, max: 60, step: 1, def: 10 },
+    { g: "Sombra das ilhas", k: "ilhaSombR", nome: "Girar (graus)", min: -90, max: 90, step: 5, def: 0 },
+    { g: "Tempo", k: "relogio", nome: "Mostrar o tempo de jogo (0 = não · 100 = sim)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Sombra do tronco", k: "troncoSomb", nome: "Opacidade (%)", min: 0, max: 300, step: 5, def: 130 },
     { g: "Sombra do tronco", k: "troncoSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 80 },
     { g: "Sombra do tronco", k: "troncoSombA", nome: "Altura (%)", min: 10, max: 200, step: 5, def: 60 },
@@ -72,7 +78,7 @@ Studio.register({
     { g: "Água e ilhas", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
     { g: "Água e ilhas", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Água e ilhas": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
@@ -310,7 +316,7 @@ Studio.register({
     var DUCK = api.img("assets/animais/patinho.png");
     var LANE = [[362, -282], [312, -282]] /* faixa de água onde nenhuma folha passa: direita da ilha; vai até o fim e volta */, DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
     function newDuck(wp) { return { x: 0, y: 0, vx: 0, wp: 0, wait: 2, dir: -1, last: -1, mv: false, wps: wp, ok: false }; }
-    function duckPads(d, dw) { var near = padsNear(d.y - 150, d.y + 150), out = []; near.forEach(function (q) { if (q.st === "gone" || q.dp === 0) return; var spr = q.type === "fake" ? FAKES[q.v] : PADS[q.v]; out.push({ x: q.x, y: q.y, r: (spr && spr.width ? spr.width * SC * P.folha / 100 / 2 : 34) + dw * 0.5 + 10 }); }); return out; }
+    function duckPads(d, dw) { var near = padsNear(d.y - 150, d.y + 150), out = []; for (var ib = Math.max(0, Math.floor(-(d.y + 150) / BH)); ib <= Math.floor(-(d.y - 150) / BH); ib++) band(ib).forEach(function (o) { out.push({ x: o.x, y: o.y, r: o.w * 0.5 + dw * 0.5 + 6 }); }); /* ilhas-obstáculo: o pato dá a volta */ near.forEach(function (q) { if (q.st === "gone" || q.dp === 0) return; var spr = q.type === "fake" ? FAKES[q.v] : PADS[q.v]; out.push({ x: q.x, y: q.y, r: (spr && spr.width ? spr.width * SC * P.folha / 100 / 2 : 34) + dw * 0.5 + 10 }); }); return out; }
     function duckStep(d, dw, lagoon) { /* o patinho passeia devagar e se afasta das folhas */
       var dt = clock - d.last; d.last = clock;
       if (dt < 0 || dt > 0.25) dt = 0;
@@ -378,14 +384,15 @@ Studio.register({
     function fishSlot(fi, k) { if (fi.jm[k]) return fi.jm[k]; var R = rng(Math.floor(fi.y * 7) + k * 7919 + seed), list = [], sz = P.peixePuloT / 100; if (R() * 100 < P.peixePulo) { var n = R() < 0.28 ? 2 : 1, o = 0.7 + R() * 1.5; for (var q = 0; q < n; q++) { var d = 0.5 + R() * 0.35; list.push({ o: o, d: d, L: (24 + R() * 46) * sz, H: (10 + R() * 17) * sz }); o += d + 0.25 + R() * 0.2; } } return (fi.jm[k] = list); }
     function fishCum(fi, k) { var key = P.peixePulo + "|" + P.peixePuloT; if (fi.key !== key) { fi.key = key; fi.cum = [0]; fi.jm = []; } while (fi.cum.length <= k) { var kk = fi.cum.length - 1, t = 0; fishSlot(fi, kk).forEach(function (j) { t += j.L; }); fi.cum.push(fi.cum[kk] + t); } return fi.cum[k]; }
     function fishAt(fi, c) { var tt = c + fi.t0, k = Math.floor(tt / fi.S), ts = tt - k * fi.S, boost = fishCum(fi, k), jmp = null, u = 0, jl = fishSlot(fi, k); for (var q = 0; q < jl.length; q++) { var j = jl[q], uu = (ts - j.o) / j.d; if (uu >= 1) boost += j.L; else if (uu > 0) { boost += j.L * uu; jmp = j; u = uu; } } var span = fi.b - fi.a, s = fi.p + fi.v * c + (fi.v > 0 ? 1 : -1) * boost, pp = ((s % (2 * span)) + 2 * span) % (2 * span); return { x: fi.a + (pp < span ? pp : 2 * span - pp), movR: (fi.v > 0) === (pp < span), jmp: jmp, u: u }; }
+    function padOver(x, y) { var hit = false; padsNear(y - 40, y + 40).forEach(function (p) { if (hit || p.st === "gone" || p.type === "start" || p.dp === 0) return; var spr = p.type === "fake" ? FAKES[p.v] : PADS[p.v] || { width: 30, height: 20 }; var rx = spr.width * SC * P.folha / 100 / 2 + 6, ry = spr.height * SC * P.folha / 100 / 2 + 6, ex = (x - p.x) / rx, ey = (y - p.y) / ry; if (ex * ex + ey * ey <= 1) hit = true; }); return hit; } /* peixe não pula por dentro de folha: passa por baixo */
     function fishPass(g, cam, pass) { /* pass 1: nadando e respingos (por baixo das folhas) · pass 2: peixe no ar (por cima) */
       if (P.peixes <= 0 || !PEIXE.complete || !PEIXE.naturalWidth) return;
       var s = P.peixeT, nw = PEIXE.naturalWidth, nh = PEIXE.naturalHeight, fw = nw * s, fh = Math.round(nh * s);
       for (var fb = Math.floor(-(cam + H + 60) / BH); fb <= Math.floor(-(cam - 60) / BH); fb++) {
-        var fi = fishOf(fb); if (!fi) continue; fishCum(fi, 0); var st = fishAt(fi, clock), base = Math.round(fi.y - cam); if (base > H + 40 || base < -60) continue;
+        var fi = fishOf(fb); if (!fi) continue; fishCum(fi, 0); var st = fishAt(fi, clock), base = Math.round(fi.y - cam); if (st.jmp && padOver(st.x, fi.y)) { st = { x: st.x, movR: st.movR, u: 0, jmp: null }; } if (base > H + 40 || base < -60) continue;
         if (pass === 1) { /* anéis e gotas do pulo, perto da água */
           var k0 = Math.floor((clock + fi.t0) / fi.S);
-          for (var kk = k0 - 1; kk <= k0; kk++) { if (kk < 0) continue; fishSlot(fi, kk).forEach(function (j) { [0, 1].forEach(function (landing) { var te = kk * fi.S + j.o - fi.t0 + (landing ? j.d : 0), age = clock - te; if (age < 0 || age > 0.85) return; var ex = Math.round(fishAt(fi, te + (landing ? 0.0001 : 0)).x), r = age / 0.85, rx = (5 + 17 * r) * (landing ? 1 : 0.85), ry = rx * 0.38; g.fillStyle = "rgba(225,247,255," + (0.75 * (1 - r)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 2 / rx) g.fillRect(Math.round((ex + Math.cos(an) * rx) / 2) * 2, Math.round((base + Math.sin(an) * ry) / 2) * 2, 2, 2); if (age < 0.5) for (var q = 0; q < 5; q++) { var vx = (q - 2) * 11 + 4 * Math.sin(q * 7.3), vy = (landing ? 34 : 48) + (q % 3) * 9, dx = ex + vx * age, dy = base - (vy * age - 0.5 * 230 * age * age); g.fillStyle = "rgba(255,255,255," + (1 - age / 0.5).toFixed(2) + ")"; g.fillRect(Math.round(dx / 2) * 2, Math.round(dy / 2) * 2, 2, 2); } }); }); }
+          for (var kk = k0 - 1; kk <= k0; kk++) { if (kk < 0) continue; fishSlot(fi, kk).forEach(function (j) { [0, 1].forEach(function (landing) { var te = kk * fi.S + j.o - fi.t0 + (landing ? j.d : 0), age = clock - te; if (age < 0 || age > 0.85) return; var ex = Math.round(fishAt(fi, te + (landing ? 0.0001 : 0)).x), r = age / 0.85, blk0 = padOver(ex, fi.y), rx = (5 + 17 * r) * (landing ? 1 : 0.85), ry = rx * 0.38; if (blk0) return; g.fillStyle = "rgba(225,247,255," + (0.75 * (1 - r)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 2 / rx) g.fillRect(Math.round((ex + Math.cos(an) * rx) / 2) * 2, Math.round((base + Math.sin(an) * ry) / 2) * 2, 2, 2); if (age < 0.5) for (var q = 0; q < 5; q++) { var vx = (q - 2) * 11 + 4 * Math.sin(q * 7.3), vy = (landing ? 34 : 48) + (q % 3) * 9, dx = ex + vx * age, dy = base - (vy * age - 0.5 * 230 * age * age); g.fillStyle = "rgba(255,255,255," + (1 - age / 0.5).toFixed(2) + ")"; g.fillRect(Math.round(dx / 2) * 2, Math.round(dy / 2) * 2, 2, 2); } }); }); }
         }
         if ((pass === 1) === !!st.jmp) continue;
         var air = !!st.jmp, hgt = air ? st.jmp.H * 4 * st.u * (1 - st.u) : 0, top = Math.round(base - fh / 2 - hgt + (air ? 0 : Math.sin(clock * 2 + fi.ph) * 2));
@@ -475,6 +482,14 @@ Studio.register({
     /* margens da lagoa: a largura e o formato mudam conforme sobe */
     function chan(y) { return y >= STOP ? sceneRow(y) : { L: 0, R: W }; }
     function cliffAmt(y, s) { return Math.min(1, 0.5 + 0.5 * Math.sin(y * 0.021 + s * 3 + P2) * Math.cos(y * 0.007 + P1) + Math.max(0, 1 - (STOP - y) / 300) * 0.5); }
+    var SHM = api.img("assets/sombras/sombra-oval-larga.png"), SHC = {};
+    function islShadow(g, o, ix, iy) { /* sombra em pixel art embaixo da ilha: tamanho, posição (luz), giro e opacidade ajustáveis */
+      if (P.ilhaSomb <= 0 || !SHM.complete || !SHM.naturalWidth) return;
+      var sw = Math.round(o.w * P.ilhaSombL / 100), k = sw / SHM.naturalWidth, a = P.ilhaSombR * Math.PI / 180, img = SHM, iw = SHM.naturalWidth, ih = SHM.naturalHeight;
+      if (P.ilhaSombR) { var kk = P.ilhaSombR; if (!SHC[kk]) { var S = Math.ceil(Math.abs(iw * Math.cos(a)) + Math.abs(ih * Math.sin(a))) + 2, T = Math.ceil(Math.abs(iw * Math.sin(a)) + Math.abs(ih * Math.cos(a))) + 2, c = document.createElement("canvas"); c.width = S; c.height = T; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.translate(S / 2, T / 2); x.rotate(a); x.drawImage(SHM, -iw / 2, -ih / 2); SHC[kk] = c; } img = SHC[kk]; iw = img.width; ih = img.height; }
+      var dw2 = Math.round(iw * k), dh2 = Math.round(ih * k), cx = ix + o.w / 2 + P.ilhaSombX, cy = iy + o.h * 0.82 + P.ilhaSombY;
+      g.globalAlpha = P.ilhaSomb / 100; g.drawImage(img, Math.round(cx - dw2 / 2), Math.round(cy - dh2 / 2), dw2, dh2); g.globalAlpha = 1;
+    }
     var ISL = [api.tint(api.img("assets/isla-1.png")), api.img("assets/isla-2.png")], ISZ = [[75, 41], [61, 32]], BH = ROWH * 3, isl = {};
     function band(b) { /* ilhas-obstáculo acima da lagoa inicial: no máximo uma por faixa */
       if (isl[b]) return isl[b];
@@ -736,7 +751,7 @@ Studio.register({
         });
         fishPass(g, cam, 2); drawFlies(g, cam);
         /* ilhas-obstáculo */
-        for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
+        for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } islShadow(g, o, ix, iy); g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
         /* sapo: pixels inteiros, sem esticar */
         var px_ = Math.round(pig.x), py = Math.round(INV ? H - (pig.y - cam) : pig.y - cam), lift = 0, K = P.sapo / 100;
         if (api.decBack) api.decBack(py + 4); /* imagens do estúdio que ficam atrás do sapo (base acima dos pés) */
@@ -777,6 +792,11 @@ Studio.register({
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
         if (INV) g.restore();
         if (flipFx) { var ft2 = flipFx.t, fa = ft2 < 0.55 ? ft2 / 0.55 : ft2 < 0.75 ? 1 : Math.max(0, 1 - (ft2 - 0.75) / 0.75); fa = fa * fa * (3 - 2 * fa); g.fillStyle = "rgba(16,37,50," + fa.toFixed(3) + ")"; g.fillRect(0, 0, W, H); }
+        if (P.relogio >= 50 && clock > 0.2) { /* relógio genérico em pixel art + tempo (m:ss) */
+          var ts = Math.floor(clock), tx = W / 2 - 22, ty = 10, CL = ["..kkkk..", ".kwwwwk.", "kwwwkwwk", "kwwwkwwk", "kwwkkwwk", "kwwwwwwk", ".kwwwwk.", "..kkkk.."];
+          for (var cy2 = 0; cy2 < 8; cy2++) for (var cx2 = 0; cx2 < 8; cx2++) { var ch = CL[cy2][cx2]; if (ch !== ".") api.rect(g, tx + cx2 * 2, ty + cy2 * 2, 2, 2, ch === "k" ? "#102532" : "#FFF8E8"); }
+          api.text(g, Math.floor(ts / 60) + ":" + (ts % 60 < 10 ? "0" : "") + (ts % 60), tx + 22, ty + 1, 2, "#FFF8E8", "#102532");
+        }
         if (secFlash > 0) { secFlash -= 1 / 60; api.textC(g, "CAMINHO LIBERADO!", W / 2, Math.round(py - 70), 1.6, "#FFF8E8", "#102532"); }
       },
     };
