@@ -77,6 +77,7 @@ Studio.register({
     { g: "Sombra do tronco", k: "troncoSombD", nome: "Distância da base (px)", min: -10, max: 30, step: 1, def: 3 },
     { g: "Água e ilhas", k: "rio", nome: "Água: 0 do jogo · 100 animada (vídeo)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Água e ilhas", mais: 1, k: "rioT", nome: "Tamanho da textura da água (%)", min: 60, max: 250, step: 5, def: 125 },
+    { g: "Água e ilhas", mais: 1, k: "rioV", nome: "Velocidade da correnteza (%)", min: 5, max: 200, step: 5, def: 70 },
     { g: "Água e ilhas", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 10 },
     { g: "Água e ilhas", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
   ],
@@ -522,7 +523,7 @@ Studio.register({
     /* ---- água animada: trecho só de água do vídeo do rio (assets/cenario/agua.webm/.mp4), em laço, repetido espelhando (sem emenda) por todo o fundo, inclusive embaixo da lagoa inicial ---- */
     var RIOV = document.createElement("video"); RIOV.muted = true; RIOV.loop = true; RIOV.playsInline = true; RIOV.setAttribute("playsinline", ""); RIOV.preload = "auto";
     RIOV.src = RIOV.canPlayType('video/webm; codecs="vp9"') ? "assets/cenario/agua.webm" : "assets/cenario/agua.mp4"; try { var rp = RIOV.play(); if (rp && rp.catch) rp.catch(function () {}); } catch (_) {}
-    function rioOn() { return P.rio > 0 && RIOV.readyState >= 2; }
+    function rioOn() { var v = Math.max(0.05, (P.rioV == null ? 70 : P.rioV) / 100); if (Math.abs(RIOV.playbackRate - v) > 0.001) { try { RIOV.playbackRate = v; } catch (_) {} } return P.rio > 0 && RIOV.readyState >= 2; }
     var RIOM = null, RIOT = null;
     function rioWater(g, cam) { /* sem espelhar (a água corre sempre para o mesmo lado): azulejos lado a lado + uma 2ª camada deslocada meio azulejo, com bordas esmaecidas, que cobre as emendas da 1ª */
       if (!RIOM) { RIOM = document.createElement("canvas"); RIOM.width = 328; RIOM.height = 624; var mx = RIOM.getContext("2d"), md = mx.createImageData(328, 624), F = 0.15; function sm(u) { var s = Math.max(0, Math.min(1, Math.min(u, 1 - u) / F)); return s * s * (3 - 2 * s); } for (var yy = 0; yy < 624; yy++) { var wy = sm((yy + 0.5) / 624); for (var xx = 0; xx < 328; xx++) { var k = (yy * 328 + xx) * 4; md.data[k] = md.data[k + 1] = md.data[k + 2] = 255; md.data[k + 3] = Math.round(255 * wy * sm((xx + 0.5) / 328)); } } mx.putImageData(md, 0, 0); RIOT = document.createElement("canvas"); RIOT.width = 328; RIOT.height = 624; }
