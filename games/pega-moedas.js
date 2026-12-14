@@ -7,6 +7,8 @@ Studio.register({
     { k: "porco", nome: "Tamanho do porco", min: 40, max: 110, step: 2, def: 64 },
   ],
   create: function (api) {
+    /* som da moeda (código do https://sfxr.me/) */
+    var SOM_MOEDA = "34T6PkidP8feZSUjg7JJqtMwjKUNLTeAXLdZrmFjup5s2zy2r5RKJwwu7E73T7BbFdai6DSbazrooNkidz9k8ym47TfF4HtsGBrfYfJkEoJmk4m1EfZ6WFSV5";
     var P = api.P, W = api.W, H = api.H, it, px, tm;
     function reset() { it = []; px = W / 2; tm = 0; }
     reset();
@@ -20,7 +22,7 @@ Studio.register({
         var por = { x: px - P.porco / 2, y: H - P.porco - 4, w: P.porco, h: P.porco * 0.8 };
         it.forEach(function (o) { o.y += P.vel * dt; });
         it = it.filter(function (o) {
-          if (api.hit({ x: o.x - 10, y: o.y - 10, w: 20, h: 20 }, por)) { if (o.bad) api.gameOver(); else api.addScore(1); return false; }
+          if (api.hit({ x: o.x - 10, y: o.y - 10, w: 20, h: 20 }, por)) { if (o.bad) api.gameOver(); else { api.addScore(1); if (window.Studio && Studio.sfx) Studio.sfx.play(SOM_MOEDA, 0.6); } return false; }
           return o.y < H + 20;
         });
       },
