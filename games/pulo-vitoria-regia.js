@@ -65,10 +65,17 @@ Studio.register({
     { g: "Tronco", k: "troncoY", nome: "Posição vertical (centro, px)", min: 0, max: 400, step: 2, def: 278 },
     { g: "Tronco", k: "troncoR", nome: "Giro do tronco (graus, negativo = ponta direita sobe)", min: -90, max: 90, step: 1, def: -10 },
     { g: "Tronco", k: "troncoT", nome: "Tamanho do tronco (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.7 },
-    { g: "Ondas das ilhas", k: "ilhaOnda", nome: "Ondinhas em volta da ilha: opacidade (%)", min: 0, max: 100, step: 5, def: 70 },
-    { g: "Ondas das ilhas", k: "margemOnda", nome: "Ondinhas na encosta da lagoa e na ilha de começo: opacidade (%)", min: 0, max: 100, step: 5, def: 70 },
-    { g: "Ondas das ilhas", k: "ilhaOndaT", nome: "Tamanho das ondinhas (%)", min: 40, max: 250, step: 5, def: 100 },
-    { g: "Ondas das ilhas", k: "ilhaOndaV", nome: "Velocidade das ondinhas (%)", min: 20, max: 300, step: 10, def: 100 },
+    { g: "Ondas das ilhas", k: "ilhaOnda", nome: "Ilhas do rio · opacidade (%)", min: 0, max: 100, step: 5, def: 70 },
+    { g: "Ondas das ilhas", k: "ilhaOndaD", nome: "Ilhas do rio · distância da borda (quadradinhos)", min: 0, max: 8, step: 0.5, def: 0.5 },
+    { g: "Ondas das ilhas", k: "ilhaOndaC", nome: "Ilhas do rio · quanto da volta tem onda (%)", min: 10, max: 100, step: 5, def: 55 },
+    { g: "Ondas das ilhas", k: "lagIlhaOnda", nome: "Ilha de começo · opacidade (%)", min: 0, max: 100, step: 5, def: 70 },
+    { g: "Ondas das ilhas", k: "lagIlhaD", nome: "Ilha de começo · distância da borda (quadradinhos)", min: 1, max: 10, step: 1, def: 1 },
+    { g: "Ondas das ilhas", k: "lagIlhaC", nome: "Ilha de começo · quanto da volta tem onda (%)", min: 10, max: 100, step: 5, def: 55 },
+    { g: "Ondas das ilhas", k: "margemOnda", nome: "Encosta da lagoa · opacidade (%)", min: 0, max: 100, step: 5, def: 70 },
+    { g: "Ondas das ilhas", k: "margemD", nome: "Encosta da lagoa · distância da borda (quadradinhos)", min: 1, max: 10, step: 1, def: 1 },
+    { g: "Ondas das ilhas", k: "margemC", nome: "Encosta da lagoa · quanto da volta tem onda (%)", min: 10, max: 100, step: 5, def: 55 },
+    { g: "Ondas das ilhas", k: "ilhaOndaT", nome: "Tamanho das ondinhas das ilhas do rio (%)", min: 40, max: 250, step: 5, def: 100 },
+    { g: "Ondas das ilhas", k: "ilhaOndaV", nome: "Velocidade de todas as ondinhas (%)", min: 20, max: 300, step: 10, def: 100 },
     { g: "Sombra das ilhas", k: "ilhaSomb", nome: "Opacidade (%)", min: 0, max: 100, step: 5, def: 45 },
     { g: "Sombra das ilhas", k: "ilhaSombL", nome: "Largura (% da ilha)", min: 40, max: 200, step: 5, def: 105 },
     { g: "Sombra das ilhas", k: "ilhaSombX", nome: "Deslocamento X (px)", min: -60, max: 60, step: 1, def: 11 },
@@ -476,7 +483,16 @@ Studio.register({
         g.globalAlpha = al; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(MOSCA, fr * mw, 0, mw, mhh, sx - Math.round(dw / 2), sy - Math.round(dh / 2), dw, dh); if (INV) g.restore(); g.globalAlpha = 1;
       });
     }
-    var ONDAL = [api.img("assets/cenario/ondas-lagoa-a.png"), api.img("assets/cenario/ondas-lagoa-b.png")];
+    var ONDS = { m: api.img("assets/cenario/ondas-margem.png"), i: api.img("assets/cenario/ondas-lagoa-ilha.png") }, ONDK = {}, ONDT = null;
+    function ondCov(key, cov) { /* máscara de pedaços: só parte da volta tem onda (blocos de 9 quadradinhos sorteados) */
+      var kk = key + cov; if (!ONDK[kk]) { var c = document.createElement("canvas"); c.width = 256; c.height = 232; var x = c.getContext("2d"); x.fillStyle = "#fff"; var salt = key === "m" ? 3.1 : 7.7; for (var cy = 0; cy * 9 < 232; cy++) for (var cx = 0; cx * 9 < 256; cx++) { var h = Math.sin(cx * 12.9898 + cy * 78.233 + salt) * 43758.5453; h -= Math.floor(h); if (h < cov / 100) x.fillRect(cx * 9, cy * 9, 9, 9); } ONDK[kk] = c; } return ONDK[kk]; }
+    function ondLagoa(g, cam, key, opac, dist, cov) { /* ondinhas da encosta / da ilha de começo: dois anéis tracejados que andam 1 quadradinho (igual ao patinho) */
+      var S = ONDS[key]; if (opac <= 0 || !S.complete || !S.naturalWidth) return; var st = Math.floor(clock * 2 * (P.ilhaOndaV == null ? 100 : P.ilhaOndaV) / 100) % 2;
+      if (!ONDT) { ONDT = document.createElement("canvas"); ONDT.width = 256; ONDT.height = 232; } var x = ONDT.getContext("2d"); x.clearRect(0, 0, 256, 232); x.globalCompositeOperation = "source-over";
+      [[dist + st, 0.8], [dist + 3 + ((st + 1) % 2), 0.45]].forEach(function (r) { var d = Math.max(1, Math.min(12, Math.round(r[0]))); x.globalAlpha = r[1]; x.drawImage(S, 0, (d - 1) * 232, 256, 232, 0, 0, 256, 232); });
+      x.globalCompositeOperation = "destination-in"; x.globalAlpha = 1; x.drawImage(ondCov(key, cov), 0, 0);
+      g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = opac / 100; g.drawImage(ONDT, 0, 0, 256, 232, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL); g.restore();
+    }
     var SCENE = api.tint(api.img("assets/inicio-lagoa.png")), ILMASK = api.img("assets/cenario/ilha-lagoa.png"), SCENE2 = { ready: false }, ILAGOA = { ready: false }, ILX = 106, ILY = 16, ILW = 94, ILH = 46, SPLIT = false; /* a ilha da lagoa separada, para ficar em pé na fase invertida */
     function splitScene() { /* separa a ilha da MESMA imagem da cena (inclusive se você trocou a arte ou a paleta), assim o verde fica igual nas duas metades */
       if (SPLIT) return; var ok = SCENE.tagName === "IMG" ? (SCENE.complete && SCENE.naturalWidth) : SCENE.ready !== false; if (!ok || !(ILMASK.complete && ILMASK.naturalWidth)) return; SPLIT = true;
@@ -513,10 +529,10 @@ Studio.register({
     function chan(y) { return y >= STOP ? sceneRow(y) : { L: 0, R: W }; }
     function cliffAmt(y, s) { return Math.min(1, 0.5 + 0.5 * Math.sin(y * 0.021 + s * 3 + P2) * Math.cos(y * 0.007 + P1) + Math.max(0, 1 - (STOP - y) / 300) * 0.5); }
     var SHM = api.img("assets/sombras/sombra-oval-larga.png"), SHC = {};
-    function islOnda(g, o, ix, iy) { /* ondinhas de água em volta da ilha: os mesmos anéis em quadradinhos do patinho, que se mexem 1 quadradinho de lá pra cá */
-      if (P.ilhaOnda <= 0) return; var st = Math.floor(clock * 2 * (P.ilhaOndaV == null ? 100 : P.ilhaOndaV) / 100) % 2, sc = P.ilhaOndaT / 100, cx = ix + o.w / 2, cy = iy + o.h * 0.8;
+    function islOnda(g, o, ix, iy) { /* ondinhas de água em volta da ilha do rio: anéis em quadradinhos como os do patinho, só em alguns pedaços da volta */
+      if (P.ilhaOnda <= 0) return; var st = Math.floor(clock * 2 * (P.ilhaOndaV == null ? 100 : P.ilhaOndaV) / 100) % 2, sc = P.ilhaOndaT / 100, cx = ix + o.w / 2, cy = iy + o.h * 0.8, cov = (P.ilhaOndaC == null ? 55 : P.ilhaOndaC) / 100, d0 = P.ilhaOndaD == null ? 0.5 : P.ilhaOndaD, sd = o.x * 0.37 + o.y * 0.11;
       g.save(); g.imageSmoothingEnabled = false;
-      [0, 1].forEach(function (q) { var rx = (o.w / 2 + (3 + q * 5 + ((st + q) % 2)) * CELL * sc), ry = (o.h * 0.3 + (2 + q * 3 + ((st + q) % 2)) * CELL * sc); g.fillStyle = "rgba(225,247,255," + ((q ? 0.45 : 0.8) * P.ilhaOnda / 100).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += CELL / Math.max(rx, 8)) g.fillRect(Math.round((cx + Math.cos(an) * rx) / CELL) * CELL, Math.round((cy + Math.sin(an) * ry) / CELL) * CELL, CELL, CELL); });
+      [0, 1].forEach(function (q) { var rx = o.w * 0.42 + (d0 + q * 3 + ((st + q) % 2)) * CELL * sc, ry = o.h * 0.22 + (d0 * 0.6 + q * 2 + ((st + q) % 2)) * CELL * sc; g.fillStyle = "rgba(225,247,255," + ((q ? 0.45 : 0.8) * P.ilhaOnda / 100).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += CELL / Math.max(rx, 8)) { var ch = Math.floor(an / 6.2832 * 20), hh = Math.sin(ch * 12.9898 + q * 4.1 + sd) * 43758.5453; hh -= Math.floor(hh); if (hh >= cov) continue; g.fillRect(Math.round((cx + Math.cos(an) * rx) / CELL) * CELL, Math.round((cy + Math.sin(an) * ry) / CELL) * CELL, CELL, CELL); } });
       g.restore();
     }
     function islShadow(g, o, ix, iy) { /* sombra em pixel art embaixo da ilha: tamanho, posição (luz), giro e opacidade ajustáveis */
@@ -775,7 +791,7 @@ Studio.register({
         fx.forEach(function (f) { if (f.k !== "r") return; var u = f.t / 0.9, rr = (f.big ? 46 : 28) * u + 6; g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - u)) + ")"; g.lineWidth = 2; g.beginPath(); g.ellipse(f.x, f.y - cam, rr, rr * 0.45, 0, 0, 7); g.stroke(); });
         /* cena inicial */
         if (INV) splitScene();
-        if (SEAM - cam > 0 && P.margemOnda > 0) { var wv = ONDAL[Math.floor(clock * 2 * (P.ilhaOndaV == null ? 100 : P.ilhaOndaV) / 100) % 2]; if (wv.complete && wv.naturalWidth) { g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = P.margemOnda / 100; g.drawImage(wv, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL); g.restore(); } } /* ondinhas na encosta da lagoa e em volta da ilha de começo, por baixo da cena */
+        if (SEAM - cam > 0) { ondLagoa(g, cam, "m", P.margemOnda, P.margemD, P.margemC); ondLagoa(g, cam, "i", P.lagIlhaOnda, P.lagIlhaD, P.lagIlhaC); } /* ondinhas na encosta da lagoa e em volta da ilha de começo, por baixo da cena */
         if (SEAM - cam > 0 && SCENE.ready !== false) {
           if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { /* fase invertida: lagoa virada, mas a ilha fica em pé */
             g.drawImage(SCENE2, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
