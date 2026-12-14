@@ -109,11 +109,12 @@
   function decGet(id) { if (!DECS[id]) { var raw = null; try { raw = localStorage.getItem("st_dec_" + id); } catch (_) {} if (raw != null) { try { DECS[id] = JSON.parse(raw); } catch (_) { DECS[id] = []; } } else { var df = (GAMES[id] && GAMES[id].decoracao) || []; DECS[id] = JSON.parse(JSON.stringify(df)); } } return DECS[id]; }
   function decSave(id) { try { localStorage.setItem("st_dec_" + id, JSON.stringify(DECS[id] || [])); return true; } catch (_) { return false; } }
   function decImg(src) { var k = (window.Studio && window.Studio.decRes && window.Studio.decRes(src)) || res(src); if (!k) return null; if (!IMGS[k]) { var i = new Image(); i.src = k; IMGS[k] = i; } return IMGS[k]; }
-  function decSize(d, im) { var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1; return { w: d.w, h: Math.max(1, Math.round(d.w * nh / nw)) }; }
+  function decSize(d, im) { var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1; return { w: d.w, h: Math.max(1, Math.round(d.w * nh / nw * (d.sy || 100) / 100)) }; }
+  function decShadow(d) { return /(^|\/)sombras\//.test(d.src || ""); } /* sombras ficam sempre por baixo do sapo e das plantas */
   function decDraw(g, id, W, off, mode, footY) { /* mode "back": só as que ficam atrás do sapo (base acima dos pés dele) · "front": as outras · sem mode: todas */
     var L = decGet(id); if (!L.length) return;
     g.imageSmoothingEnabled = false; off = off || 0;
-    L.forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2, behind = footY != null && base <= footY; if ((mode === "back") !== behind) return; } g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); });
+    L.slice().sort(function (a, b) { return (decShadow(b) ? 1 : 0) - (decShadow(a) ? 1 : 0); }).forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2, behind = decShadow(d) || (footY != null && base <= footY); if ((mode === "back") !== behind) return; } g.globalAlpha = d.a == null ? 1 : Math.max(0, Math.min(1, d.a / 100)); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); g.globalAlpha = 1; });
   }
   function decOff(game) { return game && game.scrollY ? game.scrollY() : 0; }
   function decOn(game, S) { return S.state !== "ready" && !(game && game.decHide && game.decHide()); }
