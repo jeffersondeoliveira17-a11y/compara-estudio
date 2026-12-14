@@ -106,7 +106,7 @@
 
   /* ---------- imagens colocadas na tela (decoração) ---------- */
   var DECS = {};
-  function decGet(id) { if (!DECS[id]) { var raw = null; try { raw = localStorage.getItem("st_dec_" + id); } catch (_) {} if (raw != null) { try { DECS[id] = JSON.parse(raw); } catch (_) { DECS[id] = []; } } else { var df = (GAMES[id] && GAMES[id].decoracao) || []; DECS[id] = JSON.parse(JSON.stringify(df)); } } return DECS[id]; }
+  function decGet(id) { if (!DECS[id]) { var raw = null; try { raw = localStorage.getItem("st_dec_" + id); } catch (_) {} if (raw != null) { try { DECS[id] = JSON.parse(raw); } catch (_) { DECS[id] = []; } } else { var df = (window.STUDIO_DECO && window.STUDIO_DECO[id]) || (GAMES[id] && GAMES[id].decoracao) || []; DECS[id] = JSON.parse(JSON.stringify(df)); } } return DECS[id]; }
   function decSave(id) { try { localStorage.setItem("st_dec_" + id, JSON.stringify(DECS[id] || [])); return true; } catch (_) { return false; } }
   function decImg(src) { var k = (window.Studio && window.Studio.decRes && window.Studio.decRes(src)) || res(src); if (!k) return null; if (!IMGS[k]) { var i = new Image(); i.src = k; IMGS[k] = i; } return IMGS[k]; }
   function decSize(d, im) { var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1; return { w: d.w, h: Math.max(1, Math.round(d.w * nh / nw * (d.sy || 100) / 100)) }; }
