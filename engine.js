@@ -210,7 +210,7 @@
       inp.tap = false;
     }
     raf = requestAnimationFrame(frame);
-    run = { id: id, S: S, game: game, cv: cv, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); if (game.destroy) game.destroy(); } };
+    run = { id: id, S: S, game: game, cv: cv, P: P, reset: reset, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); if (game.destroy) game.destroy(); } };
     return run;
   }
   function stop() { if (run) { run.stop(); run = null; } }
@@ -295,5 +295,5 @@
     var b = G.btn; g.fillStyle = "#FFE24A"; g.fillRect(b.x, b.y, b.w, b.h); g.fillStyle = "#8a6a00"; g.fillRect(b.x, b.y + b.h - 4, b.w, 4); textC(g, "JOGAR DE NOVO", W / 2, b.y + 11, 2, "#102532");
   }
 
-  window.Studio = { decScroll: function () { return run ? decOff(run.game) : 0; }, decShown: function () { return run ? decOn(run.game, run.S) : false; }, dec: decGet, decSave: decSave, decImg: decImg, decSize: decSize, res: res, setOv: setOv, hasOv: function (k) { return !!OV[k]; }, timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
+  window.Studio = { decScroll: function () { return run ? decOff(run.game) : 0; }, decShown: function () { return run ? decOn(run.game, run.S) : false; }, dec: decGet, decSave: decSave, decImg: decImg, decSize: decSize, res: res, setOv: setOv, hasOv: function (k) { return !!OV[k]; }, timeScale: 1, paused: false, live: function () { return run ? run.S : null; }, run: function () { return run; }, canvas: function () { return run ? run.cv : null; }, assets: [], register: register, start: start, stop: stop, games: GAMES, order: ORDER, H: H, text: text, img: img };
 })();
