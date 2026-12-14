@@ -246,7 +246,7 @@ Studio.register({
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false, intro = true, VID = null;
-    function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v8.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
+    function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v9.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
     /* ===== TELA DE TÍTULO (depois da abertura): título + INSERT COIN → PRESS START + (c) 2026 COMPARA, igual à abertura do cofrinho ===== */
     var TIT = api.img("assets/abertura/titulo-pulo-do-sapo.png"), COINS = api.img("assets/abertura/moeda-giro.png"), tp = 0, tT = 0, introT0 = 0, SIGN = null;
     function buildSign() { /* assinatura "© 2026 COMPARA" em pixel: mesmo desenho e mesmas medidas da abertura do cofrinho */
