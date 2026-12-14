@@ -78,7 +78,7 @@ Studio.register({
     { g: "Água e ilhas", k: "rio", nome: "Água: 0 do jogo · 100 animada (vídeo)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Água e ilhas", k: "rioV", nome: "Velocidade da água (%) — 100 = rápida, 20 = bem devagar", min: 1, max: 150, step: 1, def: 20 },
     { g: "Água e ilhas", k: "fundo", nome: "Fundo de pedras visível sob a água (%)", min: 0, max: 100, step: 1, def: 18 },
-    { g: "Água e ilhas", mais: 1, k: "fundoT", nome: "Tamanho do fundo de pedras (%)", min: 50, max: 300, step: 5, def: 120 },
+    { g: "Água e ilhas", mais: 1, k: "fundoT", nome: "Tamanho do fundo de pedras (%)", min: 100, max: 300, step: 5, def: 100 },
     { g: "Água e ilhas", mais: 1, k: "rioT", nome: "Tamanho da textura da água (%)", min: 60, max: 250, step: 5, def: 125 },
     { g: "Água e ilhas", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 10 },
     { g: "Água e ilhas", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
@@ -537,9 +537,9 @@ Studio.register({
       for (var j = j0; j <= j1; j++) for (var i = 0; i <= i1; i++) g.drawImage(RIOC, 0, 0, 328, 624, i * TW, Math.round(j * TH - oy), TW + 1, TH + 1);
       for (var j2 = j0; j2 <= j1; j2++) for (var i2 = -1; i2 <= i1; i2++) g.drawImage(RIOT, 0, 0, 328, 624, i2 * TW + Math.round(TW / 2), Math.round(j2 * TH - oy + TH / 2), TW + 1, TH + 1);
       g.imageSmoothingEnabled = false;
-      if (P.fundo > 0 && FUNDO.complete && FUNDO.naturalWidth) { /* fundo de pedras, bem suave, quase parado (profundidade): azulejos espelhados, sem emenda */
-        var BW = Math.round(292 * P.fundoT / 100 * 0.9), BHt = Math.round(BW * 998 / 292), boy = cam * 0.55, bj0 = Math.floor(boy / BHt) - 1, bj1 = Math.floor((boy + H) / BHt) + 1; g.globalAlpha = P.fundo / 100; g.imageSmoothingEnabled = true;
-        for (var bj = bj0; bj <= bj1; bj++) for (var bi = -1; bi <= Math.ceil(W / BW) + 1; bi++) { var flX = (bi & 1) !== 0, flY = (bj & 1) !== 0, bx = bi * BW - (flX ? 0 : 0), by = Math.round(bj * BHt - boy); g.save(); g.translate(bx + (flX ? BW : 0), by + (flY ? BHt : 0)); g.scale(flX ? -1 : 1, flY ? -1 : 1); g.drawImage(FUNDO, 0, 0, BW + 1, BHt + 1); g.restore(); }
+      if (P.fundo > 0 && FUNDO.complete && FUNDO.naturalWidth) { /* fundo de pedras, bem suave, quase parado (profundidade): uma faixa só na largura, repetida só na vertical com emenda fundida (sem espelhar, sem risco) */
+        var BW = Math.max(W + 2, Math.round(W * P.fundoT / 100)), BHt = Math.round(BW * FUNDO.naturalHeight / FUNDO.naturalWidth), bx = Math.round((W - BW) / 2), boy = cam * 0.55, bj0 = Math.floor(boy / BHt) - 1, bj1 = Math.floor((boy + H) / BHt) + 1; g.globalAlpha = P.fundo / 100; g.imageSmoothingEnabled = true;
+        for (var bj = bj0; bj <= bj1; bj++) g.drawImage(FUNDO, bx, Math.round(bj * BHt - boy), BW, BHt + 1);
         g.globalAlpha = 1; g.imageSmoothingEnabled = false;
       }
     }
