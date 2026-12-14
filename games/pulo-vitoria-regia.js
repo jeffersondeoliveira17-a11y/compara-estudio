@@ -129,7 +129,7 @@ Studio.register({
     { k: "invertidaPulo", nome: "Invertida pulando (de frente)", info: "Sapo de frente no ar, durante o pulo da fase invertida.", def: "sapo-7" },
   ],
   create: function (api) {
-    var P = api.P, W = api.W, H = api.H, ROWH = P.fileira, SC = 2;
+    var P = api.P, W = api.W, H = api.H, ROWH = P.fileira, SC = 2; var FRY = Math.max(H * 0.6, H - 151.2); /* altura (na tela) onde o sapo começa: 60% em 378; em tela mais alta (arcade do app) fica sempre a ~151 px da base, e o resto da altura mostra mais rio para cima */
     var seed = (Math.random() * 1e9) | 0; /* mesma semente = mesmo rio (para jogar online depois) */
     function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -514,9 +514,9 @@ Studio.register({
     var flipFx = null; /* transição suave da fase invertida: escurece, vira, clareia */
     var INV = false; /* fase invertida: o mesmo rio, visto de cabeça para baixo (a água segue para BAIXO) */
     var SECRET = false, secN = 0, secFlash = 0; /* segredo: mosquinha + 5 pulinhos simples para baixo liberam o sentido contrário */
-    function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return INV ? P.arvY - H * 0.6 + 3 * T : P.arvY - H * 0.6 + ah - 3 * T; } /* na fase invertida a árvore fica em pé na caixa espelhada: o pé dela está do outro lado */ /* y do mundo onde a árvore "pisa" */
+    function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return INV ? P.arvY - FRY + 3 * T : P.arvY - FRY + ah - 3 * T; } /* na fase invertida a árvore fica em pé na caixa espelhada: o pé dela está do outro lado */ /* y do mundo onde a árvore "pisa" */
     function drawTree(g, cam) {
-      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (P.arvAnim >= 50 && arvaOk()) { var fw = (ARVA.naturalWidth || ARVA.width) / ARVA_N, fh = (ARVA.naturalHeight || ARVA.height), bw = Math.round(fw * P.arvT), bh = Math.round(fh * P.arvT), by = ay2 + ah2 - Math.round(90 * P.arvT), /* o pé do tronco (linha 87 do desenho) fica no mesmo lugar da árvore antiga; a sombra com os anéis verdes passa por baixo */ fr = Math.floor(clock / 0.12) % ARVA_N; if (by < H && by + bh > 0) { g.save(); if (INV) { g.translate(0, H); g.scale(1, -1); by = H - (by + bh); } g.imageSmoothingEnabled = false; g.drawImage(ARVA, fr * fw, 0, fw, fh, Math.round(P.arvX - bw / 2), by, bw, bh); g.restore(); } return; }
+      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - FRY - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (P.arvAnim >= 50 && arvaOk()) { var fw = (ARVA.naturalWidth || ARVA.width) / ARVA_N, fh = (ARVA.naturalHeight || ARVA.height), bw = Math.round(fw * P.arvT), bh = Math.round(fh * P.arvT), by = ay2 + ah2 - Math.round(90 * P.arvT), /* o pé do tronco (linha 87 do desenho) fica no mesmo lugar da árvore antiga; a sombra com os anéis verdes passa por baixo */ fr = Math.floor(clock / 0.12) % ARVA_N; if (by < H && by + bh > 0) { g.save(); if (INV) { g.translate(0, H); g.scale(1, -1); by = H - (by + bh); } g.imageSmoothingEnabled = false; g.drawImage(ARVA, fr * fw, 0, fw, fh, Math.round(P.arvX - bw / 2), by, bw, bh); g.restore(); } return; }
       if (ay2 < H && ay2 + ah2 > 0) { if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ay2 = H - (ay2 + ah2); } g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; if (INV) g.restore(); } }
     }
     function walkable(x, y) { /* só a grama, longe da água; abaixo da linha de espelho a grama é toda livre (segredo) */
@@ -636,7 +636,7 @@ Studio.register({
     function reset() {
       INV = false; flipFx = null; idleT = 0; fly = null; clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
       pig = { face: -1, x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
-      cam = s0.y - H * 0.6; cam0 = cam; fx = []; climbed = 0; pop = 0; fallT = 0;
+      cam = s0.y - FRY; cam0 = cam; fx = []; climbed = 0; pop = 0; fallT = 0;
     }
     reset();
     function ripple(x, y, big) { fx.push({ k: "r", x: x, y: y, t: 0, big: big }); }
@@ -667,8 +667,8 @@ Studio.register({
     return {
       destroy: function () {  }, decFoot: true, scrollY: function () { return cam - cam0; }, objBoxes: function () { /* caixas dos objetos do cenário que o estúdio deixa pegar e arrastar na tela */
         var out = []; if (INV) return out;
-        if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - H * 0.6 - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
-        if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - H * 0.6 - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
+        if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - FRY - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
+        if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - FRY - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) out.push({ nome: "Ilhas e sombra das ilhas", x: ix, y: iy, w: o.w, h: o.h }); }); /* ilhas: dá para selecionar (abre os ajustes), mas elas nascem sozinhas, então não arrastam */
         var iby = Math.round(STOP - cam) + ILY * CELL; if (iby < H && iby + ILH * CELL > 0) out.push({ nome: "Ilha de começo e sombra", x: SLEFT + ILX * CELL, y: iby, w: ILW * CELL, h: ILH * CELL }); /* ilha da lagoa inicial: seleciona e abre os ajustes da sombra e das ondas */
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
@@ -681,7 +681,7 @@ Studio.register({
       drawReady: function (g) {
         if (intro) {
           var V = vid(); g.imageSmoothingEnabled = false;
-          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } g.drawImage(V, 0, 150, 400, 388, 0, 0, W, H); } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
+          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } if (window.STUDIO_H) { var vw = Math.min(400, 388 * W / H); g.drawImage(V, (400 - vw) / 2, 150, vw, 388, 0, 0, W, H); } else g.drawImage(V, 0, 150, 400, 388, 0, 0, W, H); } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
           var nw = performance.now(); if (!introT0) introT0 = nw; if (tp === 0 && nw - introT0 > 3200) { tp = 1; tT = tT1 = nw; } /* depois de ~3 s de lagoa o título entra sozinho */
           drawTitulo(g, nw);
           return;
@@ -765,7 +765,7 @@ Studio.register({
         else { fly.t += dt; if (fly.t > 6) { fly = null; idleT = 0; } }
         if (pig.on && pig.st === "idle") { pig.x = pig.on.x; if (pig.on.mv && (pig.x < 6 || pig.x > W - 6 || pig.on.hid)) { pig.on = null; fall(); } }
         /* câmera */
-        cam += ((pig.y - H * 0.6) - cam) * Math.min(1, 5 * dt);
+        cam += ((pig.y - FRY) - cam) * Math.min(1, 5 * dt);
         padsNear(cam - 40, cam + H + 40).forEach(function (p) {
           if (p.st === "wob") { p.t += dt; if (p.t > P.queda / 100 * (p.qk || 1)) { p.st = "sink"; p.t = 0; ripple(p.x, p.y + 6, 0); } }
           else if (p.st === "sink") { p.t += dt; if (pig.on === p && p.t > 0.12 && pig.st === "idle") { pig.on = null; fall(); } if (p.t > 0.5) { p.st = "gone"; p.t = 0; } }
@@ -809,7 +809,7 @@ Studio.register({
         /* segredo: a mesma cena virada de cabeça para baixo logo abaixo (a grama continua, lago invertido embaixo) */
         if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { g.drawImage(SCENE2, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); islShadow(g, { w: ILW * CELL, h: ILH * CELL }, ILX * CELL, ILY * CELL, "iniSomb"); g.drawImage(ILAGOA, ILX * CELL, ILY * CELL, ILW * CELL, ILH * CELL); } else { islShadow(g, { w: ILW * CELL, h: ILH * CELL }, ILX * CELL, ILY * CELL, "iniSomb"); g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); } g.restore(); } /* na fase invertida as duas metades usam a mesma imagem (sem tom diferente na emenda) */
         /* tronco na grama (cena inicial) */
-        if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(P.troncoY - H * 0.6 - cam - th / 2); if (ty < H && ty + th > 0) {
+        if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(P.troncoY - FRY - cam - th / 2); if (ty < H && ty + th > 0) {
           if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ty = H - (ty + th); } /* tronco fica em pé */
           g.save(); g.translate(P.troncoX, ty + th / 2); g.rotate(P.troncoR * Math.PI / 180); g.translate(-P.troncoX, -(ty + th / 2)); /* tronco inclinado */
           if (P.troncoSomb > 0) { /* mesma sombra pixelada do sapo, um pouco mais escura */

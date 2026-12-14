@@ -47,7 +47,7 @@
   };
   Object.keys(FT).forEach(function (k) { FT[k] = FT[k].split("|"); });
 
-  var H = 378; /* altura da área de jogo, igual à da landing */
+  var H = Math.max(200, Math.round(window.STUDIO_H || 378)); /* altura da área de jogo: 378 igual à da landing; no app (tela alta do arcade) a página define window.STUDIO_H */
   var GAMES = {}, ORDER = [], IMGS = {};
 
   /* ---------- utilidades ---------- */

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=360, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Pulo do Sapo (jogo do app)</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0B0F1C;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#0B0F1C}
+</style>
+<script>
+/* Página só do jogo, feita para a tela alta do arcade dentro do app (WebView 360 de largura, altura livre).
+   A altura vem do próprio WebView; o jogo se ajusta a ela. Mesmo molde do jogo.html do Cofrinho:
+   o app carrega a página durante o zoom do arcade e manda começar (window.__cfStart) quando o zoom termina;
+   o botão "Voltar" do app manda a página fechar (window.__cfAdeus). */
+window.STUDIO_H = Math.max(394, window.innerHeight || 394);
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<script src="assets-data.js"></script>
+<script src="decoracao.js"></script>
+<script src="engine.js"></script>
+<script src="sfx.js"></script>
+<script src="assets/sapos/lista.js"></script>
+<script src="games/pulo-vitoria-regia.js"></script>
+<script src="sapo-config.js"></script>
+<script>
+(function(){
+  var ID = "vitoria-regia", ready = false, want = false, started = false;
+  function msg(t){ try{ window.ReactNativeWebView.postMessage(t); }catch(e){} }
+  /* ajustes feitos no estúdio (botão "Exportar para o app"): entram no lugar dos valores salvos do navegador */
+  try{ var C = window.SAPO_CFG; if(C) for(var k in C) if(C.hasOwnProperty(k)) localStorage.setItem(k, C[k]); }catch(e){}
+  function run(){
+    if(started) return; started = true;
+    Studio.start(ID, document.getElementById("stage"));
+  }
+  window.__cfStart = function(){ want = true; if(ready) run(); };
+  window.__cfAdeus = function(done){ /* sai: apaga o jogo e avisa o app */
+    var s = document.getElementById("stage"); s.style.transition = "opacity .35s"; s.style.opacity = "0";
+    setTimeout(function(){ try{ Studio.stop && Studio.stop(); }catch(e){} (done || function(){ msg("fechar"); })(); }, 380);
+  };
+  window.addEventListener("load", function(){
+    ready = true;
+    if(want || window.__cfWant) setTimeout(run, 50);
+    else setTimeout(function(){ want = true; run(); }, 6000);   /* plano B: abriu fora do app */
+  });
+})();
+</script>
+</body>
+</html>
