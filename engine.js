@@ -110,6 +110,11 @@
   function decSave(id) { try { localStorage.setItem("st_dec_" + id, JSON.stringify(DECS[id] || [])); return true; } catch (_) { return false; } }
   function decImg(src) { var k = (window.Studio && window.Studio.decRes && window.Studio.decRes(src)) || res(src); if (!k) return null; if (!IMGS[k]) { var i = new Image(); i.src = k; IMGS[k] = i; } return IMGS[k]; }
   function decSize(d, im) { var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1; return { w: d.w, h: Math.max(1, Math.round(d.w * nh / nw * (d.sy || 100) / 100)) }; }
+  var ROTC = {};
+  function decRot(im, key, deg) { /* gira a sombra no quadriculado do desenho (1 px por célula, sem suavizar) e só depois amplia: continua pixel art */
+    var k = key + "|" + deg; if (ROTC[k]) return ROTC[k]; var a = deg * Math.PI / 180, w = im.naturalWidth, h = im.naturalHeight, S = Math.ceil(Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) + 2, T = Math.ceil(Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) + 2;
+    var c = document.createElement("canvas"); c.width = S; c.height = T; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.translate(S / 2, T / 2); x.rotate(a); x.drawImage(im, -w / 2, -h / 2); return (ROTC[k] = c);
+  }
   function decShadow(d) { return /(^|\/)sombras\//.test(d.src || ""); } /* sombras ficam sempre por baixo do sapo e das plantas */
   function decDraw(g, id, W, off, mode, footY) { /* mode "back": só as que ficam atrás do sapo (base acima dos pés dele) · "front": as outras · sem mode: todas */
     var L = decGet(id); if (!L.length) return;
@@ -118,7 +123,10 @@
       var q = d.sh; if (!q || !q.on) return; var si = decImg(q.m), oi = decImg(d.src); if (!si || !si.complete || !si.naturalWidth || !oi || !oi.naturalWidth) return;
       var oz = decSize(d, oi), sw = Math.max(2, q.w || Math.round(d.w * 0.9)), shh = Math.max(1, Math.round(sw * si.naturalHeight / si.naturalWidth));
       g.globalAlpha = q.a == null ? 1 : Math.max(0, Math.min(1, q.a / 100));
-      g.drawImage(si, Math.round(d.fx * W + (q.dx || 0) - sw / 2), Math.round(d.y - off + oz.h / 2 + (q.dy || 0) - shh / 2), sw, shh); g.globalAlpha = 1;
+      var cxs = Math.round(d.fx * W + (q.dx || 0)), cys = Math.round(d.y - off + oz.h / 2 + (q.dy || 0));
+      if (q.r) { var rc = decRot(si, q.m, q.r), kk = sw / si.naturalWidth; g.drawImage(rc, Math.round(cxs - rc.width * kk / 2), Math.round(cys - rc.height * kk / 2), Math.round(rc.width * kk), Math.round(rc.height * kk)); }
+      else g.drawImage(si, Math.round(cxs - sw / 2), Math.round(cys - shh / 2), sw, shh);
+      g.globalAlpha = 1;
     });
     L.slice().sort(function (a, b) { return (decShadow(b) ? 1 : 0) - (decShadow(a) ? 1 : 0); }).forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2, behind = decShadow(d) || (footY != null && base <= footY); if ((mode === "back") !== behind) return; } g.globalAlpha = d.a == null ? 1 : Math.max(0, Math.min(1, d.a / 100)); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); g.globalAlpha = 1; });
   }
