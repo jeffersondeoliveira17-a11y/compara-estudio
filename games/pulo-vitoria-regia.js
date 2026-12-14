@@ -681,7 +681,7 @@ Studio.register({
       drawReady: function (g) {
         if (intro) {
           var V = vid(); g.imageSmoothingEnabled = false;
-          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } if (window.STUDIO_H) { var vw = Math.min(400, 388 * W / H); g.drawImage(V, (400 - vw) / 2, 150, vw, 388, 0, 0, W, H); } else g.drawImage(V, 0, 150, 400, 388, 0, 0, W, H); } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
+          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } var ar = W / H, vw = ar < 400 / 388 ? 388 * ar : 400, vh = ar < 400 / 388 ? 388 : 400 / ar; g.drawImage(V, (400 - vw) / 2, 150 + (388 - vh) / 2, vw, vh, 0, 0, W, H); /* preenche a tela sem esticar: mantém a proporção e corta o que sobra */ } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
           var nw = performance.now(); if (!introT0) introT0 = nw; if (tp === 0 && nw - introT0 > 3200) { tp = 1; tT = tT1 = nw; } /* depois de ~3 s de lagoa o título entra sozinho */
           drawTitulo(g, nw);
           return;
