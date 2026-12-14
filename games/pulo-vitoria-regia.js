@@ -524,7 +524,7 @@ Studio.register({
     }
     /* ---- água animada: trecho só de água do vídeo do rio (assets/cenario/agua.webm/.mp4), em laço, repetido espelhando (sem emenda) por todo o fundo, inclusive embaixo da lagoa inicial ---- */
     /* água por quadros (folha com 80 quadros num ciclo fechado): o próprio jogo escolhe o quadro pelo relógio, então não há vídeo para reiniciar nem piscada; velocidade livre, com mistura entre quadros vizinhos */
-    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.png");
+    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg");
     function rioOn() { return P.rio > 0 && RIOS.complete && RIOS.naturalWidth > 0; }
     var RIOM = null, RIOT = null;
     function rioWater(g, cam) { /* sem espelhar (a água corre sempre para o mesmo lado): azulejos lado a lado + uma 2ª camada deslocada meio azulejo, com bordas esmaecidas, que cobre as emendas da 1ª */
