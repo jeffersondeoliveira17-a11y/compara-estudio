@@ -406,13 +406,22 @@ Studio.register({
           for (var kk = k0 - 1; kk <= k0; kk++) { if (kk < 0) continue; fishSlot(fi, kk).forEach(function (j) { [0, 1].forEach(function (landing) { var te = kk * fi.S + j.o - fi.t0 + (landing ? j.d : 0), age = clock - te; if (age < 0 || age > 0.85) return; var ex = Math.round(fishAt(fi, te + (landing ? 0.0001 : 0)).x), r = age / 0.85, blk0 = padOver(ex, fi.y), rx = (5 + 17 * r) * (landing ? 1 : 0.85), ry = rx * 0.38; if (blk0) return; g.fillStyle = "rgba(225,247,255," + (0.75 * (1 - r)).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += 2 / rx) g.fillRect(Math.round((ex + Math.cos(an) * rx) / 2) * 2, Math.round((base + Math.sin(an) * ry) / 2) * 2, 2, 2); if (age < 0.5) for (var q = 0; q < 5; q++) { var vx = (q - 2) * 11 + 4 * Math.sin(q * 7.3), vy = (landing ? 34 : 48) + (q % 3) * 9, dx = ex + vx * age, dy = base - (vy * age - 0.5 * 230 * age * age); g.fillStyle = "rgba(255,255,255," + (1 - age / 0.5).toFixed(2) + ")"; g.fillRect(Math.round(dx / 2) * 2, Math.round(dy / 2) * 2, 2, 2); } }); }); }
         }
         if ((pass === 1) === !!st.jmp) continue;
-        var air = !!st.jmp, hgt = air ? st.jmp.H * 4 * st.u * (1 - st.u) : 0, top = Math.round(base - fh / 2 - hgt + (air ? 0 : Math.sin(clock * 2 + fi.ph) * 2));
-        if (air) { var sr = fw * 0.3 * (1 - 0.4 * hgt / (st.jmp.H || 1)); g.fillStyle = "rgba(8,36,64,0.22)"; g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base - 2, Math.round(sr * 1.2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr) / 2) * 2, base, Math.round(sr * 2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base + 2, Math.round(sr * 1.2 / 2) * 2, 2); }
-        var tl = air ? (1 - 2 * st.u) * 0.32 : 0, wagA = air ? 1.8 : 1.0, ph = clock * (air ? 16 : 9) + fi.ph;
-        if (INV) { g.save(); g.translate(0, 2 * (top + fh / 2)); g.scale(1, -1); } /* peixe em pé na fase invertida */
-        g.save(); g.translate(Math.round(st.x), 0); if (st.movR) g.scale(-1, 1); g.globalAlpha = air ? 1 : 0.92;
-        for (var cx = 0; cx < nw; cx++) { var wag = wagA * Math.sin(ph - cx * 0.4) * Math.max(0, Math.min(1, (cx - 7) / 14)), oy = Math.round(Math.round(-tl * (nw / 2 - cx) + wag) * s), x0 = Math.round(cx * s), x1 = Math.round((cx + 1) * s); g.drawImage(PEIXE, cx, 0, 1, nh, Math.round(-fw / 2) + x0, top + oy, Math.max(1, x1 - x0), fh); }
-        g.restore(); g.globalAlpha = 1; if (INV) g.restore();
+        var air = !!st.jmp, pk = air ? fh * 0.8 + st.jmp.H * 1.2 : 0, hgt = air ? pk * 4 * st.u * (1 - st.u) : 0, top = Math.round(base - fh / 2 - hgt + (air ? 0 : Math.sin(clock * 2 + fi.ph) * 2));
+        if (air) { var sr = fw * 0.3 * (1 - 0.4 * Math.min(1, hgt / pk)); g.fillStyle = "rgba(8,36,64,0.22)"; g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base - 2, Math.round(sr * 1.2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr) / 2) * 2, base, Math.round(sr * 2 / 2) * 2, 2); g.fillRect(Math.round((st.x - sr * 0.6) / 2) * 2, base + 2, Math.round(sr * 1.2 / 2) * 2, 2); }
+        var tl = air ? (1 - 2 * st.u) * 0.5 : 0, wagA = air ? 2.2 : 1.0, ph = clock * (air ? 16 : 9) + fi.ph;
+        /* a parte que está dentro da água fica fosca; a que saiu da água tem a cor viva */
+        var parts = air && top + fh > base ? [[-1e4, base, 1], [base, 1e4, 0]] : [[-1e4, 1e4, air ? 1 : 0]];
+        parts.forEach(function (pt) {
+          g.save(); g.beginPath(); g.rect(-10, pt[0], W + 20, pt[1] - pt[0]); g.clip();
+          if (INV) { g.translate(0, 2 * (top + fh / 2)); g.scale(1, -1); } /* peixe em pé na fase invertida */
+          g.save(); g.translate(Math.round(st.x), 0); if (st.movR) g.scale(-1, 1); g.globalAlpha = pt[2] ? 1 : (air ? 0.7 : 0.8);
+          for (var cx = 0; cx < nw; cx++) { var wag = wagA * Math.sin(ph - cx * 0.4) * Math.max(0, Math.min(1, (cx - 7) / 14)), oy = Math.round(Math.round(-tl * (nw / 2 - cx) + wag) * s), x0 = Math.round(cx * s), x1 = Math.round((cx + 1) * s); g.drawImage(PEIXE, cx, 0, 1, nh, Math.round(-fw / 2) + x0, top + oy, Math.max(1, x1 - x0), fh); }
+          g.restore(); g.restore();
+        });
+        if (air) { /* marola na linha da água enquanto o peixe ainda está entrando/saindo + gotas escorrendo */
+          if (top + fh > base - 2) { var fr = Math.min(1, (top + fh - base + 2) / 10); g.fillStyle = "rgba(235,250,255," + (0.85 * fr).toFixed(2) + ")"; var ww = Math.round(fw * 0.5 / 2) * 2; g.fillRect(Math.round(st.x / 2) * 2 - ww / 2, Math.round(base / 2) * 2 - 2, ww, 2); }
+          for (var q = 1; q <= 5; q++) { var age = q * 0.055, s2 = fishAt(fi, clock - age); if (!s2.jmp || s2.jmp !== st.jmp) break; var h2 = pk * 4 * s2.u * (1 - s2.u), dx = s2.x + (q % 2 ? -1 : 1) * (3 + q * 1.5), dy = base - h2 - fh * 0.1 + 0.5 * 200 * age * age; if (dy >= base) continue; g.fillStyle = "rgba(235,250,255," + (1 - q / 6).toFixed(2) + ")"; g.fillRect(Math.round(dx / 2) * 2, Math.round(dy / 2) * 2, 2, 2); }
+        }
       }
     }
     var MOSCA = api.img("assets/cenario/mosca.png");
