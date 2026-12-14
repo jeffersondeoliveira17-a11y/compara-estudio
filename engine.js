@@ -256,13 +256,15 @@
   function over(g, W, S, game) {
     g.fillStyle = "rgba(13,17,33,.86)"; g.fillRect(0, 0, W, H);
     textC(g, "SCORE " + S.score, W / 2, 40, 3, "#fff");
-    textC(g, "RECORDE " + S.best + "  ·  TENTATIVA " + S.tries, W / 2, 80, 2, "#BFD0FF");
+    var TALL = H > 390; /* tela alta do arcade do app: reorganizada (a de 378 de altura continua igual) */
+    if (TALL) { textC(g, "RECORDE " + S.best, W / 2, 80, 2, "#BFD0FF"); textC(g, "TENTATIVA " + S.tries, W / 2, 106, 2, "#BFD0FF"); }
+    else textC(g, "RECORDE " + S.best + "  ·  TENTATIVA " + S.tries, W / 2, 80, 2, "#BFD0FF");
     var GI = game && game.overImg && game.overImg();
     if (GI && GI.complete && GI.naturalWidth) { /* título em pixel do jogo (cor muda conforme o sapo): cai com um quique */
       var sc = 3 /* 3x exato: cada quadradinho do título = 3 px */, tw = GI.naturalWidth * sc, th = GI.naturalHeight * sc, u = Math.min(1, S.overT / 0.45), yo = u < 1 ? -Math.round((1 - u) * (1 - u) * 90) : Math.round(Math.sin(Math.min(1, (S.overT - 0.45) / 0.5) * Math.PI) * -4);
-      g.imageSmoothingEnabled = false; g.drawImage(GI, Math.round((W - tw) / 2), 106 + Math.round((126 - th) / 2) + yo, tw, th);
-    } else textC(g, "GAME OVER", W / 2, 130, 5, "#FFE24A", "#2A55E5");
-    if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, S.newRec ? "NOVO RECORDE! TOQUE" : "TOQUE PARA JOGAR DE NOVO", W / 2, 260, 2, S.newRec ? "#FFE600" : "#FFE24A");
+      g.imageSmoothingEnabled = false; g.drawImage(GI, Math.round((W - tw) / 2), (TALL ? Math.round(H * 0.46 - th / 2) : 106 + Math.round((126 - th) / 2)) + yo, tw, th);
+    } else textC(g, "GAME OVER", W / 2, TALL ? Math.round(H * 0.46) : 130, 5, "#FFE24A", "#2A55E5");
+    if (S.overT > 0.6 && Math.floor(performance.now() / 500) % 2) textC(g, S.newRec ? "NOVO RECORDE! TOQUE" : (TALL ? "TENTAR DE NOVO" : "TOQUE PARA JOGAR DE NOVO"), W / 2, TALL ? Math.round(H * 0.86) : 260, 2, S.newRec ? "#FFE600" : "#FFE24A");
   }
 
 
