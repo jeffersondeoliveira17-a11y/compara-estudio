@@ -335,7 +335,7 @@ Studio.register({
       }
       var blink = Math.floor(t * 2.4) % 2 === 0, YT = 309 + (EY ? EY - 40 : 0); /* INSERT COIN / PRESS START: mesma posição do Cofrinho (rodapé, 40 acima) */
       if (tp === 1 && p >= 1) { var tw = api.textW("INSERT COIN", 1.6), cx = Math.round((W - tw) / 2) - 22; g.save(); g.imageSmoothingEnabled = false; if (COINS.complete) g.drawImage(COINS, (Math.floor(t * 10) % 7) * 12, 0, 12, 16, cx, YT, 15, 20); if (blink) { g.shadowColor = "#ffd54a"; g.shadowBlur = 7; api.text(g, "INSERT COIN", cx + 22, YT + 5, 1.6, "#ffd54a"); } g.restore(); }
-      else if (tp === 1.5) { var q = Math.min(1, (now - tT) / 700), s2 = 1 - q * 0.35, yc = YT - 72 + q * 80; g.save(); g.imageSmoothingEnabled = false; if (COINS.complete) g.drawImage(COINS, (Math.floor(t * 14) % 7) * 12, 0, 12, 16, 195 - 18 * s2, yc - 24 * s2, 36 * s2, 48 * s2); g.restore(); if (q >= 1) { tp = 2; tT = now; } }
+      else if (tp === 1.5) { var q = Math.min(1, (now - tT) / 700), s2 = 1 - q * 0.35, yc = YT - 72 + q * 80; g.save(); g.imageSmoothingEnabled = false; if (COINS.complete) g.drawImage(COINS, (Math.floor(t * 14) % 7) * 12, 0, 12, 16, W / 2 - 18 * s2 + 0.5, yc - 24 * s2, 36 * s2, 48 * s2); g.restore(); if (q >= 1) { tp = 2; tT = now; } }
       else if (tp === 2 && blink) { g.save(); g.shadowColor = "#3dffb0"; g.shadowBlur = 8; api.textC(g, "PRESS START", W / 2, YT + 3, 2, "#3dffb0"); g.restore(); }
       if (tp === 3) { var f = Math.min(1, (now - tT) / 350); g.fillStyle = "rgba(255,248,232," + f.toFixed(3) + ")"; g.fillRect(0, 0, W, H); if (f >= 1) { intro = false; tp = 0; } }
     }
@@ -683,7 +683,7 @@ Studio.register({
       drawReady: function (g) {
         if (intro) {
           var V = vid(); g.imageSmoothingEnabled = false;
-          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } var ar = W / H, vw = ar < 400 / 388 ? 388 * ar : 400, vh = ar < 400 / 388 ? 388 : 400 / ar; g.drawImage(V, (400 - vw) / 2, 150 + (388 - vh) / 2, vw, vh, 0, 0, W, H); /* preenche a tela sem esticar: mantém a proporção e corta o que sobra */ } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
+          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } var ar = W / H, vw, vh, vy; if (EY) { vw = Math.min(400, 712 * ar); vh = vw / ar; vy = Math.max(0, Math.min(712 - vh, 344 - vh / 2)); } else { vw = ar < 400 / 388 ? 388 * ar : 400; vh = ar < 400 / 388 ? 388 : 400 / ar; vy = 150 + (388 - vh) / 2; } g.drawImage(V, (400 - vw) / 2, vy, vw, vh, 0, 0, W, H); /* tela alta: mostra mais do vídeo (sapinhos mais afastados), sempre proporcional */ /* preenche a tela sem esticar: mantém a proporção e corta o que sobra */ } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
           var nw = performance.now(); if (!introT0) introT0 = nw; if (tp === 0 && nw - introT0 > 3200) { tp = 1; tT = tT1 = nw; } /* depois de ~3 s de lagoa o título entra sozinho */
           drawTitulo(g, nw);
           return;
