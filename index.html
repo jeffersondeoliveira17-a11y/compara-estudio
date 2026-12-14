@@ -74,7 +74,7 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 #stage.grid::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.16) 1px,transparent 1px);background-size:2px 2px}
 .hero.land{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;justify-items:center}
 .hero.land .mid{justify-self:center}
-.hero.land .wing{flex-direction:row;flex-wrap:wrap;width:100%;max-height:none;align-items:stretch}
+.hero.land .wing{flex-direction:row;flex-wrap:wrap;width:100%;max-height:132px;align-items:stretch}
 .hero.land .wb{flex:1 1 220px}
 #wr .gal{display:block}#wr .galb{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 4px}.galg{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}.galg:first-child{margin-top:0}.galb div{text-align:center;font-size:10px;color:var(--mid)}.galb img{image-rendering:pixelated;height:26px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px}#wr .states,.states{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}.states .st b{white-space:nowrap}.states .st{display:flex;flex-direction:column;align-items:center;text-align:center}.states select{width:100%;max-width:120px}.inf{display:inline-block;width:14px;height:14px;line-height:14px;border:1px solid var(--ink2);border-radius:50%;font-size:9px;font-style:normal;text-align:center;cursor:help;margin-left:3px;vertical-align:middle}#wr .wb h5 .sub{float:right;margin:-2px 0 0}#wr{overflow:auto;scrollbar-width:thin}#wr::-webkit-scrollbar{width:4px}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:16px}
@@ -136,7 +136,7 @@ b.ed{cursor:text;border-bottom:1px dashed var(--ink);padding:0 3px;outline:none;
 <div class="page">
 <div class="top"><span class="tick"></span><span class="brand">Estúdio de jogos · Compara</span><span class="sp"></span>
 <select id="game" title="Jogo"></select>
-<select id="dev" title="Tamanho do celular"><option value="360">Celular 360</option><option value="390" selected>Celular 390</option><option value="430">Celular 430</option><option value="560">Tablet 560</option></select>
+<select id="dev" title="Tamanho do celular"><option value="360">Celular 360</option><option value="390" selected>Celular 390</option><option value="430">Celular 430</option><option value="560">Tablet 560</option><option value="360x600">Arcade do app 360×600</option><option value="360x660">Arcade do app 360×660</option><option value="360x720">Arcade do app 360×720</option></select>
 <button id="rot" title="Girar o celular">↻ Girar celular</button>
 <label class="zoom">Zoom <input type="range" id="zm" min="50" max="150" step="5" value="100"><b id="zv">100%</b></label>
 <button id="rs" class="solid">Reiniciar</button></div>
@@ -185,9 +185,9 @@ function slotVals(){var d=Studio.games[cur()],sv={};try{sv=JSON.parse(localStora
  var o={};(d.slots||[]).forEach(function(s){o[s.k]=sv[s.k]||s.def});return o}
 /* celular: vertical ou horizontal */
 function layout(){
- var w=+dev.value,gw=land?Math.round(w*2.1):w;
+ var dv=String(dev.value),ar=dv.indexOf("x")>0,w=parseInt(dv,10),ah=ar?parseInt(dv.split("x")[1],10):378,gw=ar?(land?ah:w):(land?Math.round(w*2.1):w),gh=ar?(land?w:ah):378;Studio.setH(gh);st.style.height=gh+"px";
  phone.className="phone "+(land?"landscape":"portrait");hero.classList.toggle("land",land);
- $("sbar").style.display=land?"none":"flex";$("rest").style.display=land?"none":"block";
+ $("sbar").style.display=(land||ar)?"none":"flex";$("rest").style.display=(land||ar)?"none":"block";
  $("screen").style.width=gw+"px";st.style.width=gw+"px";
  $("rot").textContent=land?"↻ Virar em pé":"↻ Virar deitado";
  fitPhone()}
