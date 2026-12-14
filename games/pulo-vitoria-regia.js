@@ -75,8 +75,8 @@ Studio.register({
     { g: "Sombra do tronco", k: "troncoSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 95 },
     { g: "Sombra do tronco", k: "troncoSombA", nome: "Altura (%)", min: 10, max: 200, step: 5, def: 40 },
     { g: "Sombra do tronco", k: "troncoSombD", nome: "Distância da base (px)", min: -10, max: 30, step: 1, def: 3 },
-    { g: "Água e ilhas", k: "rio", nome: "Fundo: 0 água do jogo · 100 rio animado", min: 0, max: 100, step: 100, def: 100 },
-    { g: "Água e ilhas", k: "rioFrente", nome: "Margens do rio por cima das folhas (%)", min: 0, max: 100, step: 5, def: 100 },
+    { g: "Água e ilhas", k: "rio", nome: "Água: 0 do jogo · 100 animada (vídeo)", min: 0, max: 100, step: 100, def: 100 },
+    { g: "Água e ilhas", mais: 1, k: "rioT", nome: "Tamanho da textura da água (%)", min: 60, max: 250, step: 5, def: 125 },
     { g: "Água e ilhas", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 10 },
     { g: "Água e ilhas", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
   ],
@@ -519,24 +519,18 @@ Studio.register({
       if (cy < STOP - 90 && R() < P.ilhas / 100) { var k = 0; var ix0 = 50 + R() * (W - 100), iy0 = cy + (R() - .5) * 50; o.push({ x: ix0, y: iy0, k: k, w: ISZ[k][0] * CELL, h: ISZ[k][1] * CELL, pad: { x: ix0 - 12, y: iy0 - 8, type: "stone", st: "idle", t: 0, v: 0, r: Math.max(1, Math.round(-iy0 / ROWH)) } }); }
       return (isl[b] = o);
     }
-    /* ---- fundo "rio animado": vídeo em laço (assets/cenario/rio.webm/.mp4), repetido para cima espelhando a cada volta; as margens (esq./dir.) viram terra: folhas, peixes e ilhas ficam só dentro do canal ---- */
+    /* ---- água animada: trecho só de água do vídeo do rio (assets/cenario/agua.webm/.mp4), em laço, repetido espelhando (sem emenda) por todo o fundo, inclusive embaixo da lagoa inicial ---- */
     var RIOV = document.createElement("video"); RIOV.muted = true; RIOV.loop = true; RIOV.playsInline = true; RIOV.setAttribute("playsinline", ""); RIOV.preload = "auto";
-    RIOV.src = RIOV.canPlayType('video/webm; codecs="vp9"') ? "assets/cenario/rio.webm" : "assets/cenario/rio.mp4"; try { var rp = RIOV.play(); if (rp && rp.catch) rp.catch(function () {}); } catch (_) {}
-    var RIOK = W / 400, RIOTH = Math.round(613 * RIOK), RXL = [184,184,186,188,190,188,182,173,167,165,167,167,167,165,163,162,162,162,161,160,158,156,154,152,150,145,141,138,136,136,133,126,116,109,106,106,106,107,108,107,104,99,96,96,98,99,99,100,101,102,102,102,102,102,102,101,99,99,99,100,101,102,103,104,104,104,103,101,99,97,95,92,89,86,84,82,79,76,72,66,61,56,53,53,55,58,61,64,67,69,72,75,77,78,80,82,84,87,89,91,92,94,96,98,100,102,103,104,105,107,108,109,110,113,118,125,130,132,129,126,122,120,120,120,122,125,131,136,140,142,143,143,144,146,147,147,147,146,145,144,142,141,139,136,130,125,121,121,123,132,141,148,152,154], RXR = [315,312,305,301,301,303,305,306,306,307,307,308,308,308,309,309,310,311,312,313,313,313,313,313,312,310,308,307,306,306,306,306,306,307,308,309,311,313,316,319,323,327,331,334,336,337,339,340,340,339,338,337,336,336,335,333,332,330,328,326,324,322,321,319,317,314,312,311,311,311,312,313,314,314,314,314,313,311,309,308,307,306,305,304,304,304,305,307,309,311,313,316,319,321,324,326,327,327,326,323,317,310,302,297,295,298,303,308,310,311,310,309,307,304,301,298,295,293,290,288,287,285,283,283,283,285,286,286,287,288,286,283,276,271,269,270,272,275,277,279,281,282,284,285,287,288,288,288,289,289,287,282,278,275];
-    function rioOn() { return P.rio > 0 && !INV && RIOV.readyState >= 2; }
-    function rioRow(y) { var u = STOP - y; if (u < 0) return null; var n = Math.floor(u / RIOTH), v = u - n * RIOTH, r = n % 2 === 0 ? RIOTH - v : v, i = Math.max(0, Math.min(RXL.length - 1, Math.round(r / RIOK / 4))); return [RXL[i] * RIOK, RXR[i] * RIOK]; }
-    function rioTiles(g, cam, banks) { /* banks=false: o rio inteiro (fundo) · banks=true: só as margens, por cima das folhas */
-      var n0 = Math.max(0, Math.floor((STOP - (cam + H)) / RIOTH)), n1 = Math.floor((STOP - cam) / RIOTH); g.imageSmoothingEnabled = true;
-      for (var n = n0; n <= n1; n++) {
-        var yTop = Math.round(STOP - (n + 1) * RIOTH - cam); g.save(); if (n % 2) { g.translate(0, yTop + RIOTH); g.scale(1, -1); } else g.translate(0, yTop);
-        if (!banks) g.drawImage(RIOV, 0, 0, 400, 613, 0, 0, W, RIOTH + 1);
-        else { var ky = RIOTH / 613; [0, 1].forEach(function (sd) { g.save(); g.beginPath(); g.moveTo(sd ? W : 0, 0); for (var i = 0; i < RXL.length; i++) g.lineTo((sd ? RXR[i] : RXL[i]) * RIOK, i * 4 * ky); g.lineTo(sd ? W : 0, RIOTH); g.closePath(); g.clip(); g.globalAlpha = P.rioFrente / 100; g.drawImage(RIOV, 0, 0, 400, 613, 0, 0, W, RIOTH + 1); g.restore(); }); }
-        g.restore();
+    RIOV.src = RIOV.canPlayType('video/webm; codecs="vp9"') ? "assets/cenario/agua.webm" : "assets/cenario/agua.mp4"; try { var rp = RIOV.play(); if (rp && rp.catch) rp.catch(function () {}); } catch (_) {}
+    function rioOn() { return P.rio > 0 && RIOV.readyState >= 2; }
+    function rioWater(g, cam) {
+      var TW = Math.round(164 * P.rioT / 100), TH = Math.round(312 * P.rioT / 100), oy = cam * 0.9, j0 = Math.floor(oy / TH), j1 = Math.floor((oy + H) / TH), i1 = Math.ceil(W / TW); g.imageSmoothingEnabled = true;
+      for (var j = j0; j <= j1; j++) for (var i = 0; i <= i1; i++) {
+        var fx = i % 2 !== 0, fy = ((j % 2) + 2) % 2 === 1, x0 = i * TW, y0 = Math.round(j * TH - oy); g.save(); g.translate(fx ? x0 + TW : x0, fy ? y0 + TH : y0); g.scale(fx ? -1 : 1, fy ? -1 : 1); g.drawImage(RIOV, 0, 0, 328, 624, 0, 0, TW + 1, TH + 1); g.restore();
       }
       g.imageSmoothingEnabled = false;
     }
     function blocked(x, y) {
-      if (P.rio > 0 && !INV && y < STOP) { var re = rioRow(y); if (re && (x < re[0] + 6 || x > re[1] - 6)) return true; }
       if (y >= STOP) return !waterAt(x, y);
       var b = Math.floor(-y / BH), bs = [b - 1, b, b + 1];
       for (var i = 0; i < 3; i++) if (bs[i] >= 0) { var o = band(bs[i]); for (var j = 0; j < o.length; j++) { var dx = (x - o[j].x) / (o[j].w * 0.44 + 14), dy = (y - o[j].y) / (o[j].h * 0.4 + 10); if (dx * dx + dy * dy < 1) return true; } }
@@ -750,7 +744,7 @@ Studio.register({
         g.fillStyle = gr; g.fillRect(0, 0, W, H);
         if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); } /* fase invertida */
         var oy = -((cam * 0.9) % 160 + 160) % 160;
-        if (rioOn()) rioTiles(g, cam, false); else
+        if (rioOn()) rioWater(g, cam); else
         for (var yy = oy - 160; yy < H; yy += 160) for (var xx = 0; xx < W; xx += 160) g.drawImage(TILE, xx, yy);
         /* ondulações */
         fx.forEach(function (f) { if (f.k !== "r") return; var u = f.t / 0.9, rr = (f.big ? 46 : 28) * u + 6; g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - u)) + ")"; g.lineWidth = 2; g.beginPath(); g.ellipse(f.x, f.y - cam, rr, rr * 0.45, 0, 0, 7); g.stroke(); });
@@ -761,9 +755,6 @@ Studio.register({
             g.drawImage(SCENE2, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
             var idx = SLEFT + ILX * CELL, idy = Math.round(STOP - cam) + ILY * CELL; g.save(); g.translate(0, 2 * idy + ILH * CELL); g.scale(1, -1); g.drawImage(ILAGOA, idx, idy, ILW * CELL, ILH * CELL); g.restore();
           } else g.drawImage(SCENE, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
-        }
-        if (rioOn() && SEAM - cam > 0) { /* costura: o rio entra suave por cima do topo da lagoa inicial */
-          var yS = Math.round(STOP - cam), FD = 48; if (yS > -FD && yS < H) { g.save(); g.imageSmoothingEnabled = true; for (var fi2 = 0; fi2 < 12; fi2++) { g.save(); g.beginPath(); g.rect(0, yS + fi2 * (FD / 12), W, FD / 12 + 1); g.clip(); g.globalAlpha = 1 - (fi2 + 0.5) / 12; g.translate(0, yS + RIOTH); g.scale(1, -1); g.drawImage(RIOV, 0, 0, 400, 613, 0, 0, W, RIOTH + 1); g.restore(); } g.restore(); }
         }
         /* segredo: a mesma cena virada de cabeça para baixo logo abaixo (a grama continua, lago invertido embaixo) */
         if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { g.drawImage(SCENE2, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.drawImage(ILAGOA, ILX * CELL, ILY * CELL, ILW * CELL, ILH * CELL); } else g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.restore(); } /* na fase invertida as duas metades usam a mesma imagem (sem tom diferente na emenda) */
@@ -797,7 +788,6 @@ Studio.register({
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
         });
         fishPass(g, cam, 2); drawFlies(g, cam);
-        if (rioOn() && P.rioFrente > 0) rioTiles(g, cam, true); /* margens do rio por cima das folhas */
         /* ilhas-obstáculo */
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } islShadow(g, o, ix, iy); g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
         /* sapo: pixels inteiros, sem esticar */
