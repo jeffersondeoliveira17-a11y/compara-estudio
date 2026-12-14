@@ -123,8 +123,10 @@
       var q = d.sh; if (!q || !q.on) return; var si = decImg(q.m), oi = decImg(d.src); if (!si || !si.complete || !si.naturalWidth || !oi || !oi.naturalWidth) return;
       var oz = decSize(d, oi), sw = Math.max(2, q.w || Math.round(d.w * 0.9)), shh = Math.max(1, Math.round(sw * si.naturalHeight / si.naturalWidth));
       g.globalAlpha = q.a == null ? 1 : Math.max(0, Math.min(1, q.a / 100));
-      var cxs = Math.round(d.fx * W + (q.dx || 0)), cys = Math.round(d.y - off + oz.h / 2 + (q.dy || 0));
-      if (q.r) { var rc = decRot(si, q.m, q.r), kk = sw / si.naturalWidth; g.drawImage(rc, Math.round(cxs - rc.width * kk / 2), Math.round(cys - rc.height * kk / 2), Math.round(rc.width * kk), Math.round(rc.height * kk)); }
+      var vx = q.dx || 0, vy = oz.h / 2 + (q.dy || 0), ra = (q.lk !== false && d.rot) ? d.rot : 0, qr = (q.r || 0) + ra; /* sombra ligada: gira junto com o objeto, em volta do centro dele */
+      if (ra) { var cs = Math.cos(ra * Math.PI / 180), sn = Math.sin(ra * Math.PI / 180), nx = vx * cs - vy * sn, ny = vx * sn + vy * cs; vx = nx; vy = ny; }
+      var cxs = Math.round(d.fx * W + vx), cys = Math.round(d.y - off + vy);
+      if (qr) { var rc = decRot(si, q.m, qr), kk = sw / si.naturalWidth; g.drawImage(rc, Math.round(cxs - rc.width * kk / 2), Math.round(cys - rc.height * kk / 2), Math.round(rc.width * kk), Math.round(rc.height * kk)); }
       else g.drawImage(si, Math.round(cxs - sw / 2), Math.round(cys - shh / 2), sw, shh);
       g.globalAlpha = 1;
     });
