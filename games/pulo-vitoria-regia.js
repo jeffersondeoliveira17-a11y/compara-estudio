@@ -38,7 +38,7 @@ Studio.register({
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 35 },
     { g: "Patinho", k: "patoSeg", nome: "Água acompanha o giro do patinho (%) · negativo = gira pro outro lado", min: -100, max: 100, step: 25, def: 100 },
     { g: "Patinho", k: "patoRA", nome: "Girar só a água (graus, soma ao anterior)", min: -180, max: 180, step: 5, def: -45 },
-    { g: "Título", k: "tituloTr", nome: "Transição do título: 1 zoom · 2 queda com quique · 3 pixelada · 4 varredura · 5 flash neon · 6 blocos", min: 1, max: 6, step: 1, def: 2 },
+    { g: "Título", k: "tituloTr", nome: "Transição do título: 1 zoom · 2 queda com quique · 3 pixelada · 4 varredura · 5 flash neon · 6 blocos", min: 1, max: 6, step: 1, def: 1 },
     { g: "Patinho", k: "patoFixo", nome: "Posição: 0 = parado no ponto X/Y abaixo · 100 = vai e volta na faixa sem folhas (direita da ilha)", min: 0, max: 100, step: 100, def: 250 },
     { g: "Patinho", k: "patoX", nome: "Ponto X do patinho parado (quadradinhos da cena)", min: 40, max: 200, step: 1, def: 95 },
     { g: "Patinho", k: "patoY", nome: "Ponto Y do patinho parado (quadradinhos da cena)", min: 60, max: 170, step: 1, def: 88 },
@@ -78,7 +78,7 @@ Studio.register({
     { g: "Água e ilhas", k: "rio", nome: "Água: 0 do jogo · 100 animada (vídeo)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Água e ilhas", k: "rioV", nome: "Velocidade da água (%) — 100 = rápida, 20 = bem devagar", min: 1, max: 150, step: 1, def: 20 },
     { g: "Água e ilhas", k: "fundo", nome: "Fundo de pedras visível sob a água (%)", min: 0, max: 100, step: 1, def: 18 },
-    { g: "Água e ilhas", mais: 1, k: "fundoT", nome: "Tamanho das pedras do fundo (pixels por quadradinho)", min: 1, max: 6, step: 1, def: 2 },
+    { g: "Água e ilhas", mais: 1, k: "fundoT", nome: "Tamanho das pedras do fundo (pixels por quadradinho)", min: 1, max: 6, step: 1, def: 1 },
     { g: "Água e ilhas", mais: 1, k: "rioT", nome: "Tamanho da textura da água (%)", min: 60, max: 250, step: 5, def: 125 },
     { g: "Água e ilhas", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 10 },
     { g: "Água e ilhas", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
@@ -538,7 +538,7 @@ Studio.register({
       for (var j2 = j0; j2 <= j1; j2++) for (var i2 = -1; i2 <= i1; i2++) g.drawImage(RIOT, 0, 0, 328, 624, i2 * TW + Math.round(TW / 2), Math.round(j2 * TH - oy + TH / 2), TW + 1, TH + 1);
       g.imageSmoothingEnabled = false;
       if (P.fundo > 0 && FUNDO.complete && FUNDO.naturalWidth) { /* fundo de pedras: textura quadrada que se repete sem emenda nos dois sentidos; quase parada (profundidade) */
-        var BS = 96 * Math.max(1, Math.min(8, P.fundoT > 8 ? 2 : Math.round(P.fundoT))), boy = cam * 0.55, bj0 = Math.floor(boy / BS) - 1, bj1 = Math.floor((boy + H) / BS) + 1, bi1 = Math.ceil(W / BS); g.globalAlpha = P.fundo / 100; g.imageSmoothingEnabled = false; /* pixel art no grid: cada quadradinho vira um número inteiro de pixels */
+        var BS = 96 * Math.max(1, Math.min(8, P.fundoT > 8 ? 1 : Math.round(P.fundoT))), boy = cam * 0.55, bj0 = Math.floor(boy / BS) - 1, bj1 = Math.floor((boy + H) / BS) + 1, bi1 = Math.ceil(W / BS); g.globalAlpha = P.fundo / 100; g.imageSmoothingEnabled = false; /* pixel art no grid: cada quadradinho vira um número inteiro de pixels */
         for (var bj = bj0; bj <= bj1; bj++) { var by0 = Math.round(bj * BS - boy), by1 = Math.round((bj + 1) * BS - boy); for (var bi = 0; bi <= bi1; bi++) g.drawImage(FUNDO, bi * BS, by0, BS, by1 - by0); } /* azulejos encostados, sem sobrepor */
         g.globalAlpha = 1; g.imageSmoothingEnabled = false;
       }
