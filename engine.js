@@ -111,8 +111,13 @@
   function decImg(src) { var k = (window.Studio && window.Studio.decRes && window.Studio.decRes(src)) || res(src); if (!k) return null; if (!IMGS[k]) { var i = new Image(); i.src = k; IMGS[k] = i; } return IMGS[k]; }
   function decSize(d, im) { var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1; return { w: d.w, h: Math.max(1, Math.round(d.w * nh / nw * (d.sy || 100) / 100)) }; }
   var ROTC = {};
+  var TONEC = {};
+  function decTone(im, key, sat, bri, zw) { /* cor própria do objeto: saturação e brilho (renderiza uma vez e guarda) */
+    var nw = im.naturalWidth, nh = im.naturalHeight, sc = Math.max(1, Math.min(4, Math.ceil(zw * 2 / nw))), k = key + "|" + sat + "|" + bri + "|" + sc; if (TONEC[k]) return TONEC[k];
+    var c = document.createElement("canvas"); c.width = nw * sc; c.height = nh * sc; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; if ("filter" in x) x.filter = "saturate(" + sat + "%) brightness(" + bri + "%)"; x.drawImage(im, 0, 0, c.width, c.height); c.nat = [nw, nh]; return (TONEC[k] = c);
+  }
   function decRot(im, key, deg) { /* gira a sombra no quadriculado do desenho (1 px por célula, sem suavizar) e só depois amplia: continua pixel art */
-    var k = key + "|" + deg; if (ROTC[k]) return ROTC[k]; var a = deg * Math.PI / 180, w = im.naturalWidth, h = im.naturalHeight, S = Math.ceil(Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) + 2, T = Math.ceil(Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) + 2;
+    var k = key + "|" + deg; if (ROTC[k]) return ROTC[k]; var a = deg * Math.PI / 180, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, S = Math.ceil(Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) + 2, T = Math.ceil(Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) + 2;
     var c = document.createElement("canvas"); c.width = S; c.height = T; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.translate(S / 2, T / 2); x.rotate(a); x.drawImage(im, -w / 2, -h / 2); return (ROTC[k] = c);
   }
   function decShadow(d) { return /(^|\/)sombras\//.test(d.src || ""); } /* sombras ficam sempre por baixo do sapo e das plantas */
@@ -130,7 +135,7 @@
       else g.drawImage(si, Math.round(cxs - sw / 2), Math.round(cys - shh / 2), sw, shh);
       g.globalAlpha = 1;
     });
-    L.slice().sort(function (a, b) { return (decShadow(b) ? 1 : 0) - (decShadow(a) ? 1 : 0); }).forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2 - (d.dz == null ? Math.round(z.h * 0.3) : d.dz), behind = decShadow(d) || (footY != null && base <= footY); if ((mode === "back") !== behind) return; } g.globalAlpha = d.a == null ? 1 : Math.max(0, Math.min(1, d.a / 100)); if (d.rot) { var rc = decRot(im, d.src, d.rot), kx = z.w / im.naturalWidth, ky = z.h / im.naturalHeight; g.drawImage(rc, Math.round(d.fx * W - rc.width * kx / 2), Math.round(d.y - off - rc.height * ky / 2), Math.round(rc.width * kx), Math.round(rc.height * ky)); } else g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); g.globalAlpha = 1; });
+    L.slice().sort(function (a, b) { return (decShadow(b) ? 1 : 0) - (decShadow(a) ? 1 : 0); }).forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2 - (d.dz == null ? Math.round(z.h * 0.3) : d.dz), behind = decShadow(d) || (footY != null && base <= footY); if ((mode === "back") !== behind) return; } g.globalAlpha = d.a == null ? 1 : Math.max(0, Math.min(1, d.a / 100)); var tn = ((d.sat != null && d.sat !== 100) || (d.bri != null && d.bri !== 100)) ? decTone(im, d.src, d.sat == null ? 100 : d.sat, d.bri == null ? 100 : d.bri, z.w) : null, im2 = tn || im, iw = tn ? tn.nat[0] : im.naturalWidth, ih = tn ? tn.nat[1] : im.naturalHeight; if (d.rot) { var rc = decRot(im2, d.src + (tn ? "|t" + d.sat + "|" + d.bri : ""), d.rot), kx = z.w / iw, ky = z.h / ih, sx = tn ? im2.width / iw : 1; kx /= sx; ky /= sx; g.drawImage(rc, Math.round(d.fx * W - rc.width * kx / 2), Math.round(d.y - off - rc.height * ky / 2), Math.round(rc.width * kx), Math.round(rc.height * ky)); } else g.drawImage(im2, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); g.globalAlpha = 1; });
   }
   function decOff(game) { return game && game.scrollY ? game.scrollY() : 0; }
   function decOn(game, S) { return S.state !== "ready" && !(game && game.decHide && game.decHide()); }
