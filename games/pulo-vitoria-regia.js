@@ -96,6 +96,7 @@ Studio.register({
     { g: "Água e ilhas", k: "rio", nome: "Água: 0 do jogo · 100 animada (vídeo)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Água e ilhas", k: "rioV", nome: "Velocidade da água (%) — 100 = rápida, 20 = bem devagar", min: 1, max: 150, step: 1, def: 20 },
     { g: "Água e ilhas", k: "fundo", nome: "Fundo de pedras visível sob a água (%)", min: 0, max: 100, step: 1, def: 18 },
+    { g: "Água e ilhas", k: "rochas", nome: "Pedras grandes no fundo do rio, sob a água (%)", min: 0, max: 100, step: 1, def: 55 },
     { g: "Água e ilhas", k: "fundoPar", nome: "Fundo de pedras: acompanha o rio (% — 0 = parado)", min: 0, max: 100, step: 5, def: 0 },
     { g: "Água e ilhas", k: "fundoE", nome: "Tamanho da textura de pedras (%) — 100 = 1 pixel por quadradinho", min: 25, max: 400, step: 5, def: 100 },
     { g: "Água e ilhas", mais: 1, k: "rioT", nome: "Tamanho da textura da água (%)", min: 60, max: 250, step: 5, def: 125 },
@@ -582,7 +583,7 @@ Studio.register({
     }
     /* ---- água animada: trecho só de água do vídeo do rio (assets/cenario/agua.webm/.mp4), em laço, repetido espelhando (sem emenda) por todo o fundo, inclusive embaixo da lagoa inicial ---- */
     /* água por quadros (folha com 80 quadros num ciclo fechado): o próprio jogo escolhe o quadro pelo relógio, então não há vídeo para reiniciar nem piscada; velocidade livre, com mistura entre quadros vizinhos */
-    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg");
+    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg"), ROCHA = api.img("assets/vetor/natureza/pedras.svg"), ROCHAS = [[0.14, 0.16, 3, 0], [0.80, 0.07, 4, 1], [0.52, 0.31, 2, 0], [0.90, 0.47, 3, 1], [0.08, 0.60, 4, 1], [0.60, 0.74, 3, 0], [0.30, 0.90, 2, 1], [0.85, 0.93, 4, 0]]; /* [x, y (fração da tela), pixels por quadradinho, espelhar] */
     function rioOn() { return P.rio > 0 && RIOS.complete && RIOS.naturalWidth > 0; }
     var RIOM = null, RIOT = null;
     function rioWater(g, cam) { /* sem espelhar (a água corre sempre para o mesmo lado): azulejos lado a lado + uma 2ª camada deslocada meio azulejo, com bordas esmaecidas, que cobre as emendas da 1ª */
@@ -599,6 +600,11 @@ Studio.register({
         var BS = Math.max(24, Math.round(96 * (P.fundoE == null ? 100 : P.fundoE) / 100)), boy = cam * (P.fundoPar == null ? 0 : P.fundoPar) / 100, /* 0 = fundo parado (padrão) */ bj0 = Math.floor(boy / BS) - 1, bj1 = Math.floor((boy + H) / BS) + 1, bi1 = Math.ceil(W / BS); g.globalAlpha = P.fundo / 100; g.imageSmoothingEnabled = false; /* pixel art no grid: cada quadradinho vira um número inteiro de pixels */
         for (var bj = bj0; bj <= bj1; bj++) { var by0 = Math.round(bj * BS - boy), by1 = Math.round((bj + 1) * BS - boy); for (var bi = 0; bi <= bi1; bi++) g.drawImage(FUNDO, bi * BS, by0, BS, by1 - by0); } /* azulejos encostados, sem sobrepor */
         g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+      }
+      if (P.rochas > 0 && ROCHA.complete && ROCHA.naturalWidth) { /* pedras do fundo, maiores e mais visíveis, no fundo do rio (sob a água, sobre a textura de pedras) */
+        g.save(); g.globalAlpha = P.rochas / 100; g.imageSmoothingEnabled = false;
+        for (var ri = 0; ri < ROCHAS.length; ri++) { var rc = ROCHAS[ri], rs = rc[2], rw = 37 * rs, rh = 29 * rs, rx = Math.round(rc[0] * W - rw / 2), ry = Math.round(rc[1] * H - rh / 2); if (rc[3]) { g.save(); g.translate(rx + rw, ry); g.scale(-1, 1); g.drawImage(ROCHA, 0, 0, rw, rh); g.restore(); } else g.drawImage(ROCHA, rx, ry, rw, rh); }
+        g.restore();
       }
     }
     function blocked(x, y) {
