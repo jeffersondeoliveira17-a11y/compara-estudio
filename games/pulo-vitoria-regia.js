@@ -65,6 +65,9 @@ Studio.register({
     { g: "Tronco", k: "troncoY", nome: "Posição vertical (centro, px)", min: 0, max: 400, step: 2, def: 278 },
     { g: "Tronco", k: "troncoR", nome: "Giro do tronco (graus, negativo = ponta direita sobe)", min: -90, max: 90, step: 1, def: -10 },
     { g: "Tronco", k: "troncoT", nome: "Tamanho do tronco (px por quadradinho)", min: 0.5, max: 4, step: 0.1, def: 1.7 },
+    { g: "Ondas das ilhas", k: "ilhaOnda", nome: "Ondinhas em volta da ilha: opacidade (%)", min: 0, max: 100, step: 5, def: 70 },
+    { g: "Ondas das ilhas", k: "ilhaOndaT", nome: "Tamanho das ondinhas (%)", min: 40, max: 250, step: 5, def: 100 },
+    { g: "Ondas das ilhas", k: "ilhaOndaV", nome: "Velocidade das ondinhas (%)", min: 20, max: 300, step: 10, def: 100 },
     { g: "Sombra das ilhas", k: "ilhaSomb", nome: "Opacidade (%)", min: 0, max: 100, step: 5, def: 45 },
     { g: "Sombra das ilhas", k: "ilhaSombL", nome: "Largura (% da ilha)", min: 40, max: 200, step: 5, def: 105 },
     { g: "Sombra das ilhas", k: "ilhaSombX", nome: "Deslocamento X (px)", min: -60, max: 60, step: 1, def: 11 },
@@ -86,7 +89,7 @@ Studio.register({
   objetos: [ /* lista do painel "Objetos do jogo": toque para abrir os ajustes do objeto */
     { nome: "Sapo", grupos: ["Sapo", "Sombra do sapo", "Pulo do sapo"] },
     { nome: "Folhas", grupos: ["Folhas"] },
-    { nome: "Ilhas e sombra das ilhas", grupos: ["Água e ilhas", "Sombra das ilhas"] },
+    { nome: "Ilhas e sombra das ilhas", grupos: ["Água e ilhas", "Ondas das ilhas", "Sombra das ilhas"] },
     { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
     { nome: "Árvore", grupos: ["Árvore (cenário)"] },
     { nome: "Patinho", grupos: ["Patinho"] },
@@ -94,7 +97,7 @@ Studio.register({
     { nome: "Mosca", grupos: ["Mosca"] },
     { nome: "Relógio (tempo)", grupos: ["Tempo"] }
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
@@ -508,6 +511,12 @@ Studio.register({
     function chan(y) { return y >= STOP ? sceneRow(y) : { L: 0, R: W }; }
     function cliffAmt(y, s) { return Math.min(1, 0.5 + 0.5 * Math.sin(y * 0.021 + s * 3 + P2) * Math.cos(y * 0.007 + P1) + Math.max(0, 1 - (STOP - y) / 300) * 0.5); }
     var SHM = api.img("assets/sombras/sombra-oval-larga.png"), SHC = {};
+    function islOnda(g, o, ix, iy) { /* ondinhas de água em volta da ilha: os mesmos anéis em quadradinhos do patinho, que se mexem 1 quadradinho de lá pra cá */
+      if (P.ilhaOnda <= 0) return; var st = Math.floor(clock * 2 * (P.ilhaOndaV == null ? 100 : P.ilhaOndaV) / 100) % 2, sc = P.ilhaOndaT / 100, cx = ix + o.w / 2, cy = iy + o.h * 0.8;
+      g.save(); g.imageSmoothingEnabled = false;
+      [0, 1].forEach(function (q) { var rx = (o.w / 2 + (3 + q * 5 + ((st + q) % 2)) * CELL * sc), ry = (o.h * 0.3 + (2 + q * 3 + ((st + q) % 2)) * CELL * sc); g.fillStyle = "rgba(225,247,255," + ((q ? 0.45 : 0.8) * P.ilhaOnda / 100).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += CELL / Math.max(rx, 8)) g.fillRect(Math.round((cx + Math.cos(an) * rx) / CELL) * CELL, Math.round((cy + Math.sin(an) * ry) / CELL) * CELL, CELL, CELL); });
+      g.restore();
+    }
     function islShadow(g, o, ix, iy) { /* sombra em pixel art embaixo da ilha: tamanho, posição (luz), giro e opacidade ajustáveis */
       if (P.ilhaSomb <= 0 || !SHM.complete || !SHM.naturalWidth) return;
       var sw = Math.round(o.w * P.ilhaSombL / 100), k = sw / SHM.naturalWidth, a = P.ilhaSombR * Math.PI / 180, img = SHM, iw = SHM.naturalWidth, ih = SHM.naturalHeight;
@@ -635,6 +644,7 @@ Studio.register({
         var out = []; if (INV) return out;
         if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - H * 0.6 - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - H * 0.6 - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
+        for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) out.push({ nome: "Ilhas e sombra das ilhas", x: ix, y: iy, w: o.w, h: o.h }); }); /* ilhas: dá para selecionar (abre os ajustes), mas elas nascem sozinhas, então não arrastam */
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
       readyDown: function (sx, sy) {
         if (intro) { var n0 = performance.now(); if (tp === 0) { tp = 1; tT = tT1 = n0; } else if (tp === 1 && n0 - tT1 > TDUR) { tp = 1.5; tT = n0; som("escolher"); } else if (tp === 2) { tp = 3; tT = n0; som("comecar"); } return true; } /* abertura: toque pula pro título · INSERT COIN · PRESS START · escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
@@ -802,7 +812,7 @@ Studio.register({
         });
         fishPass(g, cam, 2); drawFlies(g, cam);
         /* ilhas-obstáculo */
-        for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } islShadow(g, o, ix, iy); g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
+        for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) if (ISL[o.k].ready !== false) { if (INV) { g.save(); g.translate(0, 2 * iy + o.h); g.scale(1, -1); } islOnda(g, o, ix, iy); islShadow(g, o, ix, iy); g.drawImage(ISL[o.k], ix, iy, o.w, o.h); if (INV) g.restore(); } });
         /* sapo: pixels inteiros, sem esticar */
         var px_ = Math.round(pig.x), py = Math.round(INV ? H - (pig.y - cam) : pig.y - cam), lift = 0, K = P.sapo / 100;
         if (api.decBack) api.decBack(py + 4); /* imagens do estúdio que ficam atrás do sapo (base acima dos pés) */
