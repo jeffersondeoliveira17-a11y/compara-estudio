@@ -81,6 +81,11 @@ Studio.register({
     { g: "Sombra das ilhas", k: "ilhaSombX", nome: "Deslocamento X (px)", min: -60, max: 60, step: 1, def: 11 },
     { g: "Sombra das ilhas", k: "ilhaSombY", nome: "Deslocamento Y (px)", min: -40, max: 60, step: 1, def: 2 },
     { g: "Sombra das ilhas", k: "ilhaSombR", nome: "Girar (graus)", min: -90, max: 90, step: 5, def: 0 },
+    { g: "Sombra da ilha de começo", k: "iniSomb", nome: "Opacidade (%)", min: 0, max: 100, step: 5, def: 45 },
+    { g: "Sombra da ilha de começo", k: "iniSombL", nome: "Largura (% da ilha)", min: 40, max: 200, step: 5, def: 105 },
+    { g: "Sombra da ilha de começo", k: "iniSombX", nome: "Deslocamento X (px)", min: -60, max: 60, step: 1, def: 11 },
+    { g: "Sombra da ilha de começo", k: "iniSombY", nome: "Deslocamento Y (px)", min: -40, max: 60, step: 1, def: 2 },
+    { g: "Sombra da ilha de começo", k: "iniSombR", nome: "Girar (graus)", min: -90, max: 90, step: 5, def: 0 },
     { g: "Tempo", k: "relogio", nome: "Mostrar o tempo de jogo (0 = não · 100 = sim)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Sombra do tronco", k: "troncoSomb", nome: "Opacidade (%)", min: 0, max: 300, step: 5, def: 240 },
     { g: "Sombra do tronco", k: "troncoSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 95 },
@@ -98,6 +103,7 @@ Studio.register({
     { nome: "Sapo", grupos: ["Sapo", "Sombra do sapo", "Pulo do sapo"] },
     { nome: "Folhas", grupos: ["Folhas"] },
     { nome: "Ilhas e sombra das ilhas", grupos: ["Água e ilhas", "Ondas das ilhas", "Sombra das ilhas"] },
+    { nome: "Ilha de começo e sombra", grupos: ["Ondas das ilhas", "Sombra da ilha de começo"] },
     { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
     { nome: "Árvore", grupos: ["Árvore (cenário)"] },
     { nome: "Patinho", grupos: ["Patinho"] },
@@ -105,7 +111,7 @@ Studio.register({
     { nome: "Mosca", grupos: ["Mosca"] },
     { nome: "Relógio (tempo)", grupos: ["Tempo"] }
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
@@ -535,12 +541,13 @@ Studio.register({
       [0, 1].forEach(function (q) { var rx = o.w * 0.42 + (d0 + q * 3 + ((st + q) % 2)) * CELL * sc, ry = o.h * 0.22 + (d0 * 0.6 + q * 2 + ((st + q) % 2)) * CELL * sc; g.fillStyle = "rgba(225,247,255," + ((q ? 0.45 : 0.8) * P.ilhaOnda / 100).toFixed(2) + ")"; for (var an = 0; an < 6.2832; an += CELL / Math.max(rx, 8)) { var ch = Math.floor(an / 6.2832 * 20), hh = Math.sin(ch * 12.9898 + q * 4.1 + sd) * 43758.5453; hh -= Math.floor(hh); if (hh >= cov) continue; g.fillRect(Math.round((cx + Math.cos(an) * rx) / CELL) * CELL, Math.round((cy + Math.sin(an) * ry) / CELL) * CELL, CELL, CELL); } });
       g.restore();
     }
-    function islShadow(g, o, ix, iy) { /* sombra em pixel art embaixo da ilha: tamanho, posição (luz), giro e opacidade ajustáveis */
-      if (P.ilhaSomb <= 0 || !SHM.complete || !SHM.naturalWidth) return;
-      var sw = Math.round(o.w * P.ilhaSombL / 100), k = sw / SHM.naturalWidth, a = P.ilhaSombR * Math.PI / 180, img = SHM, iw = SHM.naturalWidth, ih = SHM.naturalHeight;
-      if (P.ilhaSombR) { var kk = P.ilhaSombR; if (!SHC[kk]) { var S = Math.ceil(Math.abs(iw * Math.cos(a)) + Math.abs(ih * Math.sin(a))) + 2, T = Math.ceil(Math.abs(iw * Math.sin(a)) + Math.abs(ih * Math.cos(a))) + 2, c = document.createElement("canvas"); c.width = S; c.height = T; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.translate(S / 2, T / 2); x.rotate(a); x.drawImage(SHM, -iw / 2, -ih / 2); SHC[kk] = c; } img = SHC[kk]; iw = img.width; ih = img.height; }
-      var dw2 = Math.round(iw * k), dh2 = Math.round(ih * k), cx = ix + o.w / 2 + P.ilhaSombX, cy = iy + o.h * 0.82 + P.ilhaSombY;
-      g.globalAlpha = P.ilhaSomb / 100; g.drawImage(img, Math.round(cx - dw2 / 2), Math.round(cy - dh2 / 2), dw2, dh2); g.globalAlpha = 1;
+    function islShadow(g, o, ix, iy, K) { /* sombra em pixel art embaixo da ilha: tamanho, posição (luz), giro e opacidade ajustáveis */
+      K = K || "ilhaSomb"; var pO = P[K], pL = P[K + "L"], pX = P[K + "X"], pY = P[K + "Y"], pR = P[K + "R"];
+      if (pO <= 0 || !SHM.complete || !SHM.naturalWidth) return;
+      var sw = Math.round(o.w * pL / 100), k = sw / SHM.naturalWidth, a = pR * Math.PI / 180, img = SHM, iw = SHM.naturalWidth, ih = SHM.naturalHeight;
+      if (pR) { var kk = pR; if (!SHC[kk]) { var S = Math.ceil(Math.abs(iw * Math.cos(a)) + Math.abs(ih * Math.sin(a))) + 2, T = Math.ceil(Math.abs(iw * Math.sin(a)) + Math.abs(ih * Math.cos(a))) + 2, c = document.createElement("canvas"); c.width = S; c.height = T; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.translate(S / 2, T / 2); x.rotate(a); x.drawImage(SHM, -iw / 2, -ih / 2); SHC[kk] = c; } img = SHC[kk]; iw = img.width; ih = img.height; }
+      var dw2 = Math.round(iw * k), dh2 = Math.round(ih * k), cx = ix + o.w / 2 + pX, cy = iy + o.h * 0.82 + pY;
+      g.globalAlpha = pO / 100; g.drawImage(img, Math.round(cx - dw2 / 2), Math.round(cy - dh2 / 2), dw2, dh2); g.globalAlpha = 1;
     }
     var ISL = [api.tint(api.img("assets/isla-1.png")), api.img("assets/isla-2.png")], ISZ = [[75, 41], [61, 32]], BH = ROWH * 3, isl = {};
     function band(b) { /* ilhas-obstáculo acima da lagoa inicial: no máximo uma por faixa */
@@ -663,6 +670,7 @@ Studio.register({
         if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - H * 0.6 - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - H * 0.6 - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) out.push({ nome: "Ilhas e sombra das ilhas", x: ix, y: iy, w: o.w, h: o.h }); }); /* ilhas: dá para selecionar (abre os ajustes), mas elas nascem sozinhas, então não arrastam */
+        var iby = Math.round(STOP - cam) + ILY * CELL; if (iby < H && iby + ILH * CELL > 0) out.push({ nome: "Ilha de começo e sombra", x: SLEFT + ILX * CELL, y: iby, w: ILW * CELL, h: ILH * CELL }); /* ilha da lagoa inicial: seleciona e abre os ajustes da sombra e das ondas */
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
       readyDown: function (sx, sy) {
         if (intro) { var n0 = performance.now(); if (tp === 0) { tp = 1; tT = tT1 = n0; } else if (tp === 1 && n0 - tT1 > TDUR) { tp = 1.5; tT = n0; som("escolher"); } else if (tp === 2) { tp = 3; tT = n0; som("comecar"); } return true; } /* abertura: toque pula pro título · INSERT COIN · PRESS START · escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
@@ -795,11 +803,11 @@ Studio.register({
         if (SEAM - cam > 0 && SCENE.ready !== false) {
           if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { /* fase invertida: lagoa virada, mas a ilha fica em pé */
             g.drawImage(SCENE2, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
-            var idx = SLEFT + ILX * CELL, idy = Math.round(STOP - cam) + ILY * CELL; g.save(); g.translate(0, 2 * idy + ILH * CELL); g.scale(1, -1); g.drawImage(ILAGOA, idx, idy, ILW * CELL, ILH * CELL); g.restore();
-          } else g.drawImage(SCENE, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL);
+            var idx = SLEFT + ILX * CELL, idy = Math.round(STOP - cam) + ILY * CELL; g.save(); g.translate(0, 2 * idy + ILH * CELL); g.scale(1, -1); islShadow(g, { w: ILW * CELL, h: ILH * CELL }, idx, idy, "iniSomb"); g.drawImage(ILAGOA, idx, idy, ILW * CELL, ILH * CELL); g.restore();
+          } else { islShadow(g, { w: ILW * CELL, h: ILH * CELL }, SLEFT + ILX * CELL, Math.round(STOP - cam) + ILY * CELL, "iniSomb"); g.drawImage(SCENE, 0, 0, SW, SEAMC, SLEFT, Math.round(STOP - cam), SW * CELL, SEAMC * CELL); }
         }
         /* segredo: a mesma cena virada de cabeça para baixo logo abaixo (a grama continua, lago invertido embaixo) */
-        if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { g.drawImage(SCENE2, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.drawImage(ILAGOA, ILX * CELL, ILY * CELL, ILW * CELL, ILH * CELL); } else g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); g.restore(); } /* na fase invertida as duas metades usam a mesma imagem (sem tom diferente na emenda) */
+        if (SEAM - cam < H && SCENE.ready !== false) { g.save(); g.translate(SLEFT, Math.round(SEAM - cam) + SEAMC * CELL); g.scale(1, -1); if (INV && SCENE2.ready !== false && ILAGOA.ready !== false) { g.drawImage(SCENE2, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); islShadow(g, { w: ILW * CELL, h: ILH * CELL }, ILX * CELL, ILY * CELL, "iniSomb"); g.drawImage(ILAGOA, ILX * CELL, ILY * CELL, ILW * CELL, ILH * CELL); } else { islShadow(g, { w: ILW * CELL, h: ILH * CELL }, ILX * CELL, ILY * CELL, "iniSomb"); g.drawImage(SCENE, 0, 0, SW, SEAMC, 0, 0, SW * CELL, SEAMC * CELL); } g.restore(); } /* na fase invertida as duas metades usam a mesma imagem (sem tom diferente na emenda) */
         /* tronco na grama (cena inicial) */
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT), ty = Math.round(P.troncoY - H * 0.6 - cam - th / 2); if (ty < H && ty + th > 0) {
           if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ty = H - (ty + th); } /* tronco fica em pé */
