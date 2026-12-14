@@ -129,7 +129,7 @@ Studio.register({
     { k: "invertidaPulo", nome: "Invertida pulando (de frente)", info: "Sapo de frente no ar, durante o pulo da fase invertida.", def: "sapo-7" },
   ],
   create: function (api) {
-    var P = api.P, W = api.W, H = api.H, ROWH = P.fileira, SC = 2; var REF = 226.8, FRY = Math.max(H * 0.6, H - 151.2), DYW = FRY - REF; /* REF: onde o sapo começa na tela de 378 (tronco, árvore e imagens colocadas foram posicionados assim); DYW: quanto o cenário desceu em tela mais alta, e tudo anda junto */ /* altura (na tela) onde o sapo começa: 60% em 378; em tela mais alta (arcade do app) fica sempre a ~151 px da base, e o resto da altura mostra mais rio para cima */
+    var P = api.P, W = api.W, H = api.H, ROWH = P.fileira, SC = 2; var REF = 226.8, FRY = Math.max(H * 0.6, H - 151.2), DYW = FRY - REF, EY = H > 390 ? H - 394 : 0; /* EY: altura a mais da tela alta do arcade (igual ao Cofrinho do app: 394 de base); as telas de abertura e de escolha se reorganizam com ela /* REF: onde o sapo começa na tela de 378 (tronco, árvore e imagens colocadas foram posicionados assim); DYW: quanto o cenário desceu em tela mais alta, e tudo anda junto */ /* altura (na tela) onde o sapo começa: 60% em 378; em tela mais alta (arcade do app) fica sempre a ~151 px da base, e o resto da altura mostra mais rio para cima */
     var seed = (Math.random() * 1e9) | 0; /* mesma semente = mesmo rio (para jogar online depois) */
     function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -302,7 +302,7 @@ Studio.register({
     }
     var TMP = null;
     function titleArt(g, p, e) { /* o título entra de um jeito escolhido no editor (P.tituloTr) */
-      var th = 270, ty = 18, mode = Math.round(P.tituloTr || 2), asp = TIT.naturalWidth / TIT.naturalHeight, ww = th * asp, x = W / 2 - ww / 2;
+      var th = 270, ty = 18 + Math.round(EY * 0.4), mode = Math.round(P.tituloTr || 2), asp = TIT.naturalWidth / TIT.naturalHeight, ww = th * asp, x = W / 2 - ww / 2;
       g.save(); g.imageSmoothingEnabled = true;
       if (mode === 2) { /* cai do alto e quica */
         var b = p < 1 ? (function (u) { var n1 = 7.5625, d1 = 2.75; if (u < 1 / d1) return n1 * u * u; if (u < 2 / d1) return n1 * (u -= 1.5 / d1) * u + 0.75; if (u < 2.5 / d1) return n1 * (u -= 2.25 / d1) * u + 0.9375; return n1 * (u -= 2.625 / d1) * u + 0.984375; })(p) : 1;
@@ -331,21 +331,23 @@ Studio.register({
       if (p > 0) {
         g.fillStyle = "rgba(2,10,36," + (0.62 * e).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
         if (TIT.complete && TIT.naturalWidth) titleArt(g, p, e);
-        if (!SIGN) SIGN = buildSign(); var sc2 = 1.0475, w2 = SIGN.width / 3 * sc2; g.save(); g.globalAlpha = 0.95 * e; g.imageSmoothingEnabled = false; g.drawImage(SIGN, Math.round(195.5 - w2 / 2), 356, w2, SIGN.height / 3 * sc2); g.restore();
+        if (!SIGN) SIGN = buildSign(); var sc2 = 1.0475, w2 = SIGN.width / 3 * sc2; g.save(); g.globalAlpha = 0.95 * e; g.imageSmoothingEnabled = false; g.drawImage(SIGN, Math.round(195.5 - w2 / 2) + Math.round((W - 390) / 2), 356 + (EY ? EY - SIGNK : 0), w2, SIGN.height / 3 * sc2); g.restore();
       }
-      var blink = Math.floor(t * 2.4) % 2 === 0, YT = 309;
+      var blink = Math.floor(t * 2.4) % 2 === 0, YT = 309 + (EY ? EY - 40 : 0); /* INSERT COIN / PRESS START: mesma posição do Cofrinho (rodapé, 40 acima) */
       if (tp === 1 && p >= 1) { var tw = api.textW("INSERT COIN", 1.6), cx = Math.round((W - tw) / 2) - 22; g.save(); g.imageSmoothingEnabled = false; if (COINS.complete) g.drawImage(COINS, (Math.floor(t * 10) % 7) * 12, 0, 12, 16, cx, YT, 15, 20); if (blink) { g.shadowColor = "#ffd54a"; g.shadowBlur = 7; api.text(g, "INSERT COIN", cx + 22, YT + 5, 1.6, "#ffd54a"); } g.restore(); }
       else if (tp === 1.5) { var q = Math.min(1, (now - tT) / 700), s2 = 1 - q * 0.35, yc = YT - 72 + q * 80; g.save(); g.imageSmoothingEnabled = false; if (COINS.complete) g.drawImage(COINS, (Math.floor(t * 14) % 7) * 12, 0, 12, 16, 195 - 18 * s2, yc - 24 * s2, 36 * s2, 48 * s2); g.restore(); if (q >= 1) { tp = 2; tT = now; } }
       else if (tp === 2 && blink) { g.save(); g.shadowColor = "#3dffb0"; g.shadowBlur = 8; api.textC(g, "PRESS START", W / 2, YT + 3, 2, "#3dffb0"); g.restore(); }
       if (tp === 3) { var f = Math.min(1, (now - tT) / 350); g.fillStyle = "rgba(255,248,232," + f.toFixed(3) + ")"; g.fillRect(0, 0, W, H); if (f >= 1) { intro = false; tp = 0; } }
     }
     var TDUR = 1100, tT1 = 0; function tT0() { return tT1; }
-    function btnBox() { return { x: Math.round(W / 2 - 62), y: 297, w: 124, h: 58 }; }
+    var SIGNK = 19; /* ajuste fino do ©2026 COMPARA para cair onde cai no Cofrinho */
+    function pkD() { return [Math.round(EY * 0.15), Math.round(EY * 0.35), Math.round(EY * 0.6)]; } /* descidas: textos, cartões, botão START */
+    function btnBox() { return { x: Math.round(W / 2 - 62), y: 297 + pkD()[2], w: 124, h: 58 }; }
     /* sons sintetizados (códigos do https://sfxr.me/): troque o código e o som muda */
     function overImg() { return api.img("assets/gameover/game-over-" + (skin === "azul" ? "azul" : skin === "verde" ? "verde" : "laranja") + ".png"); } /* título do game over na cor do sapo */
     var SND = { escolher: "34T6Pkv88hHe2BHBBRqgMzJJnj4AqfGdUJC1b8Fj4CE8RfC98hoPq1F9NwrmGW6URbzyP5SXXwbwNCKdc8KipKEvJvBxzcsRmj7BJkzaxQoVit5PParewY5dq", mesmo: "34T6PkrTf6ZmGekfgCW6B4HGBAhSx1iLQziYn2nHYXWRctveTvmRCZ168tiV2UypiCXzzDrUwbib6dHxhNm9AFGbkXFQ9cajiuHn8oXhdn9jd45KgvG6JyhAf", apertar: "11111BFZZ5akhLLth3gSfWiMPAxA4i7sDE2fswQPkZ1rnD9gfkkG953qTqW5Yrr86dvoMxdPHm63N81287fGoF6ZVMZSV4C9BvAdsRVmtkkMLs72mk9wkQXZ", comecar: "11111BFZZ5fDa9GoRLLAsacuvifZLrMiwsF38Jb4L2fYEbNMnGNurZtcckSBTBSTiMJXn5CKhiCAivjxquzkWdVRYRjDE5ztuDoJ3zurxgnDwGfDATHTppVM" }, somVolAtual = -1;
     function som(nome, v) { var X = window.Studio && Studio.sfx; if (!X || P.somOn <= 0 || !SND[nome]) return; if (somVolAtual !== P.somVol) { somVolAtual = P.somVol; X.vol(P.somVol / 100); } X.play(SND[nome], v == null ? 1 : v); }
-    function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128, w: cw, h: 128 }; }
+    function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128 + pkD()[1], w: cw, h: 128 }; }
     var DUCK = api.img("assets/animais/patinho.png");
     var LANE = [[362, -282], [312, -282]] /* faixa de água onde nenhuma folha passa: direita da ilha; vai até o fim e volta */, DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
     function newDuck(wp) { return { x: 0, y: 0, vx: 0, wp: 0, wait: 2, dir: -1, last: -1, mv: false, wps: wp, ok: false }; }
@@ -687,8 +689,8 @@ Studio.register({
           return;
         }
         g.fillStyle = "rgba(255,248,232,.82)"; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
-        api.textC(g, "PULO DO", W / 2, 26, 3, "#102532", "#F6B003"); api.textC(g, "SAPO", W / 2, 56, 5, "#102532", "#F6B003");
-        api.textC(g, "ESCOLHA SEU SAPO", W / 2, 106, 1.6, "#102532");
+        var d1 = pkD()[0]; api.textC(g, "PULO DO", W / 2, 26 + d1, 3, "#102532", "#F6B003"); api.textC(g, "SAPO", W / 2, 56 + d1, 5, "#102532", "#F6B003");
+        api.textC(g, "ESCOLHA SEU SAPO", W / 2, 106 + pkD()[1], 1.6, "#102532");
         SKINS.forEach(function (sk, i) {
           var b = pickBox(i), on = sk.k === skin;
           var MOL = on && api.img("assets/selecao/moldura-" + sk.k + ".png");
