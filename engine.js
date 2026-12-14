@@ -166,7 +166,7 @@
     api.slot = function (k) { return SL[k]; };
     var pv = {}; try { pv = JSON.parse(localStorage.getItem("st_pal_" + id) || "{}"); } catch (_) {}
     var PL = (def.paleta || []), CH = [];
-    PL.forEach(function (c) { var n = pv[c.n]; if (n && n.toLowerCase() !== c.c.toLowerCase()) { var o = hex2(c.c), w = hex2(n); CH.push({ o: o, d: [w[0] - o[0], w[1] - o[1], w[2] - o[2]], t: 44 }); } });
+    PL.forEach(function (c) { var n = pv[c.n]; if (n && n.toLowerCase() !== c.c.toLowerCase()) { var o = hex2(c.c), w = hex2(n); CH.push({ o: o, d: [w[0] - o[0], w[1] - o[1], w[2] - o[2]], t: c.t || 44 }); } });
     api.delta = function (n) { var c = PL.filter(function (x) { return x.n === n; })[0], w = c && pv[n] ? hex2(pv[n]) : null; if (!c || !w) return [0, 0, 0]; var o = hex2(c.c); return [w[0] - o[0], w[1] - o[1], w[2] - o[2]]; };
     api.tint = function (src) { /* devolve a imagem/canvas recolorido (canvas com .ready) ou a própria origem sem mudanças */
       if (!CH.length || !src) return src;

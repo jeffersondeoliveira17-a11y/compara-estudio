@@ -94,7 +94,7 @@ Studio.register({
   secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
-  paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }],
+  paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
   /* imagens fixas na tela (posição vinda do estúdio: x em fração da largura, y em px, w = largura em px) */
   decoracao: [{ src: "plantas2-vetorizadas/planta2_06.svg", nome: "Planta 2 · 06", fx: 0.572, y: 196, w: 64 }],
   biblioteca: [{ src: "assets/hud-folha.png", nome: "Folha do placar" }, { src: "assets/hud-sapo.png", nome: "Rosto do recorde" }, { src: "assets/isla-1.png", nome: "Ilha (zona segura)" }, { src: "assets/inicio-lagoa.png", nome: "Cena inicial (lagoa)" }, { src: "assets/cenario/mosca.png", nome: "Mosca do cenário (4 quadros)" }, { src: "assets/cenario/tronco.png", nome: "Tronco" }, { src: "assets/cenario/peixe.png", nome: "Peixe" }, { src: "assets/cenario/botao-start.png", nome: "Botão START (48 quadros)" }, { src: "assets/sapos/cores/sapo-5-azul.png", nome: "Sapo azul de costas" }, { src: "sprite:real", nome: "Folha verdadeira", sprite: "real" }, { src: "sprite:fake", nome: "Folha falsa", sprite: "fake" }],
@@ -384,7 +384,7 @@ Studio.register({
       }
     }
     var ARV = api.img("assets/cenario/arvore.png"), TRONCO = api.img("assets/cenario/tronco.png"), PEIXE = api.img("assets/cenario/peixe.png");
-    var ARVA = api.img("assets/cenario/arvore-animada.png"), ARVA_N = 8; /* árvore animada (8 quadros de 58x92), só a árvore, sem a ilha */
+    var ARVA = api.tint(api.img("assets/cenario/arvore-animada.png")), ARVA_N = 8; function arvaOk() { return ARVA.tagName === "IMG" ? (ARVA.complete && ARVA.naturalWidth) : ARVA.ready !== false && ARVA.width > 1; } /* árvore animada (8 quadros de 58x92), só a árvore, sem a ilha */
     var ARV2 = api.img("assets/cenario/arvore-suave.png"); /* mesma árvore com verde mais calmo; o editor mistura as duas */
     var fishB = {};
     function fishOf(bb) { /* peixe da faixa bb (mesmo rio = mesmos peixes) */
@@ -486,7 +486,7 @@ Studio.register({
     var SECRET = false, secN = 0, secFlash = 0; /* segredo: mosquinha + 5 pulinhos simples para baixo liberam o sentido contrário */
     function treeBase() { var T = P.arvT, ah = ARV.naturalHeight * T; return INV ? P.arvY - H * 0.6 + 3 * T : P.arvY - H * 0.6 + ah - 3 * T; } /* na fase invertida a árvore fica em pé na caixa espelhada: o pé dela está do outro lado */ /* y do mundo onde a árvore "pisa" */
     function drawTree(g, cam) {
-      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (P.arvAnim >= 50 && ARVA.complete && ARVA.naturalWidth) { var fw = ARVA.naturalWidth / ARVA_N, fh = ARVA.naturalHeight, bw = Math.round(fw * P.arvT), bh = Math.round(fh * P.arvT), by = ay2 + ah2 - Math.round(90 * P.arvT), /* o pé do tronco (linha 87 do desenho) fica no mesmo lugar da árvore antiga; a sombra com os anéis verdes passa por baixo */ fr = Math.floor(clock / 0.12) % ARVA_N; if (by < H && by + bh > 0) { g.save(); if (INV) { g.translate(0, H); g.scale(1, -1); by = H - (by + bh); } g.imageSmoothingEnabled = false; g.drawImage(ARVA, fr * fw, 0, fw, fh, Math.round(P.arvX - bw / 2), by, bw, bh); g.restore(); } return; }
+      if (ARV.complete && ARV.naturalWidth) { var aw2 = Math.round(ARV.naturalWidth * P.arvT), ah2 = Math.round(ARV.naturalHeight * P.arvT), ay2 = Math.round(P.arvY - H * 0.6 - cam), ax2 = Math.round(P.arvX - aw2 / 2); if (P.arvAnim >= 50 && arvaOk()) { var fw = (ARVA.naturalWidth || ARVA.width) / ARVA_N, fh = (ARVA.naturalHeight || ARVA.height), bw = Math.round(fw * P.arvT), bh = Math.round(fh * P.arvT), by = ay2 + ah2 - Math.round(90 * P.arvT), /* o pé do tronco (linha 87 do desenho) fica no mesmo lugar da árvore antiga; a sombra com os anéis verdes passa por baixo */ fr = Math.floor(clock / 0.12) % ARVA_N; if (by < H && by + bh > 0) { g.save(); if (INV) { g.translate(0, H); g.scale(1, -1); by = H - (by + bh); } g.imageSmoothingEnabled = false; g.drawImage(ARVA, fr * fw, 0, fw, fh, Math.round(P.arvX - bw / 2), by, bw, bh); g.restore(); } return; }
       if (ay2 < H && ay2 + ah2 > 0) { if (INV) { g.save(); g.translate(0, H); g.scale(1, -1); ay2 = H - (ay2 + ah2); } g.imageSmoothingEnabled = false; if (ARV2.complete && ARV2.naturalWidth && P.arvSat < 100) g.drawImage(ARV2, ax2, ay2, aw2, ah2); g.globalAlpha = Math.min(1, P.arvSat / 100); g.drawImage(ARV, ax2, ay2, aw2, ah2); g.globalAlpha = 1; if (INV) g.restore(); } }
     }
     function walkable(x, y) { /* só a grama, longe da água; abaixo da linha de espelho a grama é toda livre (segredo) */
@@ -523,11 +523,13 @@ Studio.register({
     var RIOV = document.createElement("video"); RIOV.muted = true; RIOV.loop = true; RIOV.playsInline = true; RIOV.setAttribute("playsinline", ""); RIOV.preload = "auto";
     RIOV.src = RIOV.canPlayType('video/webm; codecs="vp9"') ? "assets/cenario/agua.webm" : "assets/cenario/agua.mp4"; try { var rp = RIOV.play(); if (rp && rp.catch) rp.catch(function () {}); } catch (_) {}
     function rioOn() { return P.rio > 0 && RIOV.readyState >= 2; }
-    function rioWater(g, cam) {
-      var TW = Math.round(164 * P.rioT / 100), TH = Math.round(312 * P.rioT / 100), oy = cam * 0.9, j0 = Math.floor(oy / TH), j1 = Math.floor((oy + H) / TH), i1 = Math.ceil(W / TW); g.imageSmoothingEnabled = true;
-      for (var j = j0; j <= j1; j++) for (var i = 0; i <= i1; i++) {
-        var fx = i % 2 !== 0, fy = ((j % 2) + 2) % 2 === 1, x0 = i * TW, y0 = Math.round(j * TH - oy); g.save(); g.translate(fx ? x0 + TW : x0, fy ? y0 + TH : y0); g.scale(fx ? -1 : 1, fy ? -1 : 1); g.drawImage(RIOV, 0, 0, 328, 624, 0, 0, TW + 1, TH + 1); g.restore();
-      }
+    var RIOM = null, RIOT = null;
+    function rioWater(g, cam) { /* sem espelhar (a água corre sempre para o mesmo lado): azulejos lado a lado + uma 2ª camada deslocada meio azulejo, com bordas esmaecidas, que cobre as emendas da 1ª */
+      if (!RIOM) { RIOM = document.createElement("canvas"); RIOM.width = 328; RIOM.height = 624; var mx = RIOM.getContext("2d"), md = mx.createImageData(328, 624), F = 0.15; function sm(u) { var s = Math.max(0, Math.min(1, Math.min(u, 1 - u) / F)); return s * s * (3 - 2 * s); } for (var yy = 0; yy < 624; yy++) { var wy = sm((yy + 0.5) / 624); for (var xx = 0; xx < 328; xx++) { var k = (yy * 328 + xx) * 4; md.data[k] = md.data[k + 1] = md.data[k + 2] = 255; md.data[k + 3] = Math.round(255 * wy * sm((xx + 0.5) / 328)); } } mx.putImageData(md, 0, 0); RIOT = document.createElement("canvas"); RIOT.width = 328; RIOT.height = 624; }
+      var tx = RIOT.getContext("2d"); tx.globalCompositeOperation = "source-over"; tx.clearRect(0, 0, 328, 624); tx.drawImage(RIOV, 0, 0, 328, 624); tx.globalCompositeOperation = "destination-in"; tx.drawImage(RIOM, 0, 0); tx.globalCompositeOperation = "source-over";
+      var TW = Math.round(164 * P.rioT / 100), TH = Math.round(312 * P.rioT / 100), oy = cam * 0.9, j0 = Math.floor(oy / TH) - 1, j1 = Math.floor((oy + H) / TH) + 1, i1 = Math.ceil(W / TW) + 1; g.imageSmoothingEnabled = true;
+      for (var j = j0; j <= j1; j++) for (var i = 0; i <= i1; i++) g.drawImage(RIOV, 0, 0, 328, 624, i * TW, Math.round(j * TH - oy), TW + 1, TH + 1);
+      for (var j2 = j0; j2 <= j1; j2++) for (var i2 = -1; i2 <= i1; i2++) g.drawImage(RIOT, 0, 0, 328, 624, i2 * TW + Math.round(TW / 2), Math.round(j2 * TH - oy + TH / 2), TW + 1, TH + 1);
       g.imageSmoothingEnabled = false;
     }
     function blocked(x, y) {
