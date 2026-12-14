@@ -96,7 +96,28 @@ Studio.register({
     { g: "Água e ilhas", k: "rio", nome: "Água: 0 do jogo · 100 animada (vídeo)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Água e ilhas", k: "rioV", nome: "Velocidade da água (%) — 100 = rápida, 20 = bem devagar", min: 1, max: 150, step: 1, def: 20 },
     { g: "Água e ilhas", k: "fundo", nome: "Fundo de pedras visível sob a água (%)", min: 0, max: 100, step: 1, def: 18 },
-    { g: "Água e ilhas", k: "rochas", nome: "Pedras grandes no fundo do rio, sob a água (%)", min: 0, max: 100, step: 1, def: 55 },
+    { g: "Pedras do fundo", k: "rochas", nome: "Visibilidade das pedras (%)", min: 0, max: 100, step: 1, def: 55 },
+    { g: "Pedras do fundo", k: "rochaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 6, step: 1, def: 2 },
+    { g: "Pedras do fundo", k: "rochaN", nome: "Quantidade de pedras", min: 0, max: 8, step: 1, def: 8 },
+    { g: "Sombra das pedras", k: "rochaSom", nome: "Sombra (%) — 0 desliga", min: 0, max: 100, step: 1, def: 35 },
+    { g: "Sombra das pedras", k: "rochaSX", nome: "Sombra: deslocamento horizontal (px)", min: -20, max: 20, step: 1, def: 3 },
+    { g: "Sombra das pedras", k: "rochaSY", nome: "Sombra: deslocamento vertical (px)", min: -20, max: 20, step: 1, def: 4 },
+    { g: "Posição de cada pedra", k: "rochaX0", nome: "Pedra 1: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY0", nome: "Pedra 1: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaX1", nome: "Pedra 2: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY1", nome: "Pedra 2: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaX2", nome: "Pedra 3: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY2", nome: "Pedra 3: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaX3", nome: "Pedra 4: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY3", nome: "Pedra 4: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaX4", nome: "Pedra 5: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY4", nome: "Pedra 5: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaX5", nome: "Pedra 6: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY5", nome: "Pedra 6: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaX6", nome: "Pedra 7: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY6", nome: "Pedra 7: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaX7", nome: "Pedra 8: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada pedra", k: "rochaY7", nome: "Pedra 8: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
     { g: "Água e ilhas", k: "fundoPar", nome: "Fundo de pedras: acompanha o rio (% — 0 = parado)", min: 0, max: 100, step: 5, def: 0 },
     { g: "Água e ilhas", k: "fundoE", nome: "Tamanho da textura de pedras (%) — 100 = 1 pixel por quadradinho", min: 25, max: 400, step: 5, def: 100 },
     { g: "Água e ilhas", mais: 1, k: "rioT", nome: "Tamanho da textura da água (%)", min: 60, max: 250, step: 5, def: 125 },
@@ -110,12 +131,13 @@ Studio.register({
     { nome: "Ilha de começo e sombra", grupos: ["Ondas das ilhas", "Sombra da ilha de começo"] },
     { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
     { nome: "Árvore", grupos: ["Árvore (cenário)"] },
+    { nome: "Pedras do fundo e sombra", grupos: ["Pedras do fundo", "Sombra das pedras", "Posição de cada pedra"] },
     { nome: "Patinho", grupos: ["Patinho"] },
     { nome: "Peixe", grupos: ["Peixe"] },
     { nome: "Mosca", grupos: ["Mosca"] },
     { nome: "Relógio (tempo)", grupos: ["Tempo"] }
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
@@ -583,7 +605,7 @@ Studio.register({
     }
     /* ---- água animada: trecho só de água do vídeo do rio (assets/cenario/agua.webm/.mp4), em laço, repetido espelhando (sem emenda) por todo o fundo, inclusive embaixo da lagoa inicial ---- */
     /* água por quadros (folha com 80 quadros num ciclo fechado): o próprio jogo escolhe o quadro pelo relógio, então não há vídeo para reiniciar nem piscada; velocidade livre, com mistura entre quadros vizinhos */
-    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg"), ROCHA = api.img("assets/vetor/natureza/pedras.svg"), ROCHAS = [[0.14, 0.16, 3, 0], [0.80, 0.07, 4, 1], [0.52, 0.31, 2, 0], [0.90, 0.47, 3, 1], [0.08, 0.60, 4, 1], [0.60, 0.74, 3, 0], [0.30, 0.90, 2, 1], [0.85, 0.93, 4, 0]]; /* [x, y (fração da tela), pixels por quadradinho, espelhar] */
+    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg"), ROCHAI = [1, 2, 3, 4].map(function (n) { return api.img("assets/vetor/natureza/pedra-" + n + ".svg"); }), ROCHAS = [[0.14, 0.16, 0, 0, 0], [0.80, 0.07, 1, 1, 1], [0.52, 0.31, 2, 0, -1], [0.90, 0.47, 3, 1, 0], [0.08, 0.60, 0, 1, 1], [0.60, 0.74, 1, 0, 0], [0.30, 0.90, 2, 1, -1], [0.85, 0.93, 3, 0, 1]], ROCHAS_C = null; /* [x, y (fração da tela), qual das 4 pedras, espelhar, variação de tamanho (quadradinhos)] */
     function rioOn() { return P.rio > 0 && RIOS.complete && RIOS.naturalWidth > 0; }
     var RIOM = null, RIOT = null;
     function rioWater(g, cam) { /* sem espelhar (a água corre sempre para o mesmo lado): azulejos lado a lado + uma 2ª camada deslocada meio azulejo, com bordas esmaecidas, que cobre as emendas da 1ª */
@@ -601,11 +623,26 @@ Studio.register({
         for (var bj = bj0; bj <= bj1; bj++) { var by0 = Math.round(bj * BS - boy), by1 = Math.round((bj + 1) * BS - boy); for (var bi = 0; bi <= bi1; bi++) g.drawImage(FUNDO, bi * BS, by0, BS, by1 - by0); } /* azulejos encostados, sem sobrepor */
         g.globalAlpha = 1; g.imageSmoothingEnabled = false;
       }
-      if (P.rochas > 0 && ROCHA.complete && ROCHA.naturalWidth) { /* pedras do fundo, maiores e mais visíveis, no fundo do rio (sob a água, sobre a textura de pedras) */
-        g.save(); g.globalAlpha = P.rochas / 100; g.imageSmoothingEnabled = false;
-        for (var ri = 0; ri < ROCHAS.length; ri++) { var rc = ROCHAS[ri], rs = rc[2], rw = 37 * rs, rh = 29 * rs, rx = Math.round(rc[0] * W - rw / 2), ry = Math.round(rc[1] * H - rh / 2); if (rc[3]) { g.save(); g.translate(rx + rw, ry); g.scale(-1, 1); g.drawImage(ROCHA, 0, 0, rw, rh); g.restore(); } else g.drawImage(ROCHA, rx, ry, rw, rh); }
-        g.restore();
+      if (P.rochas > 0) drawRochas(g); /* pedras do fundo do rio: tamanho, posição de cada uma e sombra no estúdio (Cenário › Pedras do fundo) */
+    }
+    function rochaGeom(i) { /* posição e tamanho (px) da pedra i na tela; sai null se não carregou ou está desligada */
+      var rc = ROCHAS[i], im = ROCHAI[rc[2]]; if (!im || !im.complete || !im.naturalWidth || i >= P.rochaN) return null;
+      var us = Math.max(1, Math.round(P.rochaT) + rc[4]), nw = im.naturalWidth / 4, nh = im.naturalHeight / 4, rw = Math.round(nw * us), rh = Math.round(nh * us);
+      return { im: im, us: us, nw: nw, nh: nh, w: rw, h: rh, x: Math.round(rc[0] * W - rw / 2 + (P["rochaX" + i] || 0)), y: Math.round(rc[1] * H - rh / 2 + (P["rochaY" + i] || 0)), fl: rc[3] };
+    }
+    function rochaSil(im) { /* silhueta escura da pedra (para a sombra) */
+      if (!ROCHAS_C) ROCHAS_C = {}; var k = im.src; if (ROCHAS_C[k]) return ROCHAS_C[k];
+      var c = document.createElement("canvas"); c.width = im.naturalWidth / 4; c.height = im.naturalHeight / 4; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-in"; x.fillStyle = "#0b2a33"; x.fillRect(0, 0, c.width, c.height); return (ROCHAS_C[k] = c);
+    }
+    function drawRochas(g) {
+      g.save(); g.imageSmoothingEnabled = false;
+      for (var pass = 0; pass < 2; pass++) for (var ri = 0; ri < ROCHAS.length; ri++) {
+        var r = rochaGeom(ri); if (!r) continue; if (pass === 0 && !(P.rochaSom > 0)) continue;
+        var src = pass === 0 ? rochaSil(r.im) : r.im, sw = pass === 0 ? src.width : r.im.naturalWidth, sh = pass === 0 ? src.height : r.im.naturalHeight;
+        g.globalAlpha = (pass === 0 ? P.rochaSom : P.rochas) / 100; var ox = pass === 0 ? Math.round(P.rochaSX) : 0, oy = pass === 0 ? Math.round(P.rochaSY) : 0;
+        if (r.fl) { g.save(); g.translate(r.x + r.w + ox, r.y + oy); g.scale(-1, 1); g.drawImage(src, 0, 0, sw, sh, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, sw, sh, r.x + ox, r.y + oy, r.w, r.h);
       }
+      g.restore();
     }
     function blocked(x, y) {
       if (y >= STOP) return !waterAt(x, y);
@@ -700,6 +737,7 @@ Studio.register({
         if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - REF - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - REF - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) out.push({ nome: "Ilhas e sombra das ilhas", x: ix, y: iy, w: o.w, h: o.h }); }); /* ilhas: dá para selecionar (abre os ajustes), mas elas nascem sozinhas, então não arrastam */
+        for (var rk = 0; rk < ROCHAS.length; rk++) { var rg = rochaGeom(rk); if (rg && P.rochas > 0) out.push({ nome: "Pedras do fundo e sombra", x: rg.x, y: rg.y, w: rg.w, h: rg.h, kx: "rochaX" + rk, ky: "rochaY" + rk }); }
         var iby = Math.round(STOP - cam) + ILY * CELL; if (iby < H && iby + ILH * CELL > 0) out.push({ nome: "Ilha de começo e sombra", x: SLEFT + ILX * CELL, y: iby, w: ILW * CELL, h: ILH * CELL }); /* ilha da lagoa inicial: seleciona e abre os ajustes da sombra e das ondas */
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
       readyDown: function (sx, sy) {
