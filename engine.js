@@ -128,7 +128,7 @@
       else g.drawImage(si, Math.round(cxs - sw / 2), Math.round(cys - shh / 2), sw, shh);
       g.globalAlpha = 1;
     });
-    L.slice().sort(function (a, b) { return (decShadow(b) ? 1 : 0) - (decShadow(a) ? 1 : 0); }).forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2, behind = decShadow(d) || (footY != null && base <= footY); if ((mode === "back") !== behind) return; } g.globalAlpha = d.a == null ? 1 : Math.max(0, Math.min(1, d.a / 100)); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); g.globalAlpha = 1; });
+    L.slice().sort(function (a, b) { return (decShadow(b) ? 1 : 0) - (decShadow(a) ? 1 : 0); }).forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2 - (d.dz == null ? Math.round(z.h * 0.3) : d.dz), behind = decShadow(d) || (footY != null && base <= footY); if ((mode === "back") !== behind) return; } g.globalAlpha = d.a == null ? 1 : Math.max(0, Math.min(1, d.a / 100)); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); g.globalAlpha = 1; });
   }
   function decOff(game) { return game && game.scrollY ? game.scrollY() : 0; }
   function decOn(game, S) { return S.state !== "ready" && !(game && game.decHide && game.decHide()); }

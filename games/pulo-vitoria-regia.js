@@ -78,6 +78,17 @@ Studio.register({
     { g: "Água e ilhas", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 0 },
     { g: "Água e ilhas", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
   ],
+  objetos: [ /* lista do painel "Objetos do jogo": toque para abrir os ajustes do objeto */
+    { nome: "Sapo", grupos: ["Sapo", "Sombra do sapo", "Pulo do sapo"] },
+    { nome: "Folhas", grupos: ["Folhas"] },
+    { nome: "Ilhas e sombra das ilhas", grupos: ["Água e ilhas", "Sombra das ilhas"] },
+    { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
+    { nome: "Árvore", grupos: ["Árvore (cenário)"] },
+    { nome: "Patinho", grupos: ["Patinho"] },
+    { nome: "Peixe", grupos: ["Peixe"] },
+    { nome: "Mosca", grupos: ["Mosca"] },
+    { nome: "Relógio (tempo)", grupos: ["Tempo"] }
+  ],
   secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
