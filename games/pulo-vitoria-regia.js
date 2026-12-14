@@ -539,7 +539,7 @@ Studio.register({
       g.imageSmoothingEnabled = false;
       if (P.fundo > 0 && FUNDO.complete && FUNDO.naturalWidth) { /* fundo de pedras, bem suave, quase parado (profundidade): uma faixa só na largura, repetida só na vertical com emenda fundida (sem espelhar, sem risco) */
         var BW = Math.max(W + 2, Math.round(W * P.fundoT / 100)), BHt = Math.round(BW * FUNDO.naturalHeight / FUNDO.naturalWidth), bx = Math.round((W - BW) / 2), boy = cam * 0.55, bj0 = Math.floor(boy / BHt) - 1, bj1 = Math.floor((boy + H) / BHt) + 1; g.globalAlpha = P.fundo / 100; g.imageSmoothingEnabled = true;
-        for (var bj = bj0; bj <= bj1; bj++) g.drawImage(FUNDO, bx, Math.round(bj * BHt - boy), BW, BHt + 1);
+        for (var bj = bj0; bj <= bj1; bj++) { var by0 = Math.round(bj * BHt - boy), by1 = Math.round((bj + 1) * BHt - boy); g.drawImage(FUNDO, bx, by0, BW, by1 - by0); } /* encostados, sem sobrepor (sobrepor com transparência faria uma linha) */
         g.globalAlpha = 1; g.imageSmoothingEnabled = false;
       }
     }
