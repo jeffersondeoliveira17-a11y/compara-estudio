@@ -131,6 +131,7 @@ input[type=range]::-moz-range-thumb{width:4px;height:18px;background:var(--ink);
 .mute{color:var(--mid);font-size:11px}
 @media(max-height:780px){.side{zoom:.88}}
 @media(max-width:900px){.main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}}
+b.ed{cursor:text;border-bottom:1px dashed var(--ink);padding:0 3px;outline:none;min-width:30px;display:inline-block;text-align:right}b.ed:focus{background:#fff;border-bottom-style:solid;border-radius:3px}
 </style></head><body>
 <div class="page">
 <div class="top"><span class="tick"></span><span class="brand">Estúdio de jogos · Compara</span><span class="sp"></span>
@@ -495,4 +496,10 @@ loadNota();
 window.libUI=libUI;window.mountLayer=mountLayer;window.decUI=decUI;refresh();if(!ui.game||!Studio.games[ui.game])sel.value="vitoria-regia";else sel.value=ui.game;
 layout();panel();play();
 })();
+
+/* todo número ao lado de um controle deslizante dá para digitar: clique no número, escreva e tecle Enter (aceita até valores fora da barra) */
+(function(){document.querySelectorAll('input[type=range]').forEach(function(r){var b=document.getElementById(r.id==='zm'?'zv':r.id+'v');if(!b||b.dataset.ed)return;b.dataset.ed='1';b.contentEditable='true';b.spellcheck=false;b.classList.add('ed');b.title='Clique e digite o valor exato, depois Enter';if(+r.step>1)r.step=1;var old='';
+b.addEventListener('focus',function(){old=b.textContent;var rg=document.createRange();rg.selectNodeContents(b);var s=getSelection();s.removeAllRanges();s.addRange(rg)});
+b.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();b.blur()}else if(e.key==='Escape'){e.preventDefault();b.textContent=old;b.blur()}e.stopPropagation()});
+b.addEventListener('blur',function(){var t=b.textContent;if(t===old)return;var n=parseFloat(t.replace(',','.').replace(/[^\d.\-]/g,''));if(!isFinite(n)){b.textContent=old;return}var unit=old.replace(/^-?[\d.,]+/,'');if(n>+r.max)r.max=n;if(n<+r.min)r.min=n;r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}));if(b.textContent===t)b.textContent=n+unit;var pc=(n-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',pc+'%')})})})();
 </script></body></html>
