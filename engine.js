@@ -114,6 +114,12 @@
   function decDraw(g, id, W, off, mode, footY) { /* mode "back": só as que ficam atrás do sapo (base acima dos pés dele) · "front": as outras · sem mode: todas */
     var L = decGet(id); if (!L.length) return;
     g.imageSmoothingEnabled = false; off = off || 0;
+    if (mode !== "front") L.forEach(function (d) { /* sombra própria do objeto: modelo em pixel art, tamanho proporcional, deslocada conforme a luz */
+      var q = d.sh; if (!q || !q.on) return; var si = decImg(q.m), oi = decImg(d.src); if (!si || !si.complete || !si.naturalWidth || !oi || !oi.naturalWidth) return;
+      var oz = decSize(d, oi), sw = Math.max(2, q.w || Math.round(d.w * 0.9)), shh = Math.max(1, Math.round(sw * si.naturalHeight / si.naturalWidth));
+      g.globalAlpha = q.a == null ? 1 : Math.max(0, Math.min(1, q.a / 100));
+      g.drawImage(si, Math.round(d.fx * W + (q.dx || 0) - sw / 2), Math.round(d.y - off + oz.h / 2 + (q.dy || 0) - shh / 2), sw, shh); g.globalAlpha = 1;
+    });
     L.slice().sort(function (a, b) { return (decShadow(b) ? 1 : 0) - (decShadow(a) ? 1 : 0); }).forEach(function (d) { var im = decImg(d.src); if (!im || !im.complete || !im.naturalWidth) return; var z = decSize(d, im); if (mode) { var base = d.y - off + z.h / 2, behind = decShadow(d) || (footY != null && base <= footY); if ((mode === "back") !== behind) return; } g.globalAlpha = d.a == null ? 1 : Math.max(0, Math.min(1, d.a / 100)); g.drawImage(im, Math.round(d.fx * W - z.w / 2), Math.round(d.y - off - z.h / 2), z.w, z.h); g.globalAlpha = 1; });
   }
   function decOff(game) { return game && game.scrollY ? game.scrollY() : 0; }
