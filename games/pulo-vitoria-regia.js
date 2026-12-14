@@ -52,6 +52,8 @@ Studio.register({
     { g: "Folhas", mais: 1, k: "desal", nome: "Desalinhamento vertical (px)", min: 0, max: 40, step: 2, def: 16 },
     { g: "Folhas", k: "vel", nome: "Velocidade das folhas (px/s)", min: 0, max: 80, step: 2, def: 18 },
     { g: "Folhas", mais: 1, k: "falsas", nome: "Folhas falsas (%)", min: 0, max: 80, step: 5, def: 30 },
+    { g: "Folhas", k: "toqueTol", nome: "Precisão do toque: folga além da borda da folha (px)", min: 0, max: 30, step: 1, def: 4 },
+    { g: "Folhas", k: "quedaVar", nome: "Folhas falsas: quanto algumas afundam mais rápido (%)", min: 0, max: 80, step: 5, def: 45 },
     { g: "Folhas", mais: 1, k: "queda", nome: "Tempo até afundar (s x100)", min: 10, max: 150, step: 5, def: 50 },
     { g: "Folhas", mais: 1, k: "dica", nome: "Dica visual da falsa", min: 0, max: 100, step: 5, def: 60 },
     { g: "Árvore (cenário)", k: "arvX", nome: "Posição horizontal (centro, px)", min: -200, max: 600, step: 2, def: 328 },
@@ -558,7 +560,7 @@ Studio.register({
       pig.st = "idle"; pig.on = p; pig.x = p.x; pig.y = p.y; pig.sq = 0.18; if (p.type !== "start") ripple(p.x, p.y + 6, 0); else pig.hw = 0.07;
       if (p.r > climbed) { api.addScore(p.r - climbed); climbed = p.r; }
       if (p.type === "stone") { pop = 1.2; ripple(p.x, p.y + 6, 1); }
-      if (p.type === "fake") { p.st = "wob"; p.t = 0; }
+      if (p.type === "fake") { p.st = "wob"; p.t = 0; p.qk = 1 - Math.random() * P.quedaVar / 100; } /* cada folha falsa tem seu tempo: algumas afundam mais rápido */
     }
 
     function flipWorld() { /* passa da cena normal para a invertida (e de volta): o espelho é perfeito, então a tela continua igual */
@@ -646,6 +648,9 @@ Studio.register({
         }
         padsNear(wy - 90, wy + 90).forEach(function (p) {
           if (p === pig.on || p.type === "start" || p.st === "gone" || p.st === "sink" || p.hid || p.x < 6 || p.x > W - 6) return;
+          var spr = p.type === "fake" ? FAKES[p.v] : PADS[p.v] || { width: 60, height: 44 }; /* só vale tocar em cima da folha (mais uma folga pequena) */
+          var sc = p.type === "stone" ? 1 : SC * P.folha / 100 * (p.z != null ? 1 + p.z * P.folhaVar / 100 : 1), rx = spr.width * sc / 2 + P.toqueTol, ry = spr.height * sc / 2 + P.toqueTol, ex = (p.x - wx) / rx, ey = (p.y - wy) / ry;
+          if (ex * ex + ey * ey > 1) return;
           var d = Math.hypot((p.x - wx) * 0.8, (p.y - wy) * 1.3); if (d < bd) { bd = d; best = p; }
         });
         if (best && Math.hypot(best.x - pig.x, best.y - pig.y) <= P.alcance) jumpTo(best);
@@ -661,7 +666,7 @@ Studio.register({
         /* câmera */
         cam += ((pig.y - H * 0.6) - cam) * Math.min(1, 5 * dt);
         padsNear(cam - 40, cam + H + 40).forEach(function (p) {
-          if (p.st === "wob") { p.t += dt; if (p.t > P.queda / 100) { p.st = "sink"; p.t = 0; ripple(p.x, p.y + 6, 0); } }
+          if (p.st === "wob") { p.t += dt; if (p.t > P.queda / 100 * (p.qk || 1)) { p.st = "sink"; p.t = 0; ripple(p.x, p.y + 6, 0); } }
           else if (p.st === "sink") { p.t += dt; if (pig.on === p && p.t > 0.12 && pig.st === "idle") { pig.on = null; fall(); } if (p.t > 0.5) { p.st = "gone"; p.t = 0; } }
           else if (p.st === "gone" && p.mv) { p.t += dt; if (p.t > 0.8) { var Rn = Math.random; p.u = Rn(); p.jx = Rn() * 2 - 1; p.z = Rn() * 2 - 1; p.pj = Rn() * 2 - 1; p.v = Math.floor(Rn() * 8); p.type = p.k > 0 && Rn() * 100 < P.falsas ? "fake" : "real"; p.st = "idle"; p.t = 0; p.born = clock; } }
         });
