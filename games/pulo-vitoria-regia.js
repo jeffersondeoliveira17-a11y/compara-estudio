@@ -38,7 +38,7 @@ Studio.register({
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 35 },
     { g: "Patinho", k: "patoSeg", nome: "Água acompanha o giro do patinho (%) · negativo = gira pro outro lado", min: -100, max: 100, step: 25, def: 100 },
     { g: "Patinho", k: "patoRA", nome: "Girar só a água (graus, soma ao anterior)", min: -180, max: 180, step: 5, def: -45 },
-    { g: "Título", k: "tituloTr", nome: "Transição do título: 1 zoom · 2 queda com quique · 3 pixelada · 4 varredura · 5 flash neon · 6 blocos", min: 1, max: 6, step: 1, def: 1 },
+    { g: "Título", k: "tituloTr", nome: "Transição do título: 1 zoom · 2 queda com quique · 3 pixelada · 4 varredura · 5 flash neon · 6 blocos", min: 1, max: 6, step: 1, def: 2 },
     { g: "Patinho", k: "patoFixo", nome: "Posição: 0 = parado no ponto X/Y abaixo · 100 = vai e volta na faixa sem folhas (direita da ilha)", min: 0, max: 100, step: 100, def: 250 },
     { g: "Patinho", k: "patoX", nome: "Ponto X do patinho parado (quadradinhos da cena)", min: 40, max: 200, step: 1, def: 95 },
     { g: "Patinho", k: "patoY", nome: "Ponto Y do patinho parado (quadradinhos da cena)", min: 60, max: 170, step: 1, def: 88 },
