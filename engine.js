@@ -278,7 +278,7 @@
     all.sort(function (a, b) { return b.s - a.s || (a.me ? -1 : 1); });
     return all.slice(0, 5);
   }
-  function hsGeo(W) { return { x0: Math.round(W / 2 - 150), rowY: 114, rowH: 30, colRank: 14, colScore: 100, colName: 200, ltW: 22, btn: { x: Math.round(W / 2 - 100), y: 304, w: 200, h: 36 } }; }
+  function hsGeo(W) { var T = H > 390; /* tela alta do app: tabela, texto e botão descem (a de 378 continua igual) */ return { sc: T ? 18 : 0, toqueY: T ? Math.round(H * 0.562) : 276, x0: Math.round(W / 2 - 150), rowY: 114 + (T ? Math.round(H * 0.044) : 0), rowH: 30, colRank: 14, colScore: 100, colName: 200, ltW: 22, btn: { x: Math.round(W / 2 - 100), y: T ? Math.round(H * 0.714) : 304, w: 200, h: 36 } }; }
   function hsTap(S, W, x, y) { /* toque num rótulo do nome troca a letra; toque no botão de baixo joga de novo */
     var G = hsGeo(W), rows = hsRows(S), me = -1; rows.forEach(function (r, i) { if (r.me) me = i; });
     if (y >= G.btn.y - 6 && y <= G.btn.y + G.btn.h + 6 && x >= G.btn.x - 6 && x <= G.btn.x + G.btn.w + 6) return true;
@@ -290,8 +290,8 @@
     g.fillStyle = "#04050c"; g.fillRect(0, 0, W, H); g.fillStyle = "rgba(255,255,255,.035)"; for (var y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
     if (blink) { g.save(); g.shadowColor = "#FFE600"; g.shadowBlur = 8; textC(g, "NOVO RECORDE!", W / 2, 14, 3, "#FFE600"); g.restore(); }
     var cr = img("assets/coroa.svg"), sc = String(S.score), sw = textW(sc, 4), cw = cr.complete && cr.naturalWidth ? Math.round(28 * cr.naturalWidth / cr.naturalHeight) : 28;
-    var tx = Math.round((W - (cw + 10 + sw)) / 2); if (cr.complete && cr.naturalWidth) g.drawImage(cr, tx, 44, cw, 28); text(g, sc, tx + cw + 10, 44, 4, "#FFFFFF");
-    textC(g, "HIGH SCORE", W / 2, 78, 2, "#35E0FF");
+    var tx = Math.round((W - (cw + 10 + sw)) / 2); if (cr.complete && cr.naturalWidth) g.drawImage(cr, tx, 44 + G.sc, cw, 28); text(g, sc, tx + cw + 10, 44 + G.sc, 4, "#FFFFFF");
+    textC(g, "HIGH SCORE", W / 2, 78 + G.sc, 2, "#35E0FF");
     var hy = G.rowY - 16; text(g, "RANK", G.x0 + G.colRank, hy, 1.6, "#FF5FA8"); text(g, "SCORE", G.x0 + G.colScore, hy, 1.6, "#FF5FA8"); text(g, "NAME", G.x0 + G.colName, hy, 1.6, "#FF5FA8");
     var rows = hsRows(S), ord = ["1ST", "2ND", "3RD", "4TH", "5TH"];
     rows.forEach(function (r, i) {
@@ -300,7 +300,7 @@
       text(g, ord[i], G.x0 + G.colRank, y + 2, 2, col); text(g, String(r.s), G.x0 + G.colScore, y + 2, 2, col);
       for (var k = 0; k < 3; k++) { var lx = G.x0 + G.colName + k * (G.ltW + 4); if (r.me) { g.fillStyle = "rgba(255,230,0,.25)"; g.fillRect(lx - 2, y - 2, G.ltW, 20); } text(g, r.n[k], lx + 2, y + 2, 2, col); }
     });
-    textC(g, "TOQUE NAS LETRAS PARA TROCAR O NOME", W / 2, 276, 1.2, "#9aa3c7");
+    textC(g, "TOQUE NAS LETRAS PARA TROCAR O NOME", W / 2, G.toqueY, 1.2, "#9aa3c7");
     var b = G.btn; g.fillStyle = "#FFE24A"; g.fillRect(b.x, b.y, b.w, b.h); g.fillStyle = "#8a6a00"; g.fillRect(b.x, b.y + b.h - 4, b.w, 4); textC(g, "JOGAR DE NOVO", W / 2, b.y + 11, 2, "#102532");
   }
 
