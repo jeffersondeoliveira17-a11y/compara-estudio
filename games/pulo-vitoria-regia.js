@@ -747,7 +747,7 @@ Studio.register({
     function land(p) {
       if (p.st === "gone" || p.st === "sink") { pig.x = p.x; pig.y = p.y; fall(); return; }
       pig.st = "idle"; pig.on = p; pig.x = p.x; pig.y = p.y; pig.sq = 0.18; if (p.type !== "start") ripple(p.x, p.y + 6, 0); else pig.hw = 0.07;
-      if (p.r > climbed) { api.addScore(p.r - climbed); climbed = p.r; }
+      if ((p.type === "real" || p.type === "fake") && !p.cnt) { p.cnt = 1; api.addScore(1); } /* conta 1 por folha pisada (uma vez só); pular por cima e ilhas não contam */
       if (p.type === "stone") { pop = 1.2; ripple(p.x, p.y + 6, 1); }
       if (p.type === "stone" || p.type === "start") ck = p; /* ponto salvo */
       if (p.type === "fake") { p.st = "wob"; p.t = 0; p.qk = 1 - Math.random() * P.quedaVar / 100; } /* cada folha falsa tem seu tempo: algumas afundam mais rápido */
