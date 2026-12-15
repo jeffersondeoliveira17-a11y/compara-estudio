@@ -373,6 +373,9 @@ Studio.register({
     function overImg() { return api.img("assets/gameover/game-over-" + (skin === "azul" ? "azul" : skin === "verde" ? "verde" : "laranja") + ".png"); } /* título do game over na cor do sapo */
     var SND = { escolher: "34T6Pkv88hHe2BHBBRqgMzJJnj4AqfGdUJC1b8Fj4CE8RfC98hoPq1F9NwrmGW6URbzyP5SXXwbwNCKdc8KipKEvJvBxzcsRmj7BJkzaxQoVit5PParewY5dq", mesmo: "34T6PkrTf6ZmGekfgCW6B4HGBAhSx1iLQziYn2nHYXWRctveTvmRCZ168tiV2UypiCXzzDrUwbib6dHxhNm9AFGbkXFQ9cajiuHn8oXhdn9jd45KgvG6JyhAf", apertar: "11111BFZZ5akhLLth3gSfWiMPAxA4i7sDE2fswQPkZ1rnD9gfkkG953qTqW5Yrr86dvoMxdPHm63N81287fGoF6ZVMZSV4C9BvAdsRVmtkkMLs72mk9wkQXZ", comecar: "11111BFZZ5fDa9GoRLLAsacuvifZLrMiwsF38Jb4L2fYEbNMnGNurZtcckSBTBSTiMJXn5CKhiCAivjxquzkWdVRYRjDE5ztuDoJ3zurxgnDwGfDATHTppVM" }, somVolAtual = -1;
     function som(nome, v) { var X = window.Studio && Studio.sfx; if (!X || P.somOn <= 0 || !SND[nome]) return; if (somVolAtual !== P.somVol) { somVolAtual = P.somVol; X.vol(P.somVol / 100); } X.play(SND[nome], v == null ? 1 : v); }
+    /* jingle de quando o sapo afunda (soundcn: jingles-nes-07, Kenney, CC0) */
+    var JING = null;
+    function jingle() { if (P.somOn <= 0) return; try { if (!JING) JING = new Audio("assets/sons/jingles-nes-07.mp3"); JING.volume = Math.max(0, Math.min(1, P.somVol / 100)); JING.currentTime = 0; var pp = JING.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (_) {} }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128 + pkD()[1], w: cw, h: 128 }; }
     var DUCK = api.img("assets/animais/patinho.png");
     var LANE = [[362, -282], [312, -282]] /* faixa de água onde nenhuma folha passa: direita da ilha; vai até o fim e volta */, DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
@@ -716,6 +719,7 @@ Studio.register({
       pig.on = null;
     }
     function fall() {
+      if (pig.st !== "fall") jingle();
       pig.st = "fall"; pig.t = 0; fallT = 0; ripple(pig.x, pig.y + 4, 1);
       for (var k = 0; k < 8; k++) fx.push({ k: "d", x: pig.x, y: pig.y, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 90, t: 0 });
     }
