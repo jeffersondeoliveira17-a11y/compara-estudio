@@ -34,6 +34,7 @@ Studio.register({
     { g: "Peixe", k: "peixePuloT", nome: "Tamanho do pulo do peixe (%)", min: 30, max: 250, step: 5, def: 100 },
     { g: "Som", k: "somOn", nome: "Sons (0 = mudo · 100 = ligado)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Som", k: "somVol", nome: "Volume dos sons (%)", min: 0, max: 100, step: 5, def: 35 },
+    { g: "Som", k: "ambVol", nome: "Som ambiente: água do rio (0 = desligado)", min: 0, max: 100, step: 5, def: 25 },
     { g: "Escolha do sapo", k: "molduraT", nome: "Espessura da moldura (px por quadradinho)", min: 1, max: 8, step: 1, def: 4 },
     { g: "Patinho", k: "pato", nome: "Patinho na lagoa (0 = some · 100 = aparece)", min: 0, max: 100, step: 100, def: 80 },
     { g: "Patinho", k: "patoR", nome: "Girar o patinho (graus)", min: -180, max: 180, step: 5, def: 35 },
@@ -374,6 +375,21 @@ Studio.register({
     var SND = { escolher: "34T6Pkv88hHe2BHBBRqgMzJJnj4AqfGdUJC1b8Fj4CE8RfC98hoPq1F9NwrmGW6URbzyP5SXXwbwNCKdc8KipKEvJvBxzcsRmj7BJkzaxQoVit5PParewY5dq", mesmo: "34T6PkrTf6ZmGekfgCW6B4HGBAhSx1iLQziYn2nHYXWRctveTvmRCZ168tiV2UypiCXzzDrUwbib6dHxhNm9AFGbkXFQ9cajiuHn8oXhdn9jd45KgvG6JyhAf", apertar: "11111BFZZ5akhLLth3gSfWiMPAxA4i7sDE2fswQPkZ1rnD9gfkkG953qTqW5Yrr86dvoMxdPHm63N81287fGoF6ZVMZSV4C9BvAdsRVmtkkMLs72mk9wkQXZ", comecar: "34T6PktrEGFyJnoFdzd56SruCskMeg4cLyviWgDBXxRHURCbn3vfHE3eCSSQMD2ivWquBjzLMnDj387RhsVH2RJUk99uCmmWC4cnkEg4rer7czeefkFBTSnbq" }, somVolAtual = -1;
     function som(nome, v) { var X = window.Studio && Studio.sfx; if (!X || P.somOn <= 0 || !SND[nome]) return; if (somVolAtual !== P.somVol) { somVolAtual = P.somVol; X.vol(P.somVol / 100); } X.play(SND[nome], v == null ? 1 : v); }
     /* som de quando o sapo afunda (soundcn: m-death-impact-medium-water-a, Kenney, CC0) */
+    /* som ambiente (água de riacho, react-sounds · MIT): toca baixinho em loop de fundo, sem emenda. Começa no primeiro toque (navegador exige) e pausa quando a aba/app some */
+    var AMB = { ctx: null, g: null, src: null, el: null, on: false, t0: 0, ok: false };
+    function ambGain() { var v = Math.max(0, Math.min(1, (P.ambVol || 0) / 100)), f = AMB.t0 ? Math.min(1, (performance.now() - AMB.t0) / 2500) : 0; return v * f; }
+    function ambIniciar() {
+      if (AMB.on || P.ambVol <= 0 || P.somOn <= 0) return; AMB.on = true; AMB.t0 = performance.now();
+      var url = "assets/sons/ambiente-agua-rio.mp3", AC = window.AudioContext || window.webkitAudioContext;
+      function viaTag() { try { var el = AMB.el = new Audio(url); el.loop = true; el.volume = 0; var pp = el.play(); if (pp && pp.catch) pp.catch(function () { AMB.on = false; }); } catch (_) { AMB.on = false; } }
+      if (!AC || !window.fetch) { viaTag(); return; }
+      try { var cx = AMB.ctx = new AC(); AMB.g = cx.createGain(); AMB.g.gain.value = 0; AMB.g.connect(cx.destination); if (cx.resume) cx.resume();
+        fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { cx.decodeAudioData(b, ok, no); }); }).then(function (buf) { var sr = cx.createBufferSource(); sr.buffer = buf; sr.loop = true; sr.connect(AMB.g); sr.start(0); AMB.src = sr; AMB.ok = true; }).catch(function () { try { cx.close(); } catch (_) {} AMB.ctx = null; viaTag(); }); /* abrindo direto do arquivo (file://) o fetch não deixa: cai no <audio> em loop */
+      } catch (_) { viaTag(); }
+    }
+    function ambAtualizar() { if (!AMB.on) return; var g = ambGain(); if (AMB.g) AMB.g.gain.value = g; if (AMB.el) AMB.el.volume = g; }
+    function ambPausar(p) { try { if (AMB.ctx) { if (p) AMB.ctx.suspend(); else AMB.ctx.resume(); } if (AMB.el) { if (p) AMB.el.pause(); else { var pp = AMB.el.play(); if (pp && pp.catch) pp.catch(function () {}); } } } catch (_) {} }
+    document.addEventListener("visibilitychange", function () { ambPausar(document.hidden); });
     var MP3 = {};
     function tocar(arq) { if (P.somOn <= 0) return; try { var a = MP3[arq] || (MP3[arq] = new Audio("assets/sons/" + arq + ".mp3")); a.volume = Math.max(0, Math.min(1, P.somVol / 100)); a.currentTime = 0; var pp = a.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (_) {} }
     function jingle() { tocar("m-death-impact-medium-water-a"); }
@@ -739,7 +755,7 @@ Studio.register({
     }
     Studio._dbg = { fishDy: function () { var o = []; for (var fb = 1; fb < 14; fb++) { var fi = fishOf(fb); if (fi && fi.dy !== undefined) o.push(Math.round(fi.dy)); } return o; }, fishStat: function () { var n = 0, bl = 0; for (var fb = 1; fb < 40; fb++) { var fi = fishOf(fb); if (!fi) continue; fishCum(fi, 0); for (var k = 0; k < 8; k++) fishSlot(fi, k).forEach(function (j) { n++; if (jBlocked(fi, j, k * fi.S + j.o - fi.t0)) bl++; }); } return [n, bl]; }, reseed: function () { reset(); }, duckPadsDbg: function (y, dw) { return duckPads({ y: y }, dw || 0); }, lagoonInfo: function () { return JSON.stringify({ SLEFT: SLEFT, STOP: STOP, CELL: CELL, W: W, H: H, ROWH: ROWH, BH: BH, SBOT: SBOT, SEAM: SEAM }); }, duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
-      destroy: function () {  }, decFoot: true, scrollY: function () { return cam - cam0 - DYW; }, objBoxes: function () { /* caixas dos objetos do cenário que o estúdio deixa pegar e arrastar na tela */
+      destroy: function () { try { if (AMB.src) AMB.src.stop(); if (AMB.ctx) AMB.ctx.close(); if (AMB.el) AMB.el.pause(); } catch (_) {} AMB.on = false; AMB.ctx = AMB.g = AMB.src = AMB.el = null; }, decFoot: true, scrollY: function () { return cam - cam0 - DYW; }, objBoxes: function () { /* caixas dos objetos do cenário que o estúdio deixa pegar e arrastar na tela */
         var out = []; if (INV) return out;
         if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - REF - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - REF - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
@@ -748,6 +764,7 @@ Studio.register({
         var iby = Math.round(STOP - cam) + ILY * CELL; if (iby < H && iby + ILH * CELL > 0) out.push({ nome: "Ilha de começo e sombra", x: SLEFT + ILX * CELL, y: iby, w: ILW * CELL, h: ILH * CELL }); /* ilha da lagoa inicial: seleciona e abre os ajustes da sombra e das ondas */
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
       readyDown: function (sx, sy) {
+        ambIniciar();
         if (intro) { var n0 = performance.now(); if (tp === 0) { tp = 1; tT = tT1 = n0; } else if (tp === 1 && n0 - tT1 > TDUR) { tp = 1.5; tT = n0; som("comecar"); } else if (tp === 2) { tp = 3; tT = n0; som("escolher"); } return true; } /* abertura: toque pula pro título · INSERT COIN · PRESS START · escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
         var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; return true; }
         for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { som(skin === SKINS[i].k ? "mesmo" : "escolher"); skin = SKINS[i].k; applyHud(); try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
@@ -832,6 +849,7 @@ Studio.register({
         if (best && Math.hypot(best.x - pig.x, best.y - pig.y) <= P.alcance) jumpTo(best);
       },
       update: function (dt) {
+        ambAtualizar();
         clock += dt;
         /* mosquinha: parado na terra sem tocar, o sapo pega uma com a língua */
         var onLand = pig.st === "idle" && pig.on && (pig.on.type === "start" || pig.on.type === "stone");
@@ -863,6 +881,7 @@ Studio.register({
         fx = fx.filter(function (f) { return f.t < (f.k === "r" ? 0.9 : 0.6); });
       },
       draw: function (g) {
+        ambAtualizar();
         g.imageSmoothingEnabled = false;
         var gr = g.createLinearGradient(0, 0, 0, H); var wa = P.agua / 100; function lm(a, b) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * wa); }) + ")"; } var dA = api.delta("Água"); function sh(a) { return [a[0] + dA[0], a[1] + dA[1], a[2] + dA[2]].map(function (v) { return Math.max(0, Math.min(255, v)); }); } gr.addColorStop(0, lm(sh([57, 138, 178]), sh([31, 196, 216]))); gr.addColorStop(1, lm(sh([67, 147, 184]), sh([39, 214, 190])));
         g.fillStyle = gr; g.fillRect(0, 0, W, H);
