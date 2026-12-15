@@ -722,10 +722,11 @@ Studio.register({
 
     /* ---------- estado ---------- */
     var pig, cam, cam0 = 0, fx, climbed, pop, fallT, idleT = 0, fly = null;
+    var VIDAS = 5, lives = VIDAS, ck = null, lifeFx = 0; /* 5 vidas (as 5 barras: verde, verde menor, laranja, laranja menor, vermelho): cair na água tira um pedaço da barra e o sapo volta ao último ponto salvo (ilha / pedra) */
     function reset() {
       INV = false; flipFx = null; idleT = 0; fly = null; clock = 0; rows = []; seed = (Math.random() * 1e9) | 0; var s0 = row(0).items[0];
       pig = { face: -1, x: s0.x, y: s0.y, on: s0, st: "idle", t: 0, from: null, to: null, sq: 0 };
-      cam = s0.y - FRY; cam0 = cam; fx = []; climbed = 0; pop = 0; fallT = 0;
+      cam = s0.y - FRY; cam0 = cam; fx = []; climbed = 0; pop = 0; fallT = 0; lives = VIDAS; ck = s0; lifeFx = 0;
     }
     reset();
     function ripple(x, y, big) { fx.push({ k: "r", x: x, y: y, t: 0, big: big }); }
@@ -740,20 +741,24 @@ Studio.register({
       pig.st = "fall"; pig.t = 0; fallT = 0; ripple(pig.x, pig.y + 4, 1);
       for (var k = 0; k < 8; k++) fx.push({ k: "d", x: pig.x, y: pig.y, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 90, t: 0 });
     }
+    function voltarAoPonto() { /* perdeu uma vida: volta ao último ponto salvo (a câmera desliza de volta sozinha) */
+      pig.st = "idle"; pig.on = ck; pig.x = ck.x; pig.y = ck.y; pig.hq = []; pig.from = null; pig.to = null; pig.t = 0; pig.sq = 0.2; fallT = 0; pop = ck.type === "stone" ? 1.2 : 0; ripple(ck.x, ck.y + 6, 1);
+    }
     function land(p) {
       if (p.st === "gone" || p.st === "sink") { pig.x = p.x; pig.y = p.y; fall(); return; }
       pig.st = "idle"; pig.on = p; pig.x = p.x; pig.y = p.y; pig.sq = 0.18; if (p.type !== "start") ripple(p.x, p.y + 6, 0); else pig.hw = 0.07;
       if (p.r > climbed) { api.addScore(p.r - climbed); climbed = p.r; }
       if (p.type === "stone") { pop = 1.2; ripple(p.x, p.y + 6, 1); }
+      if (p.type === "stone" || p.type === "start") ck = p; /* ponto salvo */
       if (p.type === "fake") { p.st = "wob"; p.t = 0; p.qk = 1 - Math.random() * P.quedaVar / 100; } /* cada folha falsa tem seu tempo: algumas afundam mais rápido */
     }
 
     function flipWorld() { /* passa da cena normal para a invertida (e de volta): o espelho é perfeito, então a tela continua igual */
       var sy = INV ? H - (pig.y - cam) : pig.y - cam;
-      INV = !INV; pig.y = 2 * SEAM - pig.y; pig.on = { x: pig.x, y: pig.y, type: "start", st: "idle", t: 0, v: 0, r: 0 }; pig.hq = [];
+      INV = !INV; pig.y = 2 * SEAM - pig.y; pig.on = { x: pig.x, y: pig.y, type: "start", st: "idle", t: 0, v: 0, r: 0 }; pig.hq = []; ck = pig.on;
       cam = pig.y - (INV ? H - sy : sy); fx = []; fly = null; idleT = 0; secFlash = 0;
     }
-    Studio._dbg = { fishDy: function () { var o = []; for (var fb = 1; fb < 14; fb++) { var fi = fishOf(fb); if (fi && fi.dy !== undefined) o.push(Math.round(fi.dy)); } return o; }, fishStat: function () { var n = 0, bl = 0; for (var fb = 1; fb < 40; fb++) { var fi = fishOf(fb); if (!fi) continue; fishCum(fi, 0); for (var k = 0; k < 8; k++) fishSlot(fi, k).forEach(function (j) { n++; if (jBlocked(fi, j, k * fi.S + j.o - fi.t0)) bl++; }); } return [n, bl]; }, reseed: function () { reset(); }, duckPadsDbg: function (y, dw) { return duckPads({ y: y }, dw || 0); }, lagoonInfo: function () { return JSON.stringify({ SLEFT: SLEFT, STOP: STOP, CELL: CELL, W: W, H: H, ROWH: ROWH, BH: BH, SBOT: SBOT, SEAM: SEAM }); }, duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
+    Studio._dbg = { vidas: function () { return { lives: lives, ck: ck && ck.type, st: pig.st, y: Math.round(pig.y), cam: Math.round(cam) }; }, fishDy: function () { var o = []; for (var fb = 1; fb < 14; fb++) { var fi = fishOf(fb); if (fi && fi.dy !== undefined) o.push(Math.round(fi.dy)); } return o; }, fishStat: function () { var n = 0, bl = 0; for (var fb = 1; fb < 40; fb++) { var fi = fishOf(fb); if (!fi) continue; fishCum(fi, 0); for (var k = 0; k < 8; k++) fishSlot(fi, k).forEach(function (j) { n++; if (jBlocked(fi, j, k * fi.S + j.o - fi.t0)) bl++; }); } return [n, bl]; }, reseed: function () { reset(); }, duckPadsDbg: function (y, dw) { return duckPads({ y: y }, dw || 0); }, lagoonInfo: function () { return JSON.stringify({ SLEFT: SLEFT, STOP: STOP, CELL: CELL, W: W, H: H, ROWH: ROWH, BH: BH, SBOT: SBOT, SEAM: SEAM }); }, duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
       destroy: function () { try { if (AMB.src) AMB.src.stop(); if (AMB.ctx) AMB.ctx.close(); if (AMB.el) AMB.el.pause(); } catch (_) {} AMB.on = false; AMB.ctx = AMB.g = AMB.src = AMB.el = null; }, decFoot: true, scrollY: function () { return cam - cam0 - DYW; }, objBoxes: function () { /* caixas dos objetos do cenário que o estúdio deixa pegar e arrastar na tela */
         var out = []; if (INV) return out;
@@ -871,7 +876,7 @@ Studio.register({
           pig.x = pig.from.x + (pig.to.x - pig.from.x) * u; pig.y = pig.from.y + (pig.to.y - pig.from.y) * u;
           if (u >= 1) land(pig.to);
         } else if (pig.st === "fall") {
-          fallT += dt; if (fallT > 0.7) { tocar("sfx-game-over"); api.gameOver(); return; }
+          fallT += dt; if (fallT > 0.7) { lives--; lifeFx = 1.4; if (lives <= 0) { tocar("sfx-game-over"); api.gameOver(); return; } voltarAoPonto(); }
         }
         if (!flipFx && SECRET && pig.st === "idle" && pig.on && pig.on.type === "start" && pig.y > SEAM + 6) flipFx = { t: 0, did: false };
         if (flipFx) { flipFx.t += dt; if (!flipFx.did && flipFx.t >= 0.55) { flipWorld(); flipFx.did = true; } if (flipFx.t >= 1.5) flipFx = null; }
@@ -977,6 +982,10 @@ Studio.register({
           var ts = Math.floor(clock), tx = W / 2 - 22, ty = 10, CL = ["..kkkk..", ".kwwwwk.", "kwwwkwwk", "kwwwkwwk", "kwwkkwwk", "kwwwwwwk", ".kwwwwk.", "..kkkk.."];
           for (var cy2 = 0; cy2 < 8; cy2++) for (var cx2 = 0; cx2 < 8; cx2++) { var ch = CL[cy2][cx2]; if (ch !== ".") api.rect(g, tx + cx2 * 2, ty + cy2 * 2, 2, 2, ch === "k" ? "#102532" : "#FFF8E8"); }
           api.text(g, Math.floor(ts / 60) + ":" + (ts % 60 < 10 ? "0" : "") + (ts % 60), tx + 22, ty + 1, 2, "#FFF8E8", "#102532");
+        }
+        if (clock > 0.05) { /* barra de vida (coração + barra), embaixo do rosto do sapinho; pisca quando perde uma vida */
+          var vi = api.img("assets/vetor/ui/vida-barra-" + (VIDAS + 1 - Math.max(1, Math.min(VIDAS, lives))) + ".svg"); if (lifeFx > 0) lifeFx -= 1 / 60;
+          if (vi.complete && vi.naturalWidth && (lifeFx <= 0 || Math.floor(lifeFx * 8) % 2 === 0)) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(vi, 24, 74, vi.naturalWidth / 2, vi.naturalHeight / 2); g.restore(); }
         }
         if (secFlash > 0) { secFlash -= 1 / 60; api.textC(g, "CAMINHO LIBERADO!", W / 2, Math.round(py - 70), 1.6, "#FFF8E8", "#102532"); }
       },
