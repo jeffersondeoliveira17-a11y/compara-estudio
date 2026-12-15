@@ -374,8 +374,9 @@ Studio.register({
     var SND = { escolher: "34T6Pkv88hHe2BHBBRqgMzJJnj4AqfGdUJC1b8Fj4CE8RfC98hoPq1F9NwrmGW6URbzyP5SXXwbwNCKdc8KipKEvJvBxzcsRmj7BJkzaxQoVit5PParewY5dq", mesmo: "34T6PkrTf6ZmGekfgCW6B4HGBAhSx1iLQziYn2nHYXWRctveTvmRCZ168tiV2UypiCXzzDrUwbib6dHxhNm9AFGbkXFQ9cajiuHn8oXhdn9jd45KgvG6JyhAf", apertar: "11111BFZZ5akhLLth3gSfWiMPAxA4i7sDE2fswQPkZ1rnD9gfkkG953qTqW5Yrr86dvoMxdPHm63N81287fGoF6ZVMZSV4C9BvAdsRVmtkkMLs72mk9wkQXZ", comecar: "11111BFZZ5fDa9GoRLLAsacuvifZLrMiwsF38Jb4L2fYEbNMnGNurZtcckSBTBSTiMJXn5CKhiCAivjxquzkWdVRYRjDE5ztuDoJ3zurxgnDwGfDATHTppVM" }, somVolAtual = -1;
     function som(nome, v) { var X = window.Studio && Studio.sfx; if (!X || P.somOn <= 0 || !SND[nome]) return; if (somVolAtual !== P.somVol) { somVolAtual = P.somVol; X.vol(P.somVol / 100); } X.play(SND[nome], v == null ? 1 : v); }
     /* som de quando o sapo afunda (soundcn: m-death-impact-medium-water-a, Kenney, CC0) */
-    var JING = null;
-    function jingle() { if (P.somOn <= 0) return; try { if (!JING) JING = new Audio("assets/sons/m-death-impact-medium-water-a.mp3"); JING.volume = Math.max(0, Math.min(1, P.somVol / 100)); JING.currentTime = 0; var pp = JING.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (_) {} }
+    var MP3 = {};
+    function tocar(arq) { if (P.somOn <= 0) return; try { var a = MP3[arq] || (MP3[arq] = new Audio("assets/sons/" + arq + ".mp3")); a.volume = Math.max(0, Math.min(1, P.somVol / 100)); a.currentTime = 0; var pp = a.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (_) {} }
+    function jingle() { tocar("m-death-impact-medium-water-a"); }
     function pickBox(i) { var cw = 100, gp = 8, x0 = Math.round((W - (cw * 3 + gp * 2)) / 2); return { x: x0 + i * (cw + gp), y: 128 + pkD()[1], w: cw, h: 128 }; }
     var DUCK = api.img("assets/animais/patinho.png");
     var LANE = [[362, -282], [312, -282]] /* faixa de água onde nenhuma folha passa: direita da ilha; vai até o fim e volta */, DWP = [[92, 112], [120, 118], [130, 101], [102, 104]], ducks = {}, duckKey = "";
@@ -748,7 +749,7 @@ Studio.register({
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
       readyDown: function (sx, sy) {
         if (intro) { var n0 = performance.now(); if (tp === 0) { tp = 1; tT = tT1 = n0; } else if (tp === 1 && n0 - tT1 > TDUR) { tp = 1.5; tT = n0; som("escolher"); } else if (tp === 2) { tp = 3; tT = n0; som("comecar"); } return true; } /* abertura: toque pula pro título · INSERT COIN · PRESS START · escolha do sapo */ /* tela de escolha do sapo: tocar num cartão escolhe; tocar no botão aperta (começa ao soltar); tocar fora começa o jogo */
-        var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; som("apertar"); return true; }
+        var bb = btnBox(); if (sx >= bb.x - 8 && sx <= bb.x + bb.w + 8 && sy >= bb.y - 8 && sy <= bb.y + bb.h + 8) { btnDown = true; tocar("sfx-start-bolha"); return true; }
         for (var i = 0; i < 3; i++) { var b = pickBox(i); if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) { som(skin === SKINS[i].k ? "mesmo" : "escolher"); skin = SKINS[i].k; applyHud(); try { localStorage.setItem("st_skin_vitoria-regia", skin); } catch (_) {} return true; } }
         return false;
       },
@@ -853,7 +854,7 @@ Studio.register({
           pig.x = pig.from.x + (pig.to.x - pig.from.x) * u; pig.y = pig.from.y + (pig.to.y - pig.from.y) * u;
           if (u >= 1) land(pig.to);
         } else if (pig.st === "fall") {
-          fallT += dt; if (fallT > 0.7) { api.gameOver(); return; }
+          fallT += dt; if (fallT > 0.7) { tocar("sfx-game-over"); api.gameOver(); return; }
         }
         if (!flipFx && SECRET && pig.st === "idle" && pig.on && pig.on.type === "start" && pig.y > SEAM + 6) flipFx = { t: 0, did: false };
         if (flipFx) { flipFx.t += dt; if (!flipFx.did && flipFx.t >= 0.55) { flipWorld(); flipFx.did = true; } if (flipFx.t >= 1.5) flipFx = null; }
