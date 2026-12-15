@@ -985,7 +985,7 @@ Studio.register({
         }
         if (clock > 0.05) { /* barra de vida (coração + barra), embaixo do rosto do sapinho; pisca quando perde uma vida */
           var vi = api.img("assets/vetor/ui/vida-barra-" + (VIDAS + 1 - Math.max(1, Math.min(VIDAS, lives))) + ".svg"); if (lifeFx > 0) lifeFx -= 1 / 60;
-          if (vi.complete && vi.naturalWidth && (lifeFx <= 0 || Math.floor(lifeFx * 8) % 2 === 0)) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(vi, 24, 74, vi.naturalWidth / 2, vi.naturalHeight / 2); g.restore(); }
+          if (vi.complete && vi.naturalWidth && (lifeFx <= 0 || Math.floor(lifeFx * 8) % 2 === 0)) { g.save(); g.imageSmoothingEnabled = false; var vw = vi.naturalWidth / 2, vh = vi.naturalHeight / 2; g.translate(W - 24, Math.round(22 + 23 - vh / 2)); g.scale(-1, 1); g.drawImage(vi, 0, 0, vw, vh); g.restore(); /* canto superior direito, espelhada (coração na ponta) */ }
         }
         if (secFlash > 0) { secFlash -= 1 / 60; api.textC(g, "CAMINHO LIBERADO!", W / 2, Math.round(py - 70), 1.6, "#FFF8E8", "#102532"); }
       },
