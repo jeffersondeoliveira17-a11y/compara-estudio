@@ -278,9 +278,11 @@
     all.sort(function (a, b) { return b.s - a.s || (a.me ? -1 : 1); });
     return all.slice(0, 5);
   }
-  function hsGeo(W) { var T = H > 390; /* tela alta do app: tabela, texto e botão descem (a de 378 continua igual) */ return { sc: T ? 18 : 0, toqueY: T ? Math.round(H * 0.562) : 276, x0: Math.round(W / 2 - 150), rowY: 114 + (T ? Math.round(H * 0.044) : 0), rowH: 30, colRank: 14, colScore: 100, colName: 200, ltW: 22, btn: { x: Math.round(W / 2 - 100), y: T ? Math.round(H * 0.714) : 304, w: 200, h: 36 } }; }
+  function hsGeo(W) { var T = H > 390; /* tela alta do app: tudo maior e mais espalhado (a de 378 continua igual) */ var f = function (v) { return Math.round(H * v); };
+    return { T: T, scY: T ? f(0.076) : 44, scS: T ? 6 : 4, crH: T ? 42 : 28, titY: T ? f(0.185) : 78, titS: T ? 3 : 2, nrS: T ? 2 : 3, hdS: T ? 2 : 1.6, rS: T ? 2.5 : 2, lbH: T ? 26 : 20, toqueY: T ? f(0.683) : 276, x0: Math.round(W / 2 - 150), rowY: T ? f(0.305) : 114, hdY: T ? f(0.264) : 98, rowH: T ? 38 : 30, colRank: 14, colScore: 100, colName: 200, ltW: T ? 26 : 22, btn: { x: Math.round(W / 2 - 100), y: T ? f(0.745) : 304, w: 200, h: 36 } }; }
   function hsTap(S, W, x, y) { /* toque num rótulo do nome troca a letra; toque no botão de baixo joga de novo */
     var G = hsGeo(W), rows = hsRows(S), me = -1; rows.forEach(function (r, i) { if (r.me) me = i; });
+    if (G.T && (S.hsT || 0) < 2.6) return false; /* durante a vinheta do high score ninguém toca em nada */
     if (y >= G.btn.y - 6 && y <= G.btn.y + G.btn.h + 6 && x >= G.btn.x - 6 && x <= G.btn.x + G.btn.w + 6) return true;
     if (me >= 0) { var ry = G.rowY + me * G.rowH; if (y >= ry - 4 && y <= ry + G.rowH) { var k = Math.floor((x - (G.x0 + G.colName)) / (G.ltW + 4)); if (k >= 0 && k < 3) { var n = hsName().split(""); var i = HS_L.indexOf(n[k]); n[k] = HS_L[(i + 1) % HS_L.length]; try { localStorage.setItem("cf_name", n.join("")); } catch (_) {} } } }
     return false;
@@ -288,17 +290,22 @@
   function highScore(g, W, S) {
     var G = hsGeo(W), t = performance.now() / 1000, blink = Math.floor(t * 2.4) % 2 === 0;
     g.fillStyle = "#04050c"; g.fillRect(0, 0, W, H); g.fillStyle = "rgba(255,255,255,.035)"; for (var y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
-    if (blink) { g.save(); g.shadowColor = "#FFE600"; g.shadowBlur = 8; textC(g, "NOVO RECORDE!", W / 2, 14, 3, "#FFE600"); g.restore(); }
-    var cr = img("assets/coroa.svg"), sc = String(S.score), sw = textW(sc, 4), cw = cr.complete && cr.naturalWidth ? Math.round(28 * cr.naturalWidth / cr.naturalHeight) : 28;
-    var tx = Math.round((W - (cw + 10 + sw)) / 2); if (cr.complete && cr.naturalWidth) g.drawImage(cr, tx, 44 + G.sc, cw, 28); text(g, sc, tx + cw + 10, 44 + G.sc, 4, "#FFFFFF");
-    textC(g, "HIGH SCORE", W / 2, 78 + G.sc, 2, "#35E0FF");
-    var hy = G.rowY - 16; text(g, "RANK", G.x0 + G.colRank, hy, 1.6, "#FF5FA8"); text(g, "SCORE", G.x0 + G.colScore, hy, 1.6, "#FF5FA8"); text(g, "NAME", G.x0 + G.colName, hy, 1.6, "#FF5FA8");
+    if (G.T && (S.hsT || 0) < 2.6) { /* vinheta do high score (a mesma do jogo das moedas): entra com pulo e brilho, some e dá lugar à tabela */
+      var hv = img("assets/high-score.svg"), ht = S.hsT || 0, tw0 = Math.round(Math.min(260, W * 0.72)), u0 = Math.min(1, ht / 0.52), st = Math.floor(u0 * 6) / 6, sc0 = u0 >= 1 ? 1 : st < 0.45 ? 0.55 + st / 0.45 * 0.57 : 1.12 - (st - 0.45) / 0.55 * 0.12, al = ht > 2.3 ? Math.max(0, (2.6 - ht) / 0.3) : (ht > 0.03 ? 1 : 0);
+      if (hv.complete && hv.naturalWidth) { var th0 = Math.round(tw0 * hv.naturalHeight / hv.naturalWidth); g.save(); g.globalAlpha = al; g.shadowColor = "rgba(255,225,0,.5)"; g.shadowBlur = 8; g.imageSmoothingEnabled = false; g.translate(W / 2, Math.round(H * 0.4)); g.scale(sc0, sc0); g.drawImage(hv, -tw0 / 2, -th0 / 2, tw0, th0); g.restore(); }
+      return;
+    }
+    if (blink) { g.save(); g.shadowColor = "#FFE600"; g.shadowBlur = 8; textC(g, "NOVO RECORDE!", W / 2, 14, G.nrS, "#FFE600"); g.restore(); }
+    var cr = img("assets/coroa.svg"), sc = String(S.score), sw = textW(sc, G.scS), cw = cr.complete && cr.naturalWidth ? Math.round(G.crH * cr.naturalWidth / cr.naturalHeight) : G.crH;
+    var tx = Math.round((W - (cw + 10 + sw)) / 2); if (cr.complete && cr.naturalWidth) g.drawImage(cr, tx, G.scY, cw, G.crH); text(g, sc, tx + cw + 10, G.scY, G.scS, "#FFFFFF");
+    textC(g, "HIGH SCORE", W / 2, G.titY, G.titS, "#35E0FF");
+    var hy = G.hdY; text(g, "RANK", G.x0 + G.colRank, hy, G.hdS, "#FF5FA8"); text(g, "SCORE", G.x0 + G.colScore, hy, G.hdS, "#FF5FA8"); text(g, "NAME", G.x0 + G.colName, hy, G.hdS, "#FF5FA8");
     var rows = hsRows(S), ord = ["1ST", "2ND", "3RD", "4TH", "5TH"];
     rows.forEach(function (r, i) {
       var y = G.rowY + i * G.rowH, col = r.me ? "#FFE600" : i < 3 ? "#35E0FF" : "#FFFFFF";
       if (r.me) { g.fillStyle = "rgba(255,230,0,.14)"; g.fillRect(G.x0 + 4, y - 5, 292, G.rowH - 4); g.fillStyle = "#FFE600"; g.fillRect(G.x0 + 4, y - 5, 292, 2); g.fillRect(G.x0 + 4, y + G.rowH - 11, 292, 2); }
-      text(g, ord[i], G.x0 + G.colRank, y + 2, 2, col); text(g, String(r.s), G.x0 + G.colScore, y + 2, 2, col);
-      for (var k = 0; k < 3; k++) { var lx = G.x0 + G.colName + k * (G.ltW + 4); if (r.me) { g.fillStyle = "rgba(255,230,0,.25)"; g.fillRect(lx - 2, y - 2, G.ltW, 20); } text(g, r.n[k], lx + 2, y + 2, 2, col); }
+      text(g, ord[i], G.x0 + G.colRank, y + 2, G.rS, col); text(g, String(r.s), G.x0 + G.colScore, y + 2, G.rS, col);
+      for (var k = 0; k < 3; k++) { var lx = G.x0 + G.colName + k * (G.ltW + 4); if (r.me) { g.fillStyle = "rgba(255,230,0,.25)"; g.fillRect(lx - 2, y - 2, G.ltW, G.lbH); } text(g, r.n[k], lx + 4, y + 2, G.rS, col); }
     });
     textC(g, "TOQUE NAS LETRAS PARA TROCAR O NOME", W / 2, G.toqueY, 1.2, "#9aa3c7");
     var b = G.btn; g.fillStyle = "#FFE24A"; g.fillRect(b.x, b.y, b.w, b.h); g.fillStyle = "#8a6a00"; g.fillRect(b.x, b.y + b.h - 4, b.w, 4); textC(g, "JOGAR DE NOVO", W / 2, b.y + 11, 2, "#102532");
