@@ -57,6 +57,7 @@ button.solid{background:var(--ink);color:var(--bg)}button.solid:hover{background
 .dlist .di span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;font-size:10px;margin-top:8px;color:var(--mid)}
 .dctl input[type=range]{width:100%}
+#droneLay{position:absolute;inset:0;z-index:4;cursor:grab;touch-action:none}#droneLay.dn{cursor:grabbing}#droneLay span{position:absolute;left:8px;right:8px;top:8px;padding:5px 8px;border-radius:8px;background:rgba(16,37,50,.78);color:#fff;font-size:10px;text-align:center;pointer-events:none}
 #dlayer{position:absolute;inset:0;pointer-events:none;z-index:5}
 #dlayer.place{pointer-events:auto;cursor:crosshair;background:rgba(246,176,3,.12);outline:2px dashed #F6B003;outline-offset:-2px}
 #dlayer .dbox{position:absolute;border:0 solid transparent;box-sizing:border-box;cursor:move;pointer-events:none;touch-action:none}
@@ -144,6 +145,7 @@ b.ed{cursor:text;border-bottom:1px dashed var(--ink);padding:0 3px;outline:none;
 
 <div class="main"><div class="hero" id="hero"><aside class="wing" id="wl"><div class="wb"><h5>Ferramentas</h5><div class="tools">
 <button class="tb" id="tPause" title="Pausar / continuar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span>Pausar</span></button>
+<button class="tb" id="tDrone" title="Vista de drone: pausa o jogo e deixa arrastar a tela (mãozinha) ou rolar o mouse para ver o cenário lá em cima. Ao sair (Continuar), o sapo vai para a folha mais próxima e o jogo segue dali"><svg viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2 7-6 7-3 0-4.5-2-6-5l-1.2-2.4a1.4 1.4 0 0 1 2.3-1.5L8 14"/></svg><span>Drone</span></button>
 <button class="tb" id="tSlow" title="Câmera lenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg><span>Lento 1×</span></button>
 <button class="tb" id="tRs" title="Reiniciar o jogo"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg><span>Reiniciar</span></button>
 <button class="tb" id="tShot" title="Salvar uma imagem da tela do jogo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Captura</span></button>
@@ -277,9 +279,19 @@ $("cp").onclick=function(){var t=JSON.stringify({ajustes:vals(),imagens:slotVals
 /* ferramentas e painel ao vivo */
 var toast=document.createElement("div");toast.className="toast";document.body.appendChild(toast);
 function say(t){toast.textContent=t;toast.classList.add("on");clearTimeout(say.t);say.t=setTimeout(function(){toast.classList.remove("on")},1600)}
-$("tPause").onclick=function(){Studio.paused=!Studio.paused;this.classList.toggle("on",Studio.paused);this.querySelector("span").textContent=Studio.paused?"Continuar":"Pausar"};
+var droneOn=false,droneLay=null;
+function droneEnd(go){if(!droneOn)return;droneOn=false;if(droneLay){droneLay.remove();droneLay=null}$("tDrone").classList.remove("on");var R=Studio.run&&Studio.run();if(go&&R&&R.game.droneGo)R.game.droneGo();Studio.paused=false;$("tPause").classList.remove("on");$("tPause").querySelector("span").textContent="Pausar";say(go?"Jogo continua daqui":"Drone desligado")}
+function droneDrag(e){var R=Studio.run&&Studio.run();if(!R||!R.game.drone)return;var p=stagePt(e);if(!p)return;e.preventDefault();var last=p.y;if(droneLay)droneLay.classList.add("dn");
+ function mv(ev){var q=stagePt(ev);if(!q)return;R.game.drone(-(q.y-last));last=q.y}
+ function up(){window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);if(droneLay)droneLay.classList.remove("dn")}
+ window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up)}
+$("tDrone").onclick=function(){if(droneOn){droneEnd(true);return}var R=Studio.run&&Studio.run();if(!R||!R.game.drone||R.S.state!=="play"){say("Comece a jogar (escolha o sapo e START) para usar o drone");return}
+ if(!Studio.paused)$("tPause").click();else{$("tPause").classList.add("on")}droneOn=true;this.classList.add("on");
+ droneLay=document.createElement("div");droneLay.id="droneLay";droneLay.innerHTML="<span>DRONE · arraste a tela ou role o mouse · clique em Continuar para jogar dali</span>";droneLay.onpointerdown=droneDrag;st.appendChild(droneLay);say("Drone ligado: arraste para ver o cenário lá em cima")};
+st.addEventListener("wheel",function(e){if(!droneOn)return;var R=Studio.run&&Studio.run();if(R&&R.game.drone){e.preventDefault();R.game.drone(e.deltaY*0.6)}},{passive:false});
+$("tPause").onclick=function(){if(droneOn){droneEnd(true);return}Studio.paused=!Studio.paused;this.classList.toggle("on",Studio.paused);this.querySelector("span").textContent=Studio.paused?"Continuar":"Pausar"};
 var slows=[1,.5,.25],si=0;$("tSlow").onclick=function(){si=(si+1)%slows.length;Studio.timeScale=slows[si];this.classList.toggle("on",si>0);this.querySelector("span").textContent="Lento "+(slows[si]===1?"1":slows[si])+"×"};
-$("tRs").onclick=function(){Studio.paused=false;$("tPause").classList.remove("on");$("tPause").querySelector("span").textContent="Pausar";play()};
+$("tRs").onclick=function(){if(droneOn)droneEnd(false);Studio.paused=false;$("tPause").classList.remove("on");$("tPause").querySelector("span").textContent="Pausar";play()};
 $("tShot").onclick=function(){var c=Studio.canvas();if(!c)return;try{c.toBlob(function(b){if(!b){say("Não deu para salvar a imagem");return}var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="compara-"+cur()+".png";a.click();say("Imagem salva")})}catch(e){say("O navegador bloqueou a captura de arquivos locais. Abra por servidor local.")}};
 $("tGrid").onclick=function(){this.classList.toggle("on",st.classList.toggle("grid"))};
 $("tFull").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
@@ -362,7 +374,7 @@ function itemUrl(it){return thumb(it)||Studio.res(it.src)}
 Studio.decRes=function(src){var m=/^up:(\d+)$/.exec(src);if(m){var u=upList()[+m[1]];return u?u.data:""}
  if(/^sprite:/.test(src)){var key=src.slice(7),c=Studio._sprites&&Studio._sprites[key];return c&&c.toDataURL?c.toDataURL():""}
  return Studio.res(src)};
-function mountLayer(){layer=document.createElement("div");layer.id="dlayer";layer.onpointerdown=function(e){if(e.target===layer&&editOn&&!placing){dSel=-1;dMulti=[];gSel=null;decUI()}};st.appendChild(layer);layer.className=(editOn?"edit ":"")+(placing?"place ":"")+(boxesOn()?"":"nobox");drawBoxes()}
+function mountLayer(){layer=document.createElement("div");layer.id="dlayer";layer.onpointerdown=function(e){if(droneOn&&e.target===layer){droneDrag(e);return}if(e.target===layer&&editOn&&!placing){dSel=-1;dMulti=[];gSel=null;decUI()}};st.appendChild(layer);layer.className=(editOn?"edit ":"")+(placing?"place ":"")+(boxesOn()?"":"nobox");drawBoxes()}
 function stagePt(e){var c=Studio.canvas();if(!c)return null;var r=c.getBoundingClientRect(),W=parseFloat(c.style.width)||r.width,k=W/(r.width||W);return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k,W:W}}
 function addDeco(it,pt){var c=Studio.canvas();if(!c)return;var W=parseFloat(c.style.width)||390,im=Studio.decImg(it.src);
  var nw=(im&&im.naturalWidth)||64,nh=(im&&im.naturalHeight)||64,w=Math.max(8,Math.min(nw,Math.round(64*Math.max(1,nw/Math.max(nw,nh)))));

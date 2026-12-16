@@ -214,6 +214,9 @@ Studio.register({
     { g: "Água e ilhas", k: "fundoPar", nome: "Fundo de pedras: acompanha o rio (% — 0 = parado)", min: 0, max: 100, step: 5, def: 0 },
     { g: "Água e ilhas", k: "fundoE", nome: "Tamanho da textura de pedras (%) — 100 = 1 pixel por quadradinho", min: 25, max: 400, step: 5, def: 100 },
     { g: "Água e ilhas", mais: 1, k: "rioT", nome: "Tamanho da textura da água (%)", min: 60, max: 250, step: 5, def: 125 },
+    { g: "Cor da água", k: "aguaCor", nome: "Intensidade da cor (%) — 0 = água original", min: 0, max: 100, step: 1, def: 0 },
+    { g: "Cor da água", k: "aguaMatiz", nome: "Matiz (graus): 190 turquesa · 210 azul · 150 verde-lago · 280 roxo · 20 laranja", min: 0, max: 360, step: 1, def: 190 },
+    { g: "Cor da água", k: "aguaBrilho", nome: "Claridade (−50 escurece · +50 clareia)", min: -50, max: 50, step: 1, def: 0 },
     { g: "Água e ilhas", k: "agua", nome: "Água: 0 azul · 100 turquesa", min: 0, max: 100, step: 5, def: 10 },
     { g: "Água e ilhas", mais: 1, k: "ilhas", nome: "Ilhas de descanso (chance por trecho, %)", min: 0, max: 100, step: 5, def: 35 },
   ],
@@ -225,13 +228,14 @@ Studio.register({
     { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
     { nome: "Árvore", grupos: ["Árvore (cenário)"] },
     { nome: "Pedras do fundo e sombra", grupos: ["Pedras do fundo", "Sombra das pedras", "Posição de cada pedra"] },
+    { nome: "Cor da água", grupos: ["Cor da água"] },
     { nome: "Algas e sombra", grupos: ["Algas do fundo", "Sombra das algas", "Cada alga (individual)"] },
     { nome: "Patinho", grupos: ["Patinho"] },
     { nome: "Peixe", grupos: ["Peixe"] },
     { nome: "Mosca", grupos: ["Mosca"] },
     { nome: "Relógio (tempo)", grupos: ["Tempo"] }
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário", "Algas do fundo": "Cenário", "Sombra das algas": "Cenário", "Cada alga (individual)": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário", "Cor da água": "Cenário", "Algas do fundo": "Cenário", "Sombra das algas": "Cenário", "Cada alga (individual)": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
@@ -738,6 +742,11 @@ Studio.register({
       }
       if (P.algas > 0) drawAlgas(g);
       if (P.rochas > 0) drawRochas(g); /* pedras do fundo do rio: tamanho, posição de cada uma e sombra no estúdio (Cenário › Pedras do fundo) */
+      if (P.aguaCor > 0 || P.aguaBrilho !== 0) { /* cor da água: pinta tudo que está debaixo da superfície (água animada, pedras, algas), sem mexer nas folhas/ilhas */
+        g.save(); g.globalCompositeOperation = "color"; g.globalAlpha = Math.min(1, P.aguaCor / 100); g.fillStyle = "hsl(" + Math.round(P.aguaMatiz) + ",60%,50%)"; if (P.aguaCor > 0) g.fillRect(0, 0, W, H);
+        if (P.aguaBrilho !== 0) { g.globalCompositeOperation = "source-over"; g.globalAlpha = Math.abs(P.aguaBrilho) / 100; g.fillStyle = P.aguaBrilho < 0 ? "#04141c" : "#cfeff5"; g.fillRect(0, 0, W, H); }
+        g.restore();
+      }
     }
     var ROCHA_PER = 700; /* as pedras ficam no fundo do rio: andam com o cenário (paradas no mundo) e a cada 700 px o desenho se repete */
     function rochaY(y0, cp) { var sy = y0 - ((cam || 0) - (cam0 || 0)); sy = ((sy % ROCHA_PER) + ROCHA_PER) % ROCHA_PER; return Math.round(cp ? sy - ROCHA_PER : sy); }
@@ -842,6 +851,7 @@ Studio.register({
     }
 
     /* ---------- estado ---------- */
+    function S_isOver() { return false; }
     var pig, cam, cam0 = 0, fx, climbed, pop, fallT, idleT = 0, fly = null;
     var VIDAS = 5, lives = VIDAS, ck = null, lifeFx = 0; /* 5 vidas (as 5 barras: verde, verde menor, laranja, laranja menor, vermelho): cair na água tira um pedaço da barra e o sapo volta ao último ponto salvo (ilha / pedra) */
     function reset() {
@@ -881,6 +891,12 @@ Studio.register({
     }
     Studio._dbg = { vidas: function () { return { lives: lives, ck: ck && ck.type, st: pig.st, y: Math.round(pig.y), cam: Math.round(cam) }; }, fishDy: function () { var o = []; for (var fb = 1; fb < 14; fb++) { var fi = fishOf(fb); if (fi && fi.dy !== undefined) o.push(Math.round(fi.dy)); } return o; }, fishStat: function () { var n = 0, bl = 0; for (var fb = 1; fb < 40; fb++) { var fi = fishOf(fb); if (!fi) continue; fishCum(fi, 0); for (var k = 0; k < 8; k++) fishSlot(fi, k).forEach(function (j) { n++; if (jBlocked(fi, j, k * fi.S + j.o - fi.t0)) bl++; }); } return [n, bl]; }, reseed: function () { reset(); }, duckPadsDbg: function (y, dw) { return duckPads({ y: y }, dw || 0); }, lagoonInfo: function () { return JSON.stringify({ SLEFT: SLEFT, STOP: STOP, CELL: CELL, W: W, H: H, ROWH: ROWH, BH: BH, SBOT: SBOT, SEAM: SEAM }); }, duckInfo: function () { return JSON.stringify(Object.keys(ducks).map(function (k) { var d = ducks[k]; return [k, d && Math.round(d.x), d && Math.round(d.y), d && d.gap !== undefined ? Math.round(d.gap) : null, d && d.gl !== undefined ? Math.round(d.gl) : null]; if (d && d.gl !== undefined) d.gap = undefined; })) + " BH=" + BH + " pm=" + P.patoMais; }, flip: function () { flipWorld(); }, isl: function () { var r = []; for (var bb = 0; bb < 40; bb++) band(bb).forEach(function (o) { r.push([Math.round(o.x), Math.round(o.y), o.k]); }); return r; }, fall: function () { pig.st = "fall"; pig.t = 0; fallT = 0; }, secret: function () { SECRET = true; }, inv: function () { return INV; }, pig: function () { return pig; }, flies: function () { return flies; }, padsNear: padsNear, cam: function () { return cam; }, goto: function (p) { land(p); },  setClock: function (t) { clock = t; }, row: row, reachProbe: function (alc) { var ok = 0, N = 12, last = 0; for (var t = 0; t < N; t++) { clock = t * 5.7; var all = []; for (var n = 0; n <= 60; n++) row(n).items.forEach(function (p) { if (p.mv) { if (p.k >= cntOf(p.row)) return; place(p); if (p.hid || (p.type === "fake" && 0)) return; } all.push(p); }); var seen = [all[0]], q = [all[0]], mx = 0; while (q.length) { var c = q.pop(); mx = Math.max(mx, c.r); all.forEach(function (o) { if (seen.indexOf(o) < 0 && Math.hypot(o.x - c.x, o.y - c.y) <= alc) { seen.push(o); q.push(o); } }); } if (mx >= 60) ok++; last += mx; } return [ok, N, last / N]; }, pig: function () { return pig; }, cam: function () { return cam; }, pads: function () { return padsNear(cam - 40, cam + H + 40); } };
     return {
+      drone: function (d) { if (!pig) return; cam += d; if (cam > cam0 + 40) cam = cam0 + 40; }, /* vista de drone do estúdio: com o jogo pausado, rola a câmera para ver o cenário lá em cima */
+      droneGo: function () { /* ao sair do drone: o sapo vai para a folha / pedra mais próxima do ponto onde a câmera está e o jogo continua dali */
+        if (!pig || S_isOver()) return; var ty = cam + FRY, c = padsNear(ty - 150, ty + 70).filter(function (p) { return p.type !== "fake" && p.st !== "sink" && p.st !== "gone" && !p.hid; });
+        if (!c.length) return; c.sort(function (a, b) { return (Math.abs(a.y - ty) + Math.abs(a.x - W / 2) * 0.35) - (Math.abs(b.y - ty) + Math.abs(b.x - W / 2) * 0.35); });
+        var p = c[0]; pig.st = "idle"; pig.on = p; pig.x = p.x; pig.y = p.y; pig.hq = []; pig.from = null; pig.to = null; pig.t = 0; fallT = 0; ck = p; if (p.r > climbed) climbed = p.r;
+      },
       destroy: function () { try { if (AMB.src) AMB.src.stop(); if (AMB.ctx) AMB.ctx.close(); if (AMB.el) AMB.el.pause(); } catch (_) {} AMB.on = false; AMB.ctx = AMB.g = AMB.src = AMB.el = null; }, decFoot: true, scrollY: function () { return cam - cam0 - DYW; }, objBoxes: function () { /* caixas dos objetos do cenário que o estúdio deixa pegar e arrastar na tela */
         var out = []; if (INV) return out;
         if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - REF - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
