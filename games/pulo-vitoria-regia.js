@@ -101,33 +101,34 @@ Studio.register({
     { g: "Algas do fundo", k: "algaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 4, step: 1, def: 1 },
     { g: "Algas do fundo", k: "algaTinta", nome: "Cor da água sobre a alga (%) — mais = mais fundo", min: 0, max: 100, step: 5, def: 45 },
     { g: "Algas do fundo", k: "algaN", nome: "Quantidade de algas", min: 0, max: 12, step: 1, def: 12 },
-    { g: "Sombra das algas", k: "algaSom", nome: "Sombra (%) — 0 desliga", min: 0, max: 100, step: 1, def: 30 },
-    { g: "Sombra das algas", k: "algaSX", nome: "Sombra: deslocamento horizontal (px)", min: -20, max: 20, step: 1, def: 3 },
-    { g: "Sombra das algas", k: "algaSY", nome: "Sombra: deslocamento vertical (px)", min: -20, max: 20, step: 1, def: 4 },
-    { g: "Posição de cada alga", k: "algaX0", nome: "Alga 1: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY0", nome: "Alga 1: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX1", nome: "Alga 2: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY1", nome: "Alga 2: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX2", nome: "Alga 3: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY2", nome: "Alga 3: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX3", nome: "Alga 4: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY3", nome: "Alga 4: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX4", nome: "Alga 5: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY4", nome: "Alga 5: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX5", nome: "Alga 6: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY5", nome: "Alga 6: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX6", nome: "Alga 7: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY6", nome: "Alga 7: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX7", nome: "Alga 8: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY7", nome: "Alga 8: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX8", nome: "Alga 9: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY8", nome: "Alga 9: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX9", nome: "Alga 10: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY9", nome: "Alga 10: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX10", nome: "Alga 11: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY10", nome: "Alga 11: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaX11", nome: "Alga 12: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
-    { g: "Posição de cada alga", k: "algaY11", nome: "Alga 12: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Sombra das algas", k: "algaSom", nome: "Opacidade (%) — 0 desliga", min: 0, max: 300, step: 5, def: 150 },
+    { g: "Sombra das algas", k: "algaSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 90 },
+    { g: "Sombra das algas", k: "algaSombA", nome: "Altura (%)", min: 10, max: 200, step: 5, def: 60 },
+    { g: "Sombra das algas", k: "algaSombD", nome: "Distância da base (px)", min: -10, max: 30, step: 1, def: 1 },
+    { g: "Posição de cada alga", k: "algaX0", mais: 1, nome: "Alga 1: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY0", mais: 1, nome: "Alga 1: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX1", mais: 1, nome: "Alga 2: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY1", mais: 1, nome: "Alga 2: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX2", mais: 1, nome: "Alga 3: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY2", mais: 1, nome: "Alga 3: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX3", mais: 1, nome: "Alga 4: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY3", mais: 1, nome: "Alga 4: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX4", mais: 1, nome: "Alga 5: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY4", mais: 1, nome: "Alga 5: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX5", mais: 1, nome: "Alga 6: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY5", mais: 1, nome: "Alga 6: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX6", mais: 1, nome: "Alga 7: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY6", mais: 1, nome: "Alga 7: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX7", mais: 1, nome: "Alga 8: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY7", mais: 1, nome: "Alga 8: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX8", mais: 1, nome: "Alga 9: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY8", mais: 1, nome: "Alga 9: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX9", mais: 1, nome: "Alga 10: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY9", mais: 1, nome: "Alga 10: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX10", mais: 1, nome: "Alga 11: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY10", mais: 1, nome: "Alga 11: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX11", mais: 1, nome: "Alga 12: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY11", mais: 1, nome: "Alga 12: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
     { g: "Pedras do fundo", k: "rochas", nome: "Visibilidade das pedras (%)", min: 0, max: 100, step: 1, def: 55 },
     { g: "Pedras do fundo", k: "rochaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 6, step: 1, def: 2 },
     { g: "Pedras do fundo", k: "rochaN", nome: "Quantidade de pedras", min: 0, max: 8, step: 1, def: 8 },
@@ -164,12 +165,13 @@ Studio.register({
     { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
     { nome: "Árvore", grupos: ["Árvore (cenário)"] },
     { nome: "Pedras do fundo e sombra", grupos: ["Pedras do fundo", "Sombra das pedras", "Posição de cada pedra"] },
+    { nome: "Algas e sombra", grupos: ["Algas do fundo", "Sombra das algas"] },
     { nome: "Patinho", grupos: ["Patinho"] },
     { nome: "Peixe", grupos: ["Peixe"] },
     { nome: "Mosca", grupos: ["Mosca"] },
     { nome: "Relógio (tempo)", grupos: ["Tempo"] }
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário", "Algas do fundo": "Cenário", "Sombra das algas": "Cenário", "Posição de cada alga": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
@@ -708,13 +710,17 @@ Studio.register({
       var t = Math.round(P.algaTinta || 0), k = im.src + t; if (ALGA_C[k]) return ALGA_C[k];
       var c = document.createElement("canvas"); c.width = im.naturalWidth / 4; c.height = im.naturalHeight / 4; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-atop"; x.globalAlpha = t / 100; x.fillStyle = "#3a8fa0"; x.fillRect(0, 0, c.width, c.height); return (ALGA_C[k] = c);
     }
-    function drawAlgas(g) { /* algas no fundo do lago: andam com o cenário, com sombra; tamanho, posição e sombra no estúdio */
+    function drawAlgas(g) { /* algas no fundo do lago: andam com o cenário; sombra projetada (mesma das folhas/ilhas); tamanho e sombra no estúdio */
       g.save(); g.imageSmoothingEnabled = false;
-      for (var pass = 0; pass < 2; pass++) for (var ai = 0; ai < ALGAS.length * 2; ai++) {
-        var r = algaGeom(ai >> 1, ai & 1); if (!r || r.y > H || r.y + r.h < 0) continue; if (pass === 0 && !(P.algaSom > 0)) continue;
-        var src = pass === 0 ? rochaSil(r.im) : algaTinta(r.im), sw = src.width, sh = src.height;
-        g.globalAlpha = (pass === 0 ? P.algaSom : P.algas) / 100; var ox = pass === 0 ? Math.round(P.algaSX) : 0, oy = pass === 0 ? Math.round(P.algaSY) : 0;
-        if (r.fl) { g.save(); g.translate(r.x + r.w + ox, r.y + oy); g.scale(-1, 1); g.drawImage(src, 0, 0, sw, sh, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, sw, sh, r.x + ox, r.y + oy, r.w, r.h);
+      for (var ai = 0; ai < ALGAS.length * 2; ai++) {
+        var r = algaGeom(ai >> 1, ai & 1); if (!r || r.y > H || r.y + r.h < 0) continue;
+        if (P.algaSom > 0) { /* sombra pixelada no chão, embaixo da alga (igual à do tronco) */
+          var tal = Math.min(3, P.algaSom / 100), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * r.w * 0.12 / 2) * 2, trx = Math.max(6, r.w * 0.5 * P.algaSombL / 100), try_ = Math.max(3, r.h * 0.3 * P.algaSombA / 100 * 0.4), tcy = r.y + r.h - Math.round(r.h * 0.05) + P.algaSombD, cx0 = r.x + r.w / 2;
+          g.globalAlpha = P.algas / 100;
+          for (var tl = 0; tl < tnL; tl++) { var tt2 = tnL > 1 ? tl / (tnL - 1) : 0, tcx = cx0 + tlx * (1 - 0.2 * tt2), ex = trx * (1 - 0.34 * tt2), ey = try_ * (1 - 0.38 * tt2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt2) * 2 / tnL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((tcx - hw) / 2) * 2, Math.round((tcy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
+        }
+        var src = algaTinta(r.im); g.globalAlpha = P.algas / 100;
+        if (r.fl) { g.save(); g.translate(r.x + r.w, r.y); g.scale(-1, 1); g.drawImage(src, 0, 0, src.width, src.height, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, src.width, src.height, r.x, r.y, r.w, r.h);
       }
       g.restore();
     }
