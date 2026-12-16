@@ -47,8 +47,7 @@ Studio.register({
     { g: "Patinho", k: "patoMais", nome: "Outros patinhos pelo rio (% das faixas)", min: 0, max: 100, step: 5, def: 25 },
     { g: "Patinho", k: "patoT", nome: "Tamanho do patinho (%)", min: 40, max: 300, step: 10, def: 100 },
     { g: "Patinho", k: "patoV", nome: "Velocidade do passeio (quadradinhos por segundo)", min: 1, max: 12, step: 0.5, def: 3 },
-    { g: "Folhas acesas (noite)", k: "folhaLuz", nome: "Brilho da folha pisada à noite (%) — 0 desliga", min: 0, max: 200, step: 5, def: 100 },
-    { g: "Folhas acesas (noite)", k: "folhaLuzT", nome: "Tamanho da luz (% da folha)", min: 40, max: 250, step: 5, def: 100 },
+    { g: "Folhas acesas (noite)", k: "folhaLuz", nome: "Folha pisada volta à cor normal à noite (%) — 0 desliga", min: 0, max: 100, step: 5, def: 100 },
     { g: "Sombra das folhas", k: "folhaSomb", nome: "Opacidade da sombra (%) — 0 desliga", min: 0, max: 300, step: 5, def: 160 },
     { g: "Sombra das folhas", k: "folhaSombAuto", nome: "Escurece junto com a água (%) — mais forte quando a água fica escura", min: 0, max: 300, step: 10, def: 100 },
     { g: "Sombra das folhas", k: "folhaSombL", nome: "Largura (% da folha)", min: 30, max: 200, step: 5, def: 95 },
@@ -392,7 +391,7 @@ Studio.register({
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false, intro = true, VID = null;
     var VID2 = null, VCUR = null, VSN = null; /* abertura em loop SEM piscar: dois vídeos se revezam (o próximo já espera no 1º quadro) e um retrato do último quadro cobre qualquer falha */
-    function mkVid() { var v = document.createElement("video"); v.src = "assets/abertura/abertura-lagoa-v10.mp4"; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; return v; }
+    function mkVid() { var v = document.createElement("video"); v.src = "assets/abertura/abertura-lagoa-v11.mp4"; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; return v; }
     function vid() { if (VID) return VCUR; VID = mkVid(); VID2 = mkVid(); VCUR = VID; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); try { VID2.load(); } catch (_) {} return VCUR; }
     function vidTroca() { /* chegou ao fim: o outro vídeo (parado no quadro 1, já pronto) assume na hora */
       var V = VCUR, O = V === VID ? VID2 : VID, d = V.duration || 20;
@@ -832,17 +831,18 @@ Studio.register({
       for (var bb = Math.floor(-(wy + 60) / BH); bb <= Math.floor(-(wy - 60) / BH); bb++) if (bb >= 0) { var hit = false; band(bb).forEach(function (o) { if (Math.abs(x - o.x) < o.w / 2 + 10 && Math.abs(wy - o.y) < o.h / 2 + 10) hit = true; }); if (hit) return true; }
       return false;
     }
-    function drawFolhasLuz(g) { /* folhas pisadas à noite ficam acesas (e continuam acesas depois que o sapo sai) */
-      var k = Math.max(0, Math.min(1, (ENV.esc - 0.25) / 0.5)) * (P.folhaLuz || 0) / 100; if (k <= 0.01) return;
-      var tt = performance.now() / 1000; g.save(); g.imageSmoothingEnabled = false; g.globalCompositeOperation = "lighter";
-      padsNear(cam - 60, cam + H + 60).forEach(function (p) {
-        if (!p.lit || p.st === "gone" || p.hid || p.type === "start" || p.type === "stone") return;
-        p.litA = Math.min(1, (p.litA || 0) + 0.05); var spr = p.type === "fake" ? FAKES[p.v] : PADS[p.v]; if (!spr || !spr.width) return;
-        var sc = SC * P.folha / 100 * (p.z != null ? 1 + p.z * P.folhaVar / 100 : 1), lw = spr.width * sc, lh = spr.height * sc, sy = p.y - cam; if (INV) sy = H - sy;
-        var al = k * p.litA * (p.dp != null && p.dp < 1 ? p.dp : 1) * (0.8 + 0.2 * Math.sin(tt * 2 + p.x * 0.05)), cx = Math.round(p.x / 2) * 2, cy = Math.round((sy - lh * 0.38) / 2) * 2, R = Math.max(10, lw * 0.5 * (P.folhaLuzT || 100) / 100);
-        for (var hl = 0; hl < 3; hl++) { var rr = R * (1.35 - hl * 0.3), ry = rr * 0.7; g.fillStyle = "rgba(205,255,70," + Math.min(1, al * (0.16 + hl * 0.13)) + ")"; for (var dy = -ry; dy < ry; dy += 2) { var hw = rr * Math.sqrt(Math.max(0, 1 - Math.pow((dy + 1) / ry, 2))); g.fillRect(Math.round((cx - hw) / 2) * 2, Math.round((cy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
-      });
-      g.restore();
+    var LSN = null, LMK = null;
+    function litSnap(g) { /* foto da cena antes do tom da noite, para devolver a cor normal às folhas pisadas */
+      var c = g.canvas; if (!LSN || LSN.width !== c.width || LSN.height !== c.height) { LSN = document.createElement("canvas"); LSN.width = c.width; LSN.height = c.height; LMK = document.createElement("canvas"); LMK.width = c.width; LMK.height = c.height; }
+      var x = LSN.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, LSN.width, LSN.height); x.drawImage(c, 0, 0); return LSN;
+    }
+    function drawFolhasNormais(g, sn, L, fr, k) { /* folha pisada fica na cor normal (sem o tom da noite) e continua assim depois que o sapo sai; o sapo em cima dela também */
+      var c = g.canvas, dpr = c.width / W, m = LMK.getContext("2d"), lit = {};
+      m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = "source-over"; m.globalAlpha = 1; m.clearRect(0, 0, c.width, c.height); m.setTransform(dpr, 0, 0, dpr, 0, 0); m.imageSmoothingEnabled = false;
+      L.forEach(function (o) { o.p.litA = Math.min(1, (o.p.litA || 0) + 0.05); var al = Math.min(1, k * o.p.litA * o.a); lit[o.p.id == null ? L.indexOf(o) : o.p.id] = al; o.al = al; m.globalAlpha = al; if (INV) { m.save(); m.translate(0, 2 * o.iy); m.scale(1, -1); } m.drawImage(o.im, o.x, o.y, o.w, o.h); if (INV) m.restore(); });
+      if (fr && fr.on && fr.on.lit) { var fal = 0; L.forEach(function (o) { if (o.p === fr.on) fal = o.al; }); if (fal > 0) { m.globalAlpha = fal; if (fr.inv) { m.save(); m.translate(0, H); m.scale(1, -1); } if (fr.flip) { m.save(); m.translate(fr.px, 0); m.scale(-1, 1); m.drawImage(fr.im, Math.round(-fr.w / 2), fr.y, fr.w, fr.h); m.restore(); } else m.drawImage(fr.im, Math.round(fr.px - fr.w / 2), fr.y, fr.w, fr.h); if (fr.inv) m.restore(); } }
+      m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.globalCompositeOperation = "source-in"; m.drawImage(sn, 0, 0); m.globalCompositeOperation = "source-over";
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(LMK, 0, 0); g.restore();
     }
     function drawVagalumes(g) { /* vagalumes só à noite: brilham e piscam, flutuam devagar e ficam presos ao cenário (sobem a tela com o rio, ficam para trás) */
       var k = Math.max(0, Math.min(1, (ENV.esc - 0.25) / 0.5)); if (k <= 0.01 || P.vagaN <= 0 || P.vagaBrilho <= 0) return;
@@ -988,7 +988,7 @@ Studio.register({
         if (!c.length) return; c.sort(function (a, b) { return (Math.abs(a.y - ty) + Math.abs(a.x - W / 2) * 0.35) - (Math.abs(b.y - ty) + Math.abs(b.x - W / 2) * 0.35); });
         var p = c[0]; pig.st = "idle"; pig.on = p; pig.x = p.x; pig.y = p.y; pig.hq = []; pig.from = null; pig.to = null; pig.t = 0; fallT = 0; ck = p; if (p.r > climbed) climbed = p.r;
       },
-      destroy: function () { try { if (AMB.src) AMB.src.stop(); if (AMB.ctx) AMB.ctx.close(); if (AMB.el) AMB.el.pause(); } catch (_) {} AMB.on = false; AMB.ctx = AMB.g = AMB.src = AMB.el = null; }, decFoot: true, scrollY: function () { return cam - cam0 - DYW; }, objBoxes: function () { /* caixas dos objetos do cenário que o estúdio deixa pegar e arrastar na tela */
+      destroy: function () { try { if (AMB.src) AMB.src.stop(); if (AMB.ctx) AMB.ctx.close(); if (AMB.el) AMB.el.pause(); } catch (_) {} AMB.on = false; AMB.ctx = AMB.g = AMB.src = AMB.el = null; }, decFoot: true, decInline: true, scrollY: function () { return cam - cam0 - DYW; }, objBoxes: function () { /* caixas dos objetos do cenário que o estúdio deixa pegar e arrastar na tela */
         var out = []; if (INV) return out;
         if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - REF - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - REF - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
@@ -1151,6 +1151,7 @@ Studio.register({
         /* peixes nadando (por baixo das folhas) */
         fishPass(g, cam, 1); drawDuck(g, cam); /* patinho: atrás das folhas, mas ele foge delas */
         /* folhas e pedras */
+        var litL = [], frogR = null;
         var list = padsNear(cam - 40, cam + H + 40).slice().sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (p) {
           if (p.st === "gone" || p.type === "start" || p.type === "stone" || p.dp === 0) return;
@@ -1165,6 +1166,7 @@ Studio.register({
             var lw = spr.width * sc, lh = spr.height * sc, sdk = Math.max(0, -P.aguaBrilho) / 50 + (P.aguaCor / 100) * 0.25 + ambEscuro(), tal2 = Math.min(3, P.folhaSomb / 100 * (1 + sdk * P.folhaSombAuto / 100)), ttm2 = Math.min(1, P.sombraTom / 100 + 0.2 + sdk * 0.15), tcc2 = ttm2 < 0.5 ? [8 + 142 * (0.5 - ttm2) * 2, 36 + 149 * (0.5 - ttm2) * 2, 64 + 141 * (0.5 - ttm2) * 2] : [8 * (1 - (ttm2 - 0.5) * 2), 36 * (1 - (ttm2 - 0.5) * 2), 64 * (1 - (ttm2 - 0.5) * 2)], nL2 = Math.max(1, Math.round(P.sombraC)), rx2 = Math.max(6, lw * 0.5 * P.folhaSombL / 100), ry2 = Math.max(3, lh * 0.5 * P.folhaSombA / 100), cx2 = sx + P.folhaSombX + off, cy2 = sy + P.folhaSombY;
             for (var tl2 = 0; tl2 < nL2; tl2++) { var tt3 = nL2 > 1 ? tl2 / (nL2 - 1) : 0, ex2 = rx2 * (1 - 0.28 * tt3), ey2 = ry2 * (1 - 0.32 * tt3); g.fillStyle = "rgba(" + Math.round(tcc2[0]) + "," + Math.round(tcc2[1]) + "," + Math.round(tcc2[2]) + "," + (Math.min(1, (0.13 + 0.03 * tt3) * 2 / nL2 * tal2) * a) + ")"; for (var dy2 = -ey2; dy2 < ey2; dy2 += 2) { var hw2 = ex2 * Math.sqrt(1 - Math.pow((dy2 + 1) / ey2, 2)); g.fillRect(Math.round((cx2 - hw2) / 2) * 2, Math.round((INV ? 2 * sy - cy2 : cy2) / 2) * 2 + (INV ? -dy2 : dy2), Math.max(2, Math.round(hw2)) * 2, 2); } }
           }
+          if (p.lit && (p.type === "real" || p.type === "fake") && a > 0.02) litL.push({ im: spr, x: Math.round(sx - spr.width * sc / 2 + off), y: Math.round(sy - spr.height * sc / 2), w: spr.width * sc, h: spr.height * sc, a: a, p: p, iy: sy });
           g.globalAlpha = a; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(spr, Math.round(sx - spr.width * sc / 2 + off), Math.round(sy - spr.height * sc / 2), spr.width * sc, spr.height * sc); if (INV) g.restore(); g.globalAlpha = 1;
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
         });
@@ -1196,6 +1198,7 @@ Studio.register({
           }
           else {
             var fdir = pig.st === "jump" ? pig.face : 0, flip = (sp.olha === "esq" && fdir > 0) || (sp.olha === "dir" && fdir < 0);
+            if (pig.st === "idle" && pig.on) frogR = { im: sp.img, px: px_, w: sw, h: sh, y: py + 4 - sh - lift + bob, flip: flip, on: pig.on, inv: INV };
             if (flip) { g.save(); g.translate(px_, 0); g.scale(-1, 1); g.drawImage(sp.img, Math.round(-sw / 2), py + 4 - sh - lift + bob, sw, sh); g.restore(); }
             else g.drawImage(sp.img, Math.round(px_ - sw / 2), py + 4 - sh - lift + bob, sw, sh);
           }
@@ -1210,10 +1213,12 @@ Studio.register({
         /* nuvens passando: presas à tela (não sobem com a câmera), de lado a lado */
         fx.forEach(function (f) { if (f.k === "d") api.rect(g, f.x, f.y - cam, 3, 3, "rgba(255,255,255," + (1 - f.t / 0.6) + ")"); });
         if (INV) g.restore();
+        if (api.decFront) api.decFront(g); /* plantas/imagens da frente do sapo: entram antes do tom da noite, como o resto do cenário */
+        var litK = Math.max(0, Math.min(1, (ENV.esc - 0.25) / 0.5)) * (P.folhaLuz || 0) / 100, litSn = (litK > 0.01 && litL.length) ? litSnap(g) : null;
         if (ENV.ta > 0.01) { g.save(); g.globalCompositeOperation = "multiply"; g.globalAlpha = Math.min(1, ENV.ta); g.fillStyle = "rgb(" + Math.round(ENV.tr) + "," + Math.round(ENV.tg) + "," + Math.round(ENV.tb) + ")"; g.fillRect(0, 0, W, H); g.restore(); } /* hora do dia: luz da cena (por baixo do placar) */
         if (ENV.ca > 0.01) { g.save(); g.globalCompositeOperation = "color"; g.globalAlpha = Math.min(1, ENV.ca); g.fillStyle = "rgb(" + Math.round(ENV.cr) + "," + Math.round(ENV.cg) + "," + Math.round(ENV.cb) + ")"; g.fillRect(0, 0, W, H); g.restore(); } /* une o tom (ilhas, folhas e terra ficam no mesmo azul/laranja) */
         if (ENV.sa > 0.01) { g.save(); g.globalCompositeOperation = "screen"; g.globalAlpha = Math.min(1, ENV.sa); g.fillStyle = "rgb(" + Math.round(ENV.sr) + "," + Math.round(ENV.sg) + "," + Math.round(ENV.sb) + ")"; g.fillRect(0, 0, W, H); g.restore(); } /* levanta os pretos para um azul-noite */
-        drawFolhasLuz(g);
+        if (litSn) drawFolhasNormais(g, litSn, litL, frogR, litK);
         drawVagalumes(g);
         if (flipFx) { var ft2 = flipFx.t, fa = ft2 < 0.55 ? ft2 / 0.55 : ft2 < 0.75 ? 1 : Math.max(0, 1 - (ft2 - 0.75) / 0.75); fa = fa * fa * (3 - 2 * fa); g.fillStyle = "rgba(16,37,50," + fa.toFixed(3) + ")"; g.fillRect(0, 0, W, H); }
         if (P.relogio >= 50 && clock > 0.2) { /* relógio genérico em pixel art + tempo (m:ss) */

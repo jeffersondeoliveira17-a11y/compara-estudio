@@ -189,6 +189,7 @@
     };
     var decFootY = null; /* pés do sapo na tela: imagens colocadas cuja base fica acima dele passam por trás */
     api.decBack = function (footY) { decFootY = footY; if (decOn(game, S)) decDraw(cv.getContext("2d"), id, W, decOff(game), "back", footY); };
+    api.decFront = function (g2) { if (decOn(game, S)) decDraw(g2, id, W, decOff(game), game.decFoot ? "front" : null, decFootY); }; /* o jogo pode desenhar a camada da frente ele mesmo (antes do tom de hora do dia) */
     var game = def.create(api);
     function reset() { S.score = 0; S.t = 0; S.state = "play"; S.prevBest = S.best; S.newRec = false; S.hs = false; if (game.reset) game.reset(); }
     function pos(e) { var r = cv.getBoundingClientRect(), k = W / (r.width || W); inp.x = (e.clientX - r.left) * k; inp.y = (e.clientY - r.top) * k; }
@@ -210,7 +211,7 @@
       /* fundo + jogo */
       g.fillStyle = "#FFF8E8"; g.fillRect(0, 0, W, H);
       game.draw(g);
-      if (decOn(game, S)) decDraw(g, id, W, decOff(game), game.decFoot ? "front" : null, decFootY);
+      if (!game.decInline && decOn(game, S)) decDraw(g, id, W, decOff(game), game.decFoot ? "front" : null, decFootY);
       hud(g, S, W, def);
       if (S.state === "ready") { if (game.drawReady) game.drawReady(g); else overlay(g, W, "TOQUE PARA JOGAR", def.nome);  }
       if (S.state === "over") { if (S.newRec && S.hs) highScore(g, W, S); else over(g, W, S, game); }
