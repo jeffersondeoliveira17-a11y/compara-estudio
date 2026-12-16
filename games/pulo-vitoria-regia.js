@@ -814,8 +814,8 @@ Studio.register({
       ENV.wr = lr(ENV.wr, T.w[0]); ENV.wg = lr(ENV.wg, T.w[1]); ENV.wb = lr(ENV.wb, T.w[2]); ENV.wa = lr(ENV.wa, T.w[3] * f); ENV.wbri = lr(ENV.wbri, T.b * f); ENV.esc = lr(ENV.esc, T.e * f);
       var nf = f * (todAlvo() === 3 ? Math.max(0, P.noiteAzul) / 100 : 1); ENV.cr = lr(ENV.cr, T.c[0]); ENV.cg = lr(ENV.cg, T.c[1]); ENV.cb = lr(ENV.cb, T.c[2]); ENV.ca = lr(ENV.ca, T.c[3] * nf); ENV.sr = lr(ENV.sr, T.s[0]); ENV.sg = lr(ENV.sg, T.s[1]); ENV.sb = lr(ENV.sb, T.s[2]); ENV.sa = lr(ENV.sa, T.s[3] * nf);
     }
-    var VAG = []; for (var vi = 0; vi < 40; vi++) { var vr = rng(vi * 7919 + 13); VAG.push({ x: vr(), y: vr(), ph: vr() * 6.28, sp: 0.5 + vr() * 0.9, d: 0.35 + vr() * 0.5 }); }
-    function drawVagalumes(g) { /* vagalumes só à noite: brilham e piscam, flutuam devagar e acompanham a câmera (com profundidade) */
+    var VAG = []; for (var vi = 0; vi < 40; vi++) { var vr = rng(vi * 7919 + 13); VAG.push({ x: vr(), y: vr(), ph: vr() * 6.28, sp: 0.5 + vr() * 0.9, d: 1 }); }
+    function drawVagalumes(g) { /* vagalumes só à noite: brilham e piscam, flutuam devagar e ficam presos ao cenário (sobem a tela com o rio, ficam para trás) */
       var k = Math.max(0, Math.min(1, (ENV.esc - 0.25) / 0.5)); if (k <= 0.01 || P.vagaN <= 0 || P.vagaBrilho <= 0) return;
       var t = performance.now() / 1000 * P.vagaVel / 100, T2 = Math.max(2, Math.round(P.vagaT / 2) * 2), n = Math.min(40, P.vagaN), span = H + 80;
       g.save(); g.imageSmoothingEnabled = false; g.globalCompositeOperation = "lighter";
