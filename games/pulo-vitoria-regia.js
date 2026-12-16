@@ -98,7 +98,19 @@ Studio.register({
     { g: "Água e ilhas", k: "rioV", nome: "Velocidade da água (%) — 100 = rápida, 20 = bem devagar", min: 1, max: 150, step: 1, def: 20 },
     { g: "Água e ilhas", k: "fundo", nome: "Fundo de pedras visível sob a água (%)", min: 0, max: 100, step: 1, def: 18 },
     { g: "Algas do fundo", k: "algas", nome: "Visibilidade das algas (%) — 0 desliga", min: 0, max: 100, step: 1, def: 75 },
-    { g: "Algas do fundo", k: "algaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 4, step: 1, def: 1 },
+    { g: "Algas do fundo", k: "algaT", nome: "Tamanho de todas (pixels por quadradinho — 1 = padrão, passo fino)", min: 0.5, max: 4, step: 0.05, def: 1 },
+    { g: "Tamanho de cada alga", k: "algaE0", nome: "Alga 1: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE1", nome: "Alga 2: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE2", nome: "Alga 3: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE3", nome: "Alga 4: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE4", nome: "Alga 5: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE5", nome: "Alga 6: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE6", nome: "Alga 7: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE7", nome: "Alga 8: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE8", nome: "Alga 9: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE9", nome: "Alga 10: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE10", nome: "Alga 11: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
+    { g: "Tamanho de cada alga", k: "algaE11", nome: "Alga 12: tamanho (% do geral, só reduz, proporcional)", min: 30, max: 100, step: 1, def: 100 },
     { g: "Algas do fundo", k: "algaTinta", nome: "Cor da água sobre a alga (%) — mais = mais fundo", min: 0, max: 100, step: 5, def: 45 },
     { g: "Algas do fundo", k: "algaN", nome: "Quantidade de algas", min: 0, max: 12, step: 1, def: 12 },
     { g: "Sombra das algas", k: "algaSom", nome: "Opacidade (%) — 0 desliga", min: 0, max: 300, step: 5, def: 150 },
@@ -165,13 +177,13 @@ Studio.register({
     { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
     { nome: "Árvore", grupos: ["Árvore (cenário)"] },
     { nome: "Pedras do fundo e sombra", grupos: ["Pedras do fundo", "Sombra das pedras", "Posição de cada pedra"] },
-    { nome: "Algas e sombra", grupos: ["Algas do fundo", "Sombra das algas"] },
+    { nome: "Algas e sombra", grupos: ["Algas do fundo", "Tamanho de cada alga", "Sombra das algas"] },
     { nome: "Patinho", grupos: ["Patinho"] },
     { nome: "Peixe", grupos: ["Peixe"] },
     { nome: "Mosca", grupos: ["Mosca"] },
     { nome: "Relógio (tempo)", grupos: ["Tempo"] }
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário", "Algas do fundo": "Cenário", "Sombra das algas": "Cenário", "Posição de cada alga": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário", "Algas do fundo": "Cenário", "Sombra das algas": "Cenário", "Posição de cada alga": "Cenário", "Tamanho de cada alga": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
@@ -702,7 +714,7 @@ Studio.register({
     }
     function algaGeom(i, cp) { /* posição e tamanho (px) da alga i na tela */
       var ac = ALGAS[i], im = ALGAI[ac[3] || 0]; if (!im.complete || !im.naturalWidth || i >= P.algaN) return null;
-      var us = Math.max(1, Math.round(P.algaT)), rw = Math.round(im.naturalWidth / 4 * us), rh = Math.round(im.naturalHeight / 4 * us);
+      var us = Math.max(0.2, P.algaT) * Math.min(100, Math.max(30, P["algaE" + i] || 100)) / 100, rw = Math.max(1, Math.round(im.naturalWidth / 4 * us)), rh = Math.max(1, Math.round(im.naturalHeight / 4 * us)); /* mesma escala nos dois sentidos: nunca achata */
       return { im: im, w: rw, h: rh, x: Math.round(ac[0] * W - rw / 2 + (P["algaX" + i] || 0)), y: rochaY(ac[1] * ROCHA_PER - rh / 2 + (P["algaY" + i] || 0), cp || 0), fl: ac[2] };
     }
     var ALGA_C = {};
