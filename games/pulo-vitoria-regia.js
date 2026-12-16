@@ -794,10 +794,16 @@ Studio.register({
       var ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], nL = Math.max(1, Math.round(P.sombraC));
       for (var l = 0; l < nL; l++) { var t2 = nL > 1 ? l / (nL - 1) : 0, ex = rx * (1 - 0.3 * t2), ey = ry * (1 - 0.36 * t2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * t2) * 2 / nL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((cx0 - hw) / 2) * 2, Math.round((cy0 + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
     }
+    function rochaToca(r) { /* alguma parte da pedra (com folga de 8 px) está sobre a terra? */
+      var m = 8, cm = cam || 0; if (r.x < -2 || r.x + r.w > W + 2) return true; /* cortada pela borda da tela também some */
+      for (var iy = 0; iy <= 4; iy++) for (var ix = 0; ix <= 4; ix++) { var px = r.x - m + (r.w + 2 * m) * ix / 4, py = r.y - m + (r.h + 2 * m) * iy / 4; if (!waterAt(px, py + cm)) return true; }
+      return false;
+    }
     function drawRochas(g) {
       g.save(); g.imageSmoothingEnabled = false;
       for (var ri = 0; ri < ROCHAS.length * 2; ri++) {
         var r = rochaGeom(ri >> 1, ri & 1); if (!r || r.y > H || r.y + r.h < 0) continue;
+        if (rochaToca(r)) continue; /* pedra do fundo que encostaria na margem/terra não aparece (ficava espiando por baixo da terra) */
         if (P.rochaSb > 0) { g.globalAlpha = P.rochas / 100; sombraOval(g, r.x + r.w / 2 + P.rochaSbX, r.y + r.h - Math.round(r.h * 0.08) + P.rochaSbY, Math.max(6, r.w * 0.5 * P.rochaSbL / 100), Math.max(3, r.h * 0.3 * P.rochaSbA / 100), Math.min(3, P.rochaSb / 100)); }
         g.globalAlpha = P.rochas / 100;
         if (r.fl) { g.save(); g.translate(r.x + r.w, r.y); g.scale(-1, 1); g.drawImage(r.im, 0, 0, r.im.naturalWidth, r.im.naturalHeight, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(r.im, 0, 0, r.im.naturalWidth, r.im.naturalHeight, r.x, r.y, r.w, r.h);
