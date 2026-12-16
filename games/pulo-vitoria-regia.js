@@ -902,7 +902,11 @@ Studio.register({
       }
       return best || [W / 2 - 30, W / 2 + 30];
     }
-    function cntOf(inf) { return inf.fix || (inf.mode === "wrap" ? P.dens : Math.max((inf.b - inf.a) > 90 ? 2 : 1, Math.min(P.dens, Math.round(P.dens * (inf.b - inf.a) / W)))); }
+    function cntOf(inf) { /* nunca mais folhas do que cabem sem se encostar: espaço mínimo = folha grande (+35%) */
+      var n = inf.fix || (inf.mode === "wrap" ? P.dens : Math.max((inf.b - inf.a) > 90 ? 2 : 1, Math.min(P.dens, Math.round(P.dens * (inf.b - inf.a) / W))));
+      var room = inf.mode === "wrap" ? SPAN : inf.b - inf.a, minSp = 92 * P.folha / 100;
+      return Math.max(1, Math.min(n, Math.floor(room / minSp)));
+    }
     function row(r) {
       while (rows.length <= r) {
         var n = rows.length, R = rng(seed * 31 + n * 977), items = [], rj = R() * 2 - 1, u = R(), dir = n % 2 ? 1 : -1, spd = 0.8 + R() * 0.4, inf = { mode: "wrap", a: 0, b: W, fix: 0 };
@@ -922,7 +926,7 @@ Studio.register({
     }
     function tri(v) { v = ((v % 1) + 1) % 1; return Math.abs(v * 2 - 1); }
     function place(p) { /* posição de uma folha que desliza, em função do relógio */
-      var inf = p.row, n = cntOf(inf); p.y = -p.r * ROWH + P.desal * (p.rj * 0.8 + p.pj * 0.2);
+      var inf = p.row, n = cntOf(inf); p.y = -p.r * ROWH + Math.max(-(ROWH - 50) / 2, Math.min((ROWH - 50) / 2, P.desal * (p.rj * 0.8 + p.pj * 0.2))); /* fileiras vizinhas nunca chegam a se encostar */
       if (inf.mode === "pp") { /* desliza dentro do trecho livre; perto da terra afunda e renasce do outro lado */
         var len = inf.b - inf.a, v = ((p.k + p.u * 0.5) / n * len + p.dir * P.vel * p.spd * clock) % len; if (v < 0) v += len;
         p.x = inf.a + v; var Z = Math.min(40, len / 3), dist = Math.min(v, len - v); p.dp = dist >= Z ? 1 : dist / Z;
