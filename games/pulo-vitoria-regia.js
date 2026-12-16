@@ -391,7 +391,7 @@ Studio.register({
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false, intro = true, VID = null;
     var VID2 = null, VCUR = null, VSN = null; /* abertura em loop SEM piscar: dois vídeos se revezam (o próximo já espera no 1º quadro) e um retrato do último quadro cobre qualquer falha */
-    function mkVid() { var v = document.createElement("video"); v.src = "assets/abertura/abertura-lagoa-v11.mp4"; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; return v; }
+    function mkVid() { var v = document.createElement("video"); v.src = "assets/abertura/abertura-lagoa-v9.mp4"; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; return v; }
     function vid() { if (VID) return VCUR; VID = mkVid(); VID2 = mkVid(); VCUR = VID; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); try { VID2.load(); } catch (_) {} return VCUR; }
     function vidTroca() { /* chegou ao fim: o outro vídeo (parado no quadro 1, já pronto) assume na hora */
       var V = VCUR, O = V === VID ? VID2 : VID, d = V.duration || 20;
@@ -831,7 +831,7 @@ Studio.register({
       for (var bb = Math.floor(-(wy + 60) / BH); bb <= Math.floor(-(wy - 60) / BH); bb++) if (bb >= 0) { var hit = false; band(bb).forEach(function (o) { if (Math.abs(x - o.x) < o.w / 2 + 10 && Math.abs(wy - o.y) < o.h / 2 + 10) hit = true; }); if (hit) return true; }
       return false;
     }
-    var LSN = null, LMK = null;
+    var LSN = null, LMK = null, litEpoch = 1; /* cai na água: as folhas acesas apagam */
     function litSnap(g) { /* foto da cena antes do tom da noite, para devolver a cor normal às folhas pisadas */
       var c = g.canvas; if (!LSN || LSN.width !== c.width || LSN.height !== c.height) { LSN = document.createElement("canvas"); LSN.width = c.width; LSN.height = c.height; LMK = document.createElement("canvas"); LMK.width = c.width; LMK.height = c.height; }
       var x = LSN.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, LSN.width, LSN.height); x.drawImage(c, 0, 0); return LSN;
@@ -839,8 +839,8 @@ Studio.register({
     function drawFolhasNormais(g, sn, L, fr, k) { /* folha pisada fica na cor normal (sem o tom da noite) e continua assim depois que o sapo sai; o sapo em cima dela também */
       var c = g.canvas, dpr = c.width / W, m = LMK.getContext("2d"), lit = {};
       m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = "source-over"; m.globalAlpha = 1; m.clearRect(0, 0, c.width, c.height); m.setTransform(dpr, 0, 0, dpr, 0, 0); m.imageSmoothingEnabled = false;
-      L.forEach(function (o) { o.p.litA = Math.min(1, (o.p.litA || 0) + 0.05); var al = Math.min(1, k * o.p.litA * o.a); lit[o.p.id == null ? L.indexOf(o) : o.p.id] = al; o.al = al; m.globalAlpha = al; if (INV) { m.save(); m.translate(0, 2 * o.iy); m.scale(1, -1); } m.drawImage(o.im, o.x, o.y, o.w, o.h); if (INV) m.restore(); });
-      if (fr && fr.on && fr.on.lit) { var fal = 0; L.forEach(function (o) { if (o.p === fr.on) fal = o.al; }); if (fal > 0) { m.globalAlpha = fal; if (fr.inv) { m.save(); m.translate(0, H); m.scale(1, -1); } if (fr.flip) { m.save(); m.translate(fr.px, 0); m.scale(-1, 1); m.drawImage(fr.im, Math.round(-fr.w / 2), fr.y, fr.w, fr.h); m.restore(); } else m.drawImage(fr.im, Math.round(fr.px - fr.w / 2), fr.y, fr.w, fr.h); if (fr.inv) m.restore(); } }
+      L.forEach(function (o) { o.p.litA = o.p.lit === litEpoch ? Math.min(1, (o.p.litA || 0) + 0.05) : Math.max(0, (o.p.litA || 0) - 0.03); if (o.p.litA <= 0) o.p.lit = 0; var al = Math.min(1, k * o.p.litA * o.a); lit[o.p.id == null ? L.indexOf(o) : o.p.id] = al; o.al = al; m.globalAlpha = al; if (INV) { m.save(); m.translate(0, 2 * o.iy); m.scale(1, -1); } m.drawImage(o.im, o.x, o.y, o.w, o.h); if (INV) m.restore(); });
+      if (fr && fr.on && fr.on.lit === litEpoch) { var fal = 0; L.forEach(function (o) { if (o.p === fr.on) fal = o.al; }); if (fal > 0) { m.globalAlpha = fal; if (fr.inv) { m.save(); m.translate(0, H); m.scale(1, -1); } if (fr.flip) { m.save(); m.translate(fr.px, 0); m.scale(-1, 1); m.drawImage(fr.im, Math.round(-fr.w / 2), fr.y, fr.w, fr.h); m.restore(); } else m.drawImage(fr.im, Math.round(fr.px - fr.w / 2), fr.y, fr.w, fr.h); if (fr.inv) m.restore(); } }
       m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.globalCompositeOperation = "source-in"; m.drawImage(sn, 0, 0); m.globalCompositeOperation = "source-over";
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(LMK, 0, 0); g.restore();
     }
@@ -958,7 +958,7 @@ Studio.register({
       pig.on = null;
     }
     function fall() {
-      if (pig.st !== "fall") jingle();
+      if (pig.st !== "fall") { jingle(); litEpoch++; }
       pig.st = "fall"; pig.t = 0; fallT = 0; ripple(pig.x, pig.y + 4, 1);
       for (var k = 0; k < 8; k++) fx.push({ k: "d", x: pig.x, y: pig.y, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 90, t: 0 });
     }
@@ -968,7 +968,7 @@ Studio.register({
     function land(p) {
       if (p.st === "gone" || p.st === "sink") { pig.x = p.x; pig.y = p.y; fall(); return; }
       pig.st = "idle"; pig.on = p; pig.x = p.x; pig.y = p.y; pig.sq = 0.18; if (p.type !== "start") ripple(p.x, p.y + 6, 0); else pig.hw = 0.07;
-      if (p.type === "real" || p.type === "fake") p.lit = true; /* folha pisada fica acesa à noite */
+      if (p.type === "real" || p.type === "fake") p.lit = litEpoch; /* folha pisada fica acesa à noite */
       if ((p.type === "real" || p.type === "fake") && !p.cnt) { p.cnt = 1; folhasN++; api.addScore(1); } /* conta 1 por folha pisada (uma vez só); pular por cima e ilhas não contam */
       if (p.type === "stone") { pop = 1.2; ripple(p.x, p.y + 6, 1); }
       if (p.type === "stone" || p.type === "start") ck = p; /* ponto salvo */
