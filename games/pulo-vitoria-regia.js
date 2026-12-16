@@ -194,13 +194,16 @@ Studio.register({
     { g: "Sombra das algas", k: "algaSom", nome: "Opacidade (%) — 0 desliga", min: 0, max: 300, step: 5, def: 150 },
     { g: "Sombra das algas", k: "algaSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 90 },
     { g: "Sombra das algas", k: "algaSombA", nome: "Altura (%)", min: 10, max: 200, step: 5, def: 60 },
+    { g: "Sombra das algas", k: "algaSombX", nome: "Deslocamento horizontal (px) — negativo = esquerda", min: -40, max: 40, step: 1, def: 0 },
     { g: "Sombra das algas", k: "algaSombD", nome: "Distância da base (px)", min: -10, max: 30, step: 1, def: 1 },
+    { g: "Sombra das pedras", k: "rochaSb", nome: "Opacidade (%) — 0 desliga", min: 0, max: 300, step: 5, def: 150 },
+    { g: "Sombra das pedras", k: "rochaSbL", nome: "Largura (%)", min: 20, max: 250, step: 5, def: 95 },
+    { g: "Sombra das pedras", k: "rochaSbA", nome: "Altura (%)", min: 10, max: 250, step: 5, def: 45 },
+    { g: "Sombra das pedras", k: "rochaSbX", nome: "Deslocamento horizontal (px) — negativo = esquerda", min: -40, max: 40, step: 1, def: 4 },
+    { g: "Sombra das pedras", k: "rochaSbY", nome: "Distância da base (px) — positivo = para baixo", min: -30, max: 40, step: 1, def: 2 },
     { g: "Pedras do fundo", k: "rochas", nome: "Visibilidade das pedras (%)", min: 0, max: 100, step: 1, def: 55 },
     { g: "Pedras do fundo", k: "rochaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 6, step: 1, def: 2 },
     { g: "Pedras do fundo", k: "rochaN", nome: "Quantidade de pedras", min: 0, max: 8, step: 1, def: 8 },
-    { g: "Sombra das pedras", k: "rochaSom", nome: "Sombra (%) — 0 desliga", min: 0, max: 100, step: 1, def: 35 },
-    { g: "Sombra das pedras", k: "rochaSX", nome: "Sombra: deslocamento horizontal (px)", min: -20, max: 20, step: 1, def: 3 },
-    { g: "Sombra das pedras", k: "rochaSY", nome: "Sombra: deslocamento vertical (px)", min: -20, max: 20, step: 1, def: 4 },
     { g: "Posição de cada pedra", k: "rochaX0", nome: "Pedra 1: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
     { g: "Posição de cada pedra", k: "rochaY0", nome: "Pedra 1: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
     { g: "Posição de cada pedra", k: "rochaX1", nome: "Pedra 2: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
@@ -770,13 +773,17 @@ Studio.register({
       if (!ROCHAS_C) ROCHAS_C = {}; var k = im.src; if (ROCHAS_C[k]) return ROCHAS_C[k];
       var c = document.createElement("canvas"); c.width = im.naturalWidth / 4; c.height = im.naturalHeight / 4; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-in"; x.fillStyle = "#0b2a33"; x.fillRect(0, 0, c.width, c.height); return (ROCHAS_C[k] = c);
     }
+    function sombraOval(g, cx0, cy0, rx, ry, tal) { /* sombra projetada oval, pixelada, em camadas (mesma do sapo / tronco / ilhas) */
+      var ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], nL = Math.max(1, Math.round(P.sombraC));
+      for (var l = 0; l < nL; l++) { var t2 = nL > 1 ? l / (nL - 1) : 0, ex = rx * (1 - 0.3 * t2), ey = ry * (1 - 0.36 * t2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * t2) * 2 / nL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((cx0 - hw) / 2) * 2, Math.round((cy0 + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
+    }
     function drawRochas(g) {
       g.save(); g.imageSmoothingEnabled = false;
-      for (var pass = 0; pass < 2; pass++) for (var ri = 0; ri < ROCHAS.length * 2; ri++) {
-        var r = rochaGeom(ri >> 1, ri & 1); if (!r || r.y > H || r.y + r.h < 0) continue; if (pass === 0 && !(P.rochaSom > 0)) continue;
-        var src = pass === 0 ? rochaSil(r.im) : r.im, sw = pass === 0 ? src.width : r.im.naturalWidth, sh = pass === 0 ? src.height : r.im.naturalHeight;
-        g.globalAlpha = (pass === 0 ? P.rochaSom : P.rochas) / 100; var ox = pass === 0 ? Math.round(P.rochaSX) : 0, oy = pass === 0 ? Math.round(P.rochaSY) : 0;
-        if (r.fl) { g.save(); g.translate(r.x + r.w + ox, r.y + oy); g.scale(-1, 1); g.drawImage(src, 0, 0, sw, sh, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, sw, sh, r.x + ox, r.y + oy, r.w, r.h);
+      for (var ri = 0; ri < ROCHAS.length * 2; ri++) {
+        var r = rochaGeom(ri >> 1, ri & 1); if (!r || r.y > H || r.y + r.h < 0) continue;
+        if (P.rochaSb > 0) { g.globalAlpha = P.rochas / 100; sombraOval(g, r.x + r.w / 2 + P.rochaSbX, r.y + r.h - Math.round(r.h * 0.08) + P.rochaSbY, Math.max(6, r.w * 0.5 * P.rochaSbL / 100), Math.max(3, r.h * 0.3 * P.rochaSbA / 100), Math.min(3, P.rochaSb / 100)); }
+        g.globalAlpha = P.rochas / 100;
+        if (r.fl) { g.save(); g.translate(r.x + r.w, r.y); g.scale(-1, 1); g.drawImage(r.im, 0, 0, r.im.naturalWidth, r.im.naturalHeight, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(r.im, 0, 0, r.im.naturalWidth, r.im.naturalHeight, r.x, r.y, r.w, r.h);
       }
       g.restore();
     }
@@ -813,7 +820,7 @@ Studio.register({
       for (var ai = 0; ai < ALGAS.length * 2; ai++) {
         var r = algaGeom(ai >> 1, ai & 1); if (!r || r.y > H || r.y + r.h < 0 || !algaNaAgua(r)) continue;
         if (P.algaSom > 0) { /* sombra pixelada no chão, embaixo da alga (igual à do tronco) */
-          var ii = ai >> 1, tal = Math.min(3, P.algaSom / 100 * (P["algaSdO" + ii] == null ? 100 : P["algaSdO" + ii]) / 100), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * r.w * 0.12 / 2) * 2 + (P["algaSdX" + ii] || 0), trx = Math.max(6, r.w * 0.5 * P.algaSombL / 100 * (P["algaSdL" + ii] == null ? 100 : P["algaSdL" + ii]) / 100), try_ = Math.max(3, r.h * 0.3 * P.algaSombA / 100 * 0.4), tcy = r.y + r.h - Math.round(r.h * 0.05) + P.algaSombD + (P["algaSdY" + ii] || 0), cx0 = r.x + r.w / 2;
+          var ii = ai >> 1, tal = Math.min(3, P.algaSom / 100 * (P["algaSdO" + ii] == null ? 100 : P["algaSdO" + ii]) / 100), ttm = Math.min(1, P.sombraTom / 100 + 0.2), tcc = ttm < 0.5 ? [8 + 142 * (0.5 - ttm) * 2, 36 + 149 * (0.5 - ttm) * 2, 64 + 141 * (0.5 - ttm) * 2] : [8 * (1 - (ttm - 0.5) * 2), 36 * (1 - (ttm - 0.5) * 2), 64 * (1 - (ttm - 0.5) * 2)], tnL = Math.max(1, Math.round(P.sombraC)), tlx = Math.round(-P.luz / 100 * r.w * 0.12 / 2) * 2 + P.algaSombX + (P["algaSdX" + ii] || 0), trx = Math.max(6, r.w * 0.5 * P.algaSombL / 100 * (P["algaSdL" + ii] == null ? 100 : P["algaSdL" + ii]) / 100), try_ = Math.max(3, r.h * 0.3 * P.algaSombA / 100 * 0.4), tcy = r.y + r.h - Math.round(r.h * 0.05) + P.algaSombD + (P["algaSdY" + ii] || 0), cx0 = r.x + r.w / 2;
           g.globalAlpha = P.algas / 100;
           for (var tl = 0; tl < tnL; tl++) { var tt2 = tnL > 1 ? tl / (tnL - 1) : 0, tcx = cx0 + tlx * (1 - 0.2 * tt2), ex = trx * (1 - 0.34 * tt2), ey = try_ * (1 - 0.38 * tt2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt2) * 2 / tnL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((tcx - hw) / 2) * 2, Math.round((tcy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
         }
@@ -928,7 +935,7 @@ Studio.register({
         if (ARV.complete && ARV.naturalWidth) { var aw = Math.round(ARV.naturalWidth * P.arvT), ah = Math.round(ARV.naturalHeight * P.arvT); out.push({ nome: "Árvore", x: Math.round(P.arvX - aw / 2), y: Math.round(P.arvY - REF - cam), w: aw, h: ah, kx: "arvX", ky: "arvY" }); }
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - REF - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) out.push({ nome: "Ilhas e sombra das ilhas", x: ix, y: iy, w: o.w, h: o.h }); }); /* ilhas: dá para selecionar (abre os ajustes), mas elas nascem sozinhas, então não arrastam */
-        for (var rk = 0; rk < ROCHAS.length * 2; rk++) { var rg = rochaGeom(rk >> 1, rk & 1); if (rg && P.rochas > 0 && rg.y < H && rg.y + rg.h > 0) out.push({ nome: "Pedras do fundo e sombra", id: "pedra" + (rk >> 1), rotulo: "Pedra " + ((rk >> 1) + 1), x: rg.x, y: rg.y, w: rg.w, h: rg.h, kx: "rochaX" + (rk >> 1), ky: "rochaY" + (rk >> 1), foco: ["rochaX" + (rk >> 1), "rochaY" + (rk >> 1), "rochas", "rochaT", "rochaSom", "rochaSX", "rochaSY"] }); }
+        for (var rk = 0; rk < ROCHAS.length * 2; rk++) { var rg = rochaGeom(rk >> 1, rk & 1); if (rg && P.rochas > 0 && rg.y < H && rg.y + rg.h > 0) out.push({ nome: "Pedras do fundo e sombra", id: "pedra" + (rk >> 1), rotulo: "Pedra " + ((rk >> 1) + 1), x: rg.x, y: rg.y, w: rg.w, h: rg.h, kx: "rochaX" + (rk >> 1), ky: "rochaY" + (rk >> 1), foco: ["rochaX" + (rk >> 1), "rochaY" + (rk >> 1), "rochas", "rochaT", "rochaSb", "rochaSbL", "rochaSbA", "rochaSbX", "rochaSbY"] }); }
         for (var ak = 0; ak < ALGAS.length * 2; ak++) { var ag = algaGeom(ak >> 1, ak & 1); if (ag && P.algas > 0 && ag.y < H && ag.y + ag.h > 0 && algaNaAgua(ag)) { var an = ak >> 1; out.push({ nome: "Algas e sombra", id: "alga" + an, rotulo: "Alga " + (an + 1), x: ag.x, y: ag.y, w: ag.w, h: ag.h, kx: "algaX" + an, ky: "algaY" + an, foco: ["algaE" + an, "algaX" + an, "algaY" + an, "algaSdO" + an, "algaSdL" + an, "algaSdX" + an, "algaSdY" + an] }); } }
         var iby = Math.round(STOP - cam) + ILY * CELL; if (iby < H && iby + ILH * CELL > 0) out.push({ nome: "Ilha de começo e sombra", x: SLEFT + ILX * CELL, y: iby, w: ILW * CELL, h: ILH * CELL }); /* ilha da lagoa inicial: seleciona e abre os ajustes da sombra e das ondas */
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
