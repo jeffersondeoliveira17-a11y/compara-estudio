@@ -97,6 +97,36 @@ Studio.register({
     { g: "Água e ilhas", k: "rio", nome: "Água: 0 do jogo · 100 animada (vídeo)", min: 0, max: 100, step: 100, def: 100 },
     { g: "Água e ilhas", k: "rioV", nome: "Velocidade da água (%) — 100 = rápida, 20 = bem devagar", min: 1, max: 150, step: 1, def: 20 },
     { g: "Água e ilhas", k: "fundo", nome: "Fundo de pedras visível sob a água (%)", min: 0, max: 100, step: 1, def: 18 },
+    { g: "Algas do fundo", k: "algas", nome: "Visibilidade das algas (%) — 0 desliga", min: 0, max: 100, step: 1, def: 75 },
+    { g: "Algas do fundo", k: "algaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 4, step: 1, def: 1 },
+    { g: "Algas do fundo", k: "algaN", nome: "Quantidade de algas", min: 0, max: 12, step: 1, def: 12 },
+    { g: "Sombra das algas", k: "algaSom", nome: "Sombra (%) — 0 desliga", min: 0, max: 100, step: 1, def: 30 },
+    { g: "Sombra das algas", k: "algaSX", nome: "Sombra: deslocamento horizontal (px)", min: -20, max: 20, step: 1, def: 3 },
+    { g: "Sombra das algas", k: "algaSY", nome: "Sombra: deslocamento vertical (px)", min: -20, max: 20, step: 1, def: 4 },
+    { g: "Posição de cada alga", k: "algaX0", nome: "Alga 1: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY0", nome: "Alga 1: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX1", nome: "Alga 2: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY1", nome: "Alga 2: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX2", nome: "Alga 3: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY2", nome: "Alga 3: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX3", nome: "Alga 4: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY3", nome: "Alga 4: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX4", nome: "Alga 5: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY4", nome: "Alga 5: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX5", nome: "Alga 6: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY5", nome: "Alga 6: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX6", nome: "Alga 7: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY6", nome: "Alga 7: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX7", nome: "Alga 8: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY7", nome: "Alga 8: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX8", nome: "Alga 9: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY8", nome: "Alga 9: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX9", nome: "Alga 10: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY9", nome: "Alga 10: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX10", nome: "Alga 11: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY10", nome: "Alga 11: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaX11", nome: "Alga 12: deslocar horizontal (px)", min: -200, max: 200, step: 1, def: 0 },
+    { g: "Posição de cada alga", k: "algaY11", nome: "Alga 12: deslocar vertical (px)", min: -300, max: 300, step: 1, def: 0 },
     { g: "Pedras do fundo", k: "rochas", nome: "Visibilidade das pedras (%)", min: 0, max: 100, step: 1, def: 55 },
     { g: "Pedras do fundo", k: "rochaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 6, step: 1, def: 2 },
     { g: "Pedras do fundo", k: "rochaN", nome: "Quantidade de pedras", min: 0, max: 8, step: 1, def: 8 },
@@ -625,7 +655,7 @@ Studio.register({
     }
     /* ---- água animada: trecho só de água do vídeo do rio (assets/cenario/agua.webm/.mp4), em laço, repetido espelhando (sem emenda) por todo o fundo, inclusive embaixo da lagoa inicial ---- */
     /* água por quadros (folha com 80 quadros num ciclo fechado): o próprio jogo escolhe o quadro pelo relógio, então não há vídeo para reiniciar nem piscada; velocidade livre, com mistura entre quadros vizinhos */
-    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg"), ROCHAI = [1, 2, 3, 4].map(function (n) { return api.img("assets/vetor/natureza/pedra-" + n + ".svg"); }), ROCHAS = [[0.14, 0.16, 0, 0, 0], [0.80, 0.07, 1, 1, 1], [0.52, 0.31, 2, 0, -1], [0.90, 0.47, 3, 1, 0], [0.08, 0.60, 0, 1, 1], [0.60, 0.74, 1, 0, 0], [0.30, 0.90, 2, 1, -1], [0.85, 0.93, 3, 0, 1]], ROCHAS_C = null; /* [x, y (fração da tela), qual das 4 pedras, espelhar, variação de tamanho (quadradinhos)] */
+    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg"), ROCHAI = [1, 2, 3, 4].map(function (n) { return api.img("assets/vetor/natureza/pedra-" + n + ".svg"); }), ROCHAS = [[0.14, 0.16, 0, 0, 0], [0.80, 0.07, 1, 1, 1], [0.52, 0.31, 2, 0, -1], [0.90, 0.47, 3, 1, 0], [0.08, 0.60, 0, 1, 1], [0.60, 0.74, 1, 0, 0], [0.30, 0.90, 2, 1, -1], [0.85, 0.93, 3, 0, 1]], ROCHAS_C = null, ALGAI = api.img("assets/vetor/cenario/alga.svg"), ALGAS = [[0.20, 0.10, 0], [0.37, 0.115, 1], [0.66, 0.40, 1], [0.83, 0.415, 0], [0.55, 0.20, 0], [0.10, 0.31, 1], [0.88, 0.62, 0], [0.38, 0.50, 1], [0.18, 0.68, 0], [0.60, 0.78, 1], [0.35, 0.90, 0], [0.80, 0.93, 1]]; /* algas: [x, y (fração), espelhar] — os 2 primeiros pares ficam a ~25 px um do outro */ /* [x, y (fração da tela), qual das 4 pedras, espelhar, variação de tamanho (quadradinhos)] */
     function rioOn() { return P.rio > 0 && RIOS.complete && RIOS.naturalWidth > 0; }
     var RIOM = null, RIOT = null;
     function rioWater(g, cam) { /* sem espelhar (a água corre sempre para o mesmo lado): azulejos lado a lado + uma 2ª camada deslocada meio azulejo, com bordas esmaecidas, que cobre as emendas da 1ª */
@@ -643,6 +673,7 @@ Studio.register({
         for (var bj = bj0; bj <= bj1; bj++) { var by0 = Math.round(bj * BS - boy), by1 = Math.round((bj + 1) * BS - boy); for (var bi = 0; bi <= bi1; bi++) g.drawImage(FUNDO, bi * BS, by0, BS, by1 - by0); } /* azulejos encostados, sem sobrepor */
         g.globalAlpha = 1; g.imageSmoothingEnabled = false;
       }
+      if (P.algas > 0) drawAlgas(g);
       if (P.rochas > 0) drawRochas(g); /* pedras do fundo do rio: tamanho, posição de cada uma e sombra no estúdio (Cenário › Pedras do fundo) */
     }
     var ROCHA_PER = 700; /* as pedras ficam no fundo do rio: andam com o cenário (paradas no mundo) e a cada 700 px o desenho se repete */
@@ -662,6 +693,21 @@ Studio.register({
         var r = rochaGeom(ri >> 1, ri & 1); if (!r || r.y > H || r.y + r.h < 0) continue; if (pass === 0 && !(P.rochaSom > 0)) continue;
         var src = pass === 0 ? rochaSil(r.im) : r.im, sw = pass === 0 ? src.width : r.im.naturalWidth, sh = pass === 0 ? src.height : r.im.naturalHeight;
         g.globalAlpha = (pass === 0 ? P.rochaSom : P.rochas) / 100; var ox = pass === 0 ? Math.round(P.rochaSX) : 0, oy = pass === 0 ? Math.round(P.rochaSY) : 0;
+        if (r.fl) { g.save(); g.translate(r.x + r.w + ox, r.y + oy); g.scale(-1, 1); g.drawImage(src, 0, 0, sw, sh, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, sw, sh, r.x + ox, r.y + oy, r.w, r.h);
+      }
+      g.restore();
+    }
+    function algaGeom(i, cp) { /* posição e tamanho (px) da alga i na tela */
+      var ac = ALGAS[i], im = ALGAI; if (!im.complete || !im.naturalWidth || i >= P.algaN) return null;
+      var us = Math.max(1, Math.round(P.algaT)), rw = Math.round(im.naturalWidth / 4 * us), rh = Math.round(im.naturalHeight / 4 * us);
+      return { im: im, w: rw, h: rh, x: Math.round(ac[0] * W - rw / 2 + (P["algaX" + i] || 0)), y: rochaY(ac[1] * ROCHA_PER - rh / 2 + (P["algaY" + i] || 0), cp || 0), fl: ac[2] };
+    }
+    function drawAlgas(g) { /* algas no fundo do lago: andam com o cenário, com sombra; tamanho, posição e sombra no estúdio */
+      g.save(); g.imageSmoothingEnabled = false;
+      for (var pass = 0; pass < 2; pass++) for (var ai = 0; ai < ALGAS.length * 2; ai++) {
+        var r = algaGeom(ai >> 1, ai & 1); if (!r || r.y > H || r.y + r.h < 0) continue; if (pass === 0 && !(P.algaSom > 0)) continue;
+        var src = pass === 0 ? rochaSil(r.im) : r.im, sw = pass === 0 ? src.width : r.im.naturalWidth, sh = pass === 0 ? src.height : r.im.naturalHeight;
+        g.globalAlpha = (pass === 0 ? P.algaSom : P.algas) / 100; var ox = pass === 0 ? Math.round(P.algaSX) : 0, oy = pass === 0 ? Math.round(P.algaSY) : 0;
         if (r.fl) { g.save(); g.translate(r.x + r.w + ox, r.y + oy); g.scale(-1, 1); g.drawImage(src, 0, 0, sw, sh, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, sw, sh, r.x + ox, r.y + oy, r.w, r.h);
       }
       g.restore();
@@ -766,6 +812,7 @@ Studio.register({
         if (TRONCO.complete && TRONCO.naturalWidth) { var tw = Math.round(TRONCO.naturalWidth * P.troncoT), th = Math.round(TRONCO.naturalHeight * P.troncoT); out.push({ nome: "Tronco e sombra", x: Math.round(P.troncoX - tw / 2), y: Math.round(P.troncoY - REF - cam - th / 2), w: tw, h: th, kx: "troncoX", ky: "troncoY" }); }
         for (var bb = Math.floor(-(cam + H + 80) / BH); bb <= Math.floor(-(cam - 80) / BH); bb++) if (bb >= 0) band(bb).forEach(function (o) { var ix = Math.round(o.x - o.w / 2), iy = Math.round(o.y - cam - o.h / 2); if (iy < H && iy + o.h > 0) out.push({ nome: "Ilhas e sombra das ilhas", x: ix, y: iy, w: o.w, h: o.h }); }); /* ilhas: dá para selecionar (abre os ajustes), mas elas nascem sozinhas, então não arrastam */
         for (var rk = 0; rk < ROCHAS.length * 2; rk++) { var rg = rochaGeom(rk >> 1, rk & 1); if (rg && P.rochas > 0 && rg.y < H && rg.y + rg.h > 0) out.push({ nome: "Pedras do fundo e sombra", x: rg.x, y: rg.y, w: rg.w, h: rg.h, kx: "rochaX" + (rk >> 1), ky: "rochaY" + (rk >> 1) }); }
+        for (var ak = 0; ak < ALGAS.length * 2; ak++) { var ag = algaGeom(ak >> 1, ak & 1); if (ag && P.algas > 0 && ag.y < H && ag.y + ag.h > 0) out.push({ nome: "Algas e sombra", x: ag.x, y: ag.y, w: ag.w, h: ag.h, kx: "algaX" + (ak >> 1), ky: "algaY" + (ak >> 1) }); }
         var iby = Math.round(STOP - cam) + ILY * CELL; if (iby < H && iby + ILH * CELL > 0) out.push({ nome: "Ilha de começo e sombra", x: SLEFT + ILX * CELL, y: iby, w: ILW * CELL, h: ILH * CELL }); /* ilha da lagoa inicial: seleciona e abre os ajustes da sombra e das ondas */
         return out; }, decHide: function () { return INV; }, /* imagens do estúdio andam junto com o cenário */
       readyDown: function (sx, sy) {
