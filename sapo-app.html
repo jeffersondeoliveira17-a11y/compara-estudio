@@ -7,7 +7,7 @@
 <title>Pulo do Sapo (jogo do app)</title>
 <style>
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0B0F1C;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-#stage{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#0B0F1C}
+#stage{position:absolute;left:50%;top:0;transform:translateX(-50%);width:100%;max-width:440px;height:100%;overflow:hidden;background:#0B0F1C}
 </style>
 <script>
 /* Página só do jogo, feita para a tela alta do arcade dentro do app (WebView 360 de largura, altura livre).
@@ -15,6 +15,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
    o app carrega a página durante o zoom do arcade e manda começar (window.__cfStart) quando o zoom termina;
    o botão "Voltar" do app manda a página fechar (window.__cfAdeus). */
 window.STUDIO_H = Math.max(394, window.innerHeight || 394);
+/* no computador: o jogo fica numa coluna de celular; se a janela mudar de tamanho, recarrega para o jogo se ajustar */
+(function(){ var w0 = window.innerWidth, h0 = window.innerHeight, t; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(function(){ if (Math.abs(window.innerWidth - w0) > 40 || Math.abs(window.innerHeight - h0) > 120) location.reload(); }, 500); }); })();
 </script>
 </head>
 <body>
