@@ -99,6 +99,7 @@ Studio.register({
     { g: "Água e ilhas", k: "fundo", nome: "Fundo de pedras visível sob a água (%)", min: 0, max: 100, step: 1, def: 18 },
     { g: "Algas do fundo", k: "algas", nome: "Visibilidade das algas (%) — 0 desliga", min: 0, max: 100, step: 1, def: 75 },
     { g: "Algas do fundo", k: "algaT", nome: "Tamanho (pixels por quadradinho)", min: 1, max: 4, step: 1, def: 1 },
+    { g: "Algas do fundo", k: "algaTinta", nome: "Cor da água sobre a alga (%) — mais = mais fundo", min: 0, max: 100, step: 5, def: 45 },
     { g: "Algas do fundo", k: "algaN", nome: "Quantidade de algas", min: 0, max: 12, step: 1, def: 12 },
     { g: "Sombra das algas", k: "algaSom", nome: "Sombra (%) — 0 desliga", min: 0, max: 100, step: 1, def: 30 },
     { g: "Sombra das algas", k: "algaSX", nome: "Sombra: deslocamento horizontal (px)", min: -20, max: 20, step: 1, def: 3 },
@@ -702,11 +703,16 @@ Studio.register({
       var us = Math.max(1, Math.round(P.algaT)), rw = Math.round(im.naturalWidth / 4 * us), rh = Math.round(im.naturalHeight / 4 * us);
       return { im: im, w: rw, h: rh, x: Math.round(ac[0] * W - rw / 2 + (P["algaX" + i] || 0)), y: rochaY(ac[1] * ROCHA_PER - rh / 2 + (P["algaY" + i] || 0), cp || 0), fl: ac[2] };
     }
+    var ALGA_C = {};
+    function algaTinta(im) { /* alga "por baixo da água": cópia pintada com a cor da água */
+      var t = Math.round(P.algaTinta || 0), k = im.src + t; if (ALGA_C[k]) return ALGA_C[k];
+      var c = document.createElement("canvas"); c.width = im.naturalWidth / 4; c.height = im.naturalHeight / 4; var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-atop"; x.globalAlpha = t / 100; x.fillStyle = "#3a8fa0"; x.fillRect(0, 0, c.width, c.height); return (ALGA_C[k] = c);
+    }
     function drawAlgas(g) { /* algas no fundo do lago: andam com o cenário, com sombra; tamanho, posição e sombra no estúdio */
       g.save(); g.imageSmoothingEnabled = false;
       for (var pass = 0; pass < 2; pass++) for (var ai = 0; ai < ALGAS.length * 2; ai++) {
         var r = algaGeom(ai >> 1, ai & 1); if (!r || r.y > H || r.y + r.h < 0) continue; if (pass === 0 && !(P.algaSom > 0)) continue;
-        var src = pass === 0 ? rochaSil(r.im) : r.im, sw = pass === 0 ? src.width : r.im.naturalWidth, sh = pass === 0 ? src.height : r.im.naturalHeight;
+        var src = pass === 0 ? rochaSil(r.im) : algaTinta(r.im), sw = src.width, sh = src.height;
         g.globalAlpha = (pass === 0 ? P.algaSom : P.algas) / 100; var ox = pass === 0 ? Math.round(P.algaSX) : 0, oy = pass === 0 ? Math.round(P.algaSY) : 0;
         if (r.fl) { g.save(); g.translate(r.x + r.w + ox, r.y + oy); g.scale(-1, 1); g.drawImage(src, 0, 0, sw, sh, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, sw, sh, r.x + ox, r.y + oy, r.w, r.h);
       }
