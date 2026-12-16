@@ -391,7 +391,15 @@ Studio.register({
     }
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false, intro = true, VID = null;
-    function vid() { if (VID) return VID; VID = document.createElement("video"); VID.src = "assets/abertura/abertura-lagoa-v9.mp4"; VID.muted = true; VID.loop = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.preload = "auto"; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); return VID; }
+    var VID2 = null, VCUR = null, VSN = null; /* abertura em loop SEM piscar: dois vídeos se revezam (o próximo já espera no 1º quadro) e um retrato do último quadro cobre qualquer falha */
+    function mkVid() { var v = document.createElement("video"); v.src = "assets/abertura/abertura-lagoa-v10.mp4"; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; return v; }
+    function vid() { if (VID) return VCUR; VID = mkVid(); VID2 = mkVid(); VCUR = VID; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); try { VID2.load(); } catch (_) {} return VCUR; }
+    function vidTroca() { /* chegou ao fim: o outro vídeo (parado no quadro 1, já pronto) assume na hora */
+      var V = VCUR, O = V === VID ? VID2 : VID, d = V.duration || 20;
+      if (!(V.ended || (d && V.currentTime >= d - 0.07))) return V;
+      if (O.readyState >= 2 && O.currentTime < 0.2) { var pp = O.play(); if (pp && pp.catch) pp.catch(function () { try { V.currentTime = 0; V.play(); } catch (_) {} }); VCUR = O; try { V.pause(); V.currentTime = 0; } catch (_) {} return O; }
+      return V; /* o outro ainda não está pronto: segura o último quadro (sem piscar) */
+    }
     /* ===== TELA DE TÍTULO (depois da abertura): título + INSERT COIN → PRESS START + (c) 2026 COMPARA, igual à abertura do cofrinho ===== */
     var TIT = api.img("assets/abertura/titulo-pulo-do-sapo.png"), COINS = api.img("assets/abertura/moeda-giro.png"), tp = 0, tT = 0, introT0 = 0, SIGN = null;
     function buildSign() { /* assinatura "© 2026 COMPARA" em pixel: mesmo desenho e mesmas medidas da abertura do cofrinho */
@@ -997,8 +1005,8 @@ Studio.register({
       },
       drawReady: function (g) {
         if (intro) {
-          var V = vid(); g.imageSmoothingEnabled = false;
-          if (V.readyState >= 2) { if (V.paused) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } var ar = W / H, vw, vh, vy; if (EY) { vw = Math.min(400, 712 * ar); vh = vw / ar; vy = Math.max(0, Math.min(712 - vh, 344 - vh / 2)); } else { vw = ar < 400 / 388 ? 388 * ar : 400; vh = ar < 400 / 388 ? 388 : 400 / ar; vy = 150 + (388 - vh) / 2; } g.drawImage(V, (400 - vw) / 2, vy, vw, vh, 0, 0, W, H); /* tela alta: mostra mais do vídeo (sapinhos mais afastados), sempre proporcional */ /* preenche a tela sem esticar: mantém a proporção e corta o que sobra */ } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
+          var V = vid(); V = vidTroca(); g.imageSmoothingEnabled = false;
+          if (V.readyState >= 2) { if (V.paused && !V.ended && (V.currentTime || 0) < (V.duration || 20) - 0.1) { var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); } var ar = W / H, vw, vh, vy; if (EY) { vw = Math.min(400, 712 * ar); vh = vw / ar; vy = Math.max(0, Math.min(712 - vh, 344 - vh / 2)); } else { vw = ar < 400 / 388 ? 388 * ar : 400; vh = ar < 400 / 388 ? 388 : 400 / ar; vy = 150 + (388 - vh) / 2; } g.drawImage(V, (400 - vw) / 2, vy, vw, vh, 0, 0, W, H); if (!VSN || VSN.width !== W || VSN.height !== H) { VSN = document.createElement("canvas"); VSN.width = W; VSN.height = H; } VSN.getContext("2d").drawImage(V, (400 - vw) / 2, vy, vw, vh, 0, 0, W, H); /* retrato do último quadro bom */ /* tela alta: mostra mais do vídeo (sapinhos mais afastados), sempre proporcional */ /* preenche a tela sem esticar: mantém a proporção e corta o que sobra */ } else if (VSN) { g.drawImage(VSN, 0, 0); /* vídeo ainda não pronto (volta do loop, aba em 2º plano): mostra o último quadro em vez de piscar */ } else { g.fillStyle = "#2BA79F"; g.fillRect(0, 0, W, H); }
           var nw = performance.now(); if (!introT0) introT0 = nw; if (tp === 0 && nw - introT0 > 3200) { tp = 1; tT = tT1 = nw; } /* depois de ~3 s de lagoa o título entra sozinho */
           drawTitulo(g, nw);
           return;
