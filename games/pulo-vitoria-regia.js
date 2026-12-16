@@ -658,7 +658,7 @@ Studio.register({
     }
     /* ---- água animada: trecho só de água do vídeo do rio (assets/cenario/agua.webm/.mp4), em laço, repetido espelhando (sem emenda) por todo o fundo, inclusive embaixo da lagoa inicial ---- */
     /* água por quadros (folha com 80 quadros num ciclo fechado): o próprio jogo escolhe o quadro pelo relógio, então não há vídeo para reiniciar nem piscada; velocidade livre, com mistura entre quadros vizinhos */
-    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg"), ROCHAI = [1, 2, 3, 4].map(function (n) { return api.img("assets/vetor/natureza/pedra-" + n + ".svg"); }), ROCHAS = [[0.14, 0.16, 0, 0, 0], [0.80, 0.07, 1, 1, 1], [0.52, 0.31, 2, 0, -1], [0.90, 0.47, 3, 1, 0], [0.08, 0.60, 0, 1, 1], [0.60, 0.74, 1, 0, 0], [0.30, 0.90, 2, 1, -1], [0.85, 0.93, 3, 0, 1]], ROCHAS_C = null, ALGAI = api.img("assets/vetor/cenario/alga.svg"), ALGAS = [[0.20, 0.10, 0], [0.37, 0.115, 1], [0.66, 0.40, 1], [0.83, 0.415, 0], [0.55, 0.20, 0], [0.10, 0.31, 1], [0.88, 0.62, 0], [0.38, 0.50, 1], [0.18, 0.68, 0], [0.60, 0.78, 1], [0.35, 0.90, 0], [0.80, 0.93, 1]]; /* algas: [x, y (fração), espelhar] — os 2 primeiros pares ficam a ~25 px um do outro */ /* [x, y (fração da tela), qual das 4 pedras, espelhar, variação de tamanho (quadradinhos)] */
+    var RIOS = api.img("assets/cenario/agua-quadros.jpg"), RIOC = null, rioPh = 0, rioLast = 0, FUNDO = api.img("assets/cenario/fundo-pedras.svg"), ROCHAI = [1, 2, 3, 4].map(function (n) { return api.img("assets/vetor/natureza/pedra-" + n + ".svg"); }), ROCHAS = [[0.14, 0.16, 0, 0, 0], [0.80, 0.07, 1, 1, 1], [0.52, 0.31, 2, 0, -1], [0.90, 0.47, 3, 1, 0], [0.08, 0.60, 0, 1, 1], [0.60, 0.74, 1, 0, 0], [0.30, 0.90, 2, 1, -1], [0.85, 0.93, 3, 0, 1]], ROCHAS_C = null, ALGAI = [api.img("assets/vetor/cenario/alga.svg"), api.img("assets/vetor/cenario/alga-2.svg")], ALGAS = [[0.20, 0.10, 0, 0], [0.37, 0.115, 1, 1], [0.66, 0.40, 1, 1], [0.83, 0.415, 0, 0], [0.55, 0.20, 0, 1], [0.10, 0.31, 1, 0], [0.88, 0.62, 0, 1], [0.38, 0.50, 1, 0], [0.18, 0.68, 0, 1], [0.60, 0.78, 1, 0], [0.35, 0.90, 0, 0], [0.80, 0.93, 1, 1]];; /* algas: [x, y (fração), espelhar, qual das 2 algas] — os 2 primeiros pares ficam a ~25 px um do outro */ /* [x, y (fração da tela), qual das 4 pedras, espelhar, variação de tamanho (quadradinhos)] */
     function rioOn() { return P.rio > 0 && RIOS.complete && RIOS.naturalWidth > 0; }
     var RIOM = null, RIOT = null;
     function rioWater(g, cam) { /* sem espelhar (a água corre sempre para o mesmo lado): azulejos lado a lado + uma 2ª camada deslocada meio azulejo, com bordas esmaecidas, que cobre as emendas da 1ª */
@@ -701,7 +701,7 @@ Studio.register({
       g.restore();
     }
     function algaGeom(i, cp) { /* posição e tamanho (px) da alga i na tela */
-      var ac = ALGAS[i], im = ALGAI; if (!im.complete || !im.naturalWidth || i >= P.algaN) return null;
+      var ac = ALGAS[i], im = ALGAI[ac[3] || 0]; if (!im.complete || !im.naturalWidth || i >= P.algaN) return null;
       var us = Math.max(1, Math.round(P.algaT)), rw = Math.round(im.naturalWidth / 4 * us), rh = Math.round(im.naturalHeight / 4 * us);
       return { im: im, w: rw, h: rh, x: Math.round(ac[0] * W - rw / 2 + (P["algaX" + i] || 0)), y: rochaY(ac[1] * ROCHA_PER - rh / 2 + (P["algaY" + i] || 0), cp || 0), fl: ac[2] };
     }
