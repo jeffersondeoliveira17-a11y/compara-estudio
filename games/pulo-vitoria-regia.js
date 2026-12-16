@@ -190,6 +190,7 @@ Studio.register({
     { g: "Cada alga (individual)", mais: 1, k: "algaSdX11", nome: "Alga 12 · sombra: deslocar horizontal (px)", min: -30, max: 30, step: 1, def: 0 },
     { g: "Cada alga (individual)", mais: 1, k: "algaSdY11", nome: "Alga 12 · sombra: deslocar vertical (px)", min: -30, max: 30, step: 1, def: 0 },
     { g: "Algas do fundo", k: "algaTinta", nome: "Cor da água sobre a alga (%) — mais = mais fundo", min: 0, max: 100, step: 5, def: 45 },
+    { g: "Algas do fundo", k: "algaNoite", nome: "Brilho das algas à noite (%) — 0 = igual ao dia", min: 0, max: 200, step: 5, def: 100 },
     { g: "Algas do fundo", k: "algaN", nome: "Quantidade de algas", min: 0, max: 12, step: 1, def: 12 },
     { g: "Sombra das algas", k: "algaSom", nome: "Opacidade (%) — 0 desliga", min: 0, max: 300, step: 5, def: 150 },
     { g: "Sombra das algas", k: "algaSombL", nome: "Largura (%)", min: 20, max: 200, step: 5, def: 90 },
@@ -847,7 +848,12 @@ Studio.register({
           for (var tl = 0; tl < tnL; tl++) { var tt2 = tnL > 1 ? tl / (tnL - 1) : 0, tcx = cx0 + tlx * (1 - 0.2 * tt2), ex = trx * (1 - 0.34 * tt2), ey = try_ * (1 - 0.38 * tt2); g.fillStyle = "rgba(" + Math.round(tcc[0]) + "," + Math.round(tcc[1]) + "," + Math.round(tcc[2]) + "," + Math.min(1, (0.13 + 0.03 * tt2) * 2 / tnL * tal) + ")"; for (var dy = -ey; dy < ey; dy += 2) { var hw = ex * Math.sqrt(1 - Math.pow((dy + 1) / ey, 2)); g.fillRect(Math.round((tcx - hw) / 2) * 2, Math.round((tcy + dy) / 2) * 2, Math.max(2, Math.round(hw)) * 2, 2); } }
         }
         var src = algaTinta(r.im); g.globalAlpha = P.algas / 100;
-        if (r.fl) { g.save(); g.translate(r.x + r.w, r.y); g.scale(-1, 1); g.drawImage(src, 0, 0, src.width, src.height, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, src.width, src.height, r.x, r.y, r.w, r.h);
+        var nk = Math.max(0, Math.min(1, (ENV.esc - 0.25) / 0.5)) * (P.algaNoite || 0) / 100; /* à noite as algas ficam mais claras/brilhantes */
+        for (var np = 0; np < (nk > 0.01 ? 2 : 1); np++) {
+          if (np) { g.globalCompositeOperation = "lighter"; g.globalAlpha = Math.min(1, P.algas / 100 * nk * 0.7); }
+          if (r.fl) { g.save(); g.translate(r.x + r.w, r.y); g.scale(-1, 1); g.drawImage(src, 0, 0, src.width, src.height, 0, 0, r.w, r.h); g.restore(); } else g.drawImage(src, 0, 0, src.width, src.height, r.x, r.y, r.w, r.h);
+        }
+        g.globalCompositeOperation = "source-over";
       }
       g.restore();
     }
