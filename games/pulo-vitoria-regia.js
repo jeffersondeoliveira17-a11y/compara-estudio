@@ -47,6 +47,12 @@ Studio.register({
     { g: "Patinho", k: "patoMais", nome: "Outros patinhos pelo rio (% das faixas)", min: 0, max: 100, step: 5, def: 25 },
     { g: "Patinho", k: "patoT", nome: "Tamanho do patinho (%)", min: 40, max: 300, step: 10, def: 100 },
     { g: "Patinho", k: "patoV", nome: "Velocidade do passeio (quadradinhos por segundo)", min: 1, max: 12, step: 0.5, def: 3 },
+    { g: "Sombra das folhas", k: "folhaSomb", nome: "Opacidade da sombra (%) — 0 desliga", min: 0, max: 300, step: 5, def: 160 },
+    { g: "Sombra das folhas", k: "folhaSombAuto", nome: "Escurece junto com a água (%) — mais forte quando a água fica escura", min: 0, max: 300, step: 10, def: 100 },
+    { g: "Sombra das folhas", k: "folhaSombL", nome: "Largura (% da folha)", min: 30, max: 200, step: 5, def: 95 },
+    { g: "Sombra das folhas", k: "folhaSombA", nome: "Altura (% da folha)", min: 20, max: 200, step: 5, def: 85 },
+    { g: "Sombra das folhas", k: "folhaSombX", nome: "Deslocamento horizontal (px)", min: -20, max: 20, step: 1, def: 3 },
+    { g: "Sombra das folhas", k: "folhaSombY", nome: "Deslocamento vertical (px)", min: -20, max: 30, step: 1, def: 6 },
     { g: "Folhas", k: "folha", nome: "Tamanho das folhas (%)", min: 40, max: 300, step: 5, def: 100 },
     { g: "Folhas", k: "folhaVar", nome: "Variação entre folhas (%)", min: 0, max: 70, step: 5, def: 35 },
     { g: "Folhas", k: "dens", nome: "Folhas por fileira", min: 2, max: 6, step: 1, def: 4 },
@@ -222,7 +228,7 @@ Studio.register({
   ],
   objetos: [ /* lista do painel "Objetos do jogo": toque para abrir os ajustes do objeto */
     { nome: "Sapo", grupos: ["Sapo", "Sombra do sapo", "Pulo do sapo"] },
-    { nome: "Folhas", grupos: ["Folhas"] },
+    { nome: "Folhas", grupos: ["Folhas", "Sombra das folhas"] },
     { nome: "Ilhas e sombra das ilhas", grupos: ["Água e ilhas", "Ondas das ilhas", "Sombra das ilhas"] },
     { nome: "Ilha de começo e sombra", grupos: ["Ondas das ilhas", "Sombra da ilha de começo"] },
     { nome: "Tronco e sombra", grupos: ["Tronco", "Sombra do tronco"] },
@@ -235,7 +241,7 @@ Studio.register({
     { nome: "Mosca", grupos: ["Mosca"] },
     { nome: "Relógio (tempo)", grupos: ["Tempo"] }
   ],
-  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário", "Cor da água": "Cenário", "Algas do fundo": "Cenário", "Sombra das algas": "Cenário", "Cada alga (individual)": "Cenário" },
+  secoes: { "Sapo": "Personagens", "Sombra do sapo": "Personagens", "Pulo do sapo": "Personagens", "Mosca": "Personagens", "Peixe": "Personagens", "Folhas": "Cenário", "Tronco": "Cenário", "Sombra do tronco": "Cenário", "Sombra das ilhas": "Cenário", "Sombra da ilha de começo": "Cenário", "Ondas das ilhas": "Cenário", "Tempo": "Cenário", "Água e ilhas": "Cenário", "Pedras do fundo": "Cenário", "Sombra das pedras": "Cenário", "Posição de cada pedra": "Cenário", "Cor da água": "Cenário", "Sombra das folhas": "Cenário", "Algas do fundo": "Cenário", "Sombra das algas": "Cenário", "Cada alga (individual)": "Cenário" },
   hud: { pontos: "assets/hud-folha.png", recorde: "assets/hud-sapo.png" },
   tags: ["Pixel art", "Vertical", "Toque para pular", "Sapo", "Rio infinito"],
   paleta: [{ c: "#398AB2", n: "Água" }, { c: "#85AD54", n: "Grama" }, { c: "#95B44A", n: "Grama clara" }, { c: "#3B7459", n: "Mato escuro" }, { c: "#B79258", n: "Terra" }, { c: "#45314A", n: "Contorno" }, { c: "#B1DF4C", n: "Folha clara" }, { c: "#7CBF2E", n: "Folha" }, { c: "#5DA52E", n: "Folha escura" }, { c: "#B3A7AE", n: "Pedra" }, { c: "#009A42", n: "Pinheiro claro", t: 22 }, { c: "#007641", n: "Pinheiro médio", t: 22 }, { c: "#1F7D4D", n: "Pinheiro verde", t: 22 }, { c: "#005349", n: "Pinheiro escuro", t: 18 }, { c: "#075F42", n: "Pinheiro sombra", t: 18 }, { c: "#1D3533", n: "Pinheiro tronco", t: 16 }],
@@ -774,6 +780,7 @@ Studio.register({
       var us = Math.max(0.2, P.algaT) * Math.min(100, Math.max(30, P["algaE" + i] || 100)) / 100, rw = Math.max(1, Math.round(im.naturalWidth / 4 * us)), rh = Math.max(1, Math.round(im.naturalHeight / 4 * us)); /* mesma escala nos dois sentidos: nunca achata */
       return { im: im, w: rw, h: rh, x: Math.round(ac[0] * W - rw / 2 + (P["algaX" + i] || 0)), y: rochaY(ac[1] * ROCHA_PER - rh / 2 + (P["algaY" + i] || 0), cp || 0), fl: ac[2] };
     }
+    function ambEscuro() { return 0; } /* escuridão do ambiente (hora do dia) — 0 a 1 */
     var ALGA_C = {};
     function algaTinta(im) { /* alga "por baixo da água": cópia pintada com a cor da água */
       var t = Math.round(P.algaTinta || 0), k = im.src + t; if (ALGA_C[k]) return ALGA_C[k];
@@ -1070,6 +1077,10 @@ Studio.register({
           if (p.st === "wob") off = Math.sin(p.t * 60) * 1.5;
           if (p.st === "sink") { var u = p.t / 0.5; sc *= 1 - u * 0.4; a *= 1 - u; sy += u * 8; }
           if (pig.on === p && pig.st === "idle" && p.type !== "stone") sy += 2 + Math.sin(performance.now() / 220);
+          if (P.folhaSomb > 0 && a > 0.02) { /* sombra projetada na água, embaixo da folha (mais forte quando a água está escura) */
+            var lw = spr.width * sc, lh = spr.height * sc, sdk = Math.max(0, -P.aguaBrilho) / 50 + (P.aguaCor / 100) * 0.25 + ambEscuro(), tal2 = Math.min(3, P.folhaSomb / 100 * (1 + sdk * P.folhaSombAuto / 100)), ttm2 = Math.min(1, P.sombraTom / 100 + 0.2 + sdk * 0.15), tcc2 = ttm2 < 0.5 ? [8 + 142 * (0.5 - ttm2) * 2, 36 + 149 * (0.5 - ttm2) * 2, 64 + 141 * (0.5 - ttm2) * 2] : [8 * (1 - (ttm2 - 0.5) * 2), 36 * (1 - (ttm2 - 0.5) * 2), 64 * (1 - (ttm2 - 0.5) * 2)], nL2 = Math.max(1, Math.round(P.sombraC)), rx2 = Math.max(6, lw * 0.5 * P.folhaSombL / 100), ry2 = Math.max(3, lh * 0.5 * P.folhaSombA / 100), cx2 = sx + P.folhaSombX + off, cy2 = sy + P.folhaSombY;
+            for (var tl2 = 0; tl2 < nL2; tl2++) { var tt3 = nL2 > 1 ? tl2 / (nL2 - 1) : 0, ex2 = rx2 * (1 - 0.28 * tt3), ey2 = ry2 * (1 - 0.32 * tt3); g.fillStyle = "rgba(" + Math.round(tcc2[0]) + "," + Math.round(tcc2[1]) + "," + Math.round(tcc2[2]) + "," + (Math.min(1, (0.13 + 0.03 * tt3) * 2 / nL2 * tal2) * a) + ")"; for (var dy2 = -ey2; dy2 < ey2; dy2 += 2) { var hw2 = ex2 * Math.sqrt(1 - Math.pow((dy2 + 1) / ey2, 2)); g.fillRect(Math.round((cx2 - hw2) / 2) * 2, Math.round((INV ? 2 * sy - cy2 : cy2) / 2) * 2 + (INV ? -dy2 : dy2), Math.max(2, Math.round(hw2)) * 2, 2); } }
+          }
           g.globalAlpha = a; if (INV) { g.save(); g.translate(0, 2 * sy); g.scale(1, -1); } g.drawImage(spr, Math.round(sx - spr.width * sc / 2 + off), Math.round(sy - spr.height * sc / 2), spr.width * sc, spr.height * sc); if (INV) g.restore(); g.globalAlpha = 1;
           if (pig.st === "fall" || pig.st === "idle" || pig.st === "jump") { /* pig é desenhado depois */ }
         });
