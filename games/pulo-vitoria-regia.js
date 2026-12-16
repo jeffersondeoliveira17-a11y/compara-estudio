@@ -937,7 +937,7 @@ Studio.register({
         var len = inf.b - inf.a, v = ((p.k + p.u * 0.5) / n * len + p.dir * P.vel * p.spd * clock) % len; if (v < 0) v += len;
         p.x = inf.a + v; var Z = Math.min(40, len / 3), dist = Math.min(v, len - v); p.dp = dist >= Z ? 1 : dist / Z;
       } else {
-        var x0 = -44 + SPAN * ((p.k + p.u) / n) + p.jx * 0.2 * SPAN / n;
+        var sp = SPAN / n, jam = Math.max(0, Math.min(0.1 * sp, (sp - 92 * P.folha / 100) / 2)); /* o desvio nunca aproxima duas vizinhas abaixo do espaço mínimo */ var x0 = -44 + SPAN * ((p.k + p.u) / n) + p.jx * jam;
         var x = x0 + p.dir * P.vel * p.spd * clock; x = ((x % SPAN) + SPAN) % SPAN; p.x = x - 44;
         var dd = 1; for (var d = 0; d <= 48; d += 12) if (blocked(p.x - d, p.y) || blocked(p.x + d, p.y)) { dd = d / 48; break; } p.dp = dd;
       }
