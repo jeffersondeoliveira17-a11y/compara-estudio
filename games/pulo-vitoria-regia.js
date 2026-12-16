@@ -391,7 +391,7 @@ Studio.register({
     var slotOrig = api.slot; api.slot = function (n) { return skinSprite(slotOrig(n), skin); };
     var btnDown = false, intro = true, VID = null;
     var VID2 = null, VCUR = null, VSN = null; /* abertura em loop SEM piscar: dois vídeos se revezam (o próximo já espera no 1º quadro) e um retrato do último quadro cobre qualquer falha */
-    function mkVid() { var v = document.createElement("video"); v.src = "assets/abertura/abertura-lagoa-v14.mp4"; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; return v; }
+    function mkVid() { var v = document.createElement("video"); v.src = "assets/abertura/abertura-lagoa-v15.mp4"; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; return v; }
     function vid() { if (VID) return VCUR; VID = mkVid(); VID2 = mkVid(); VCUR = VID; var pr = VID.play(); if (pr && pr.catch) pr.catch(function () {}); try { VID2.load(); } catch (_) {} return VCUR; }
     function vidTroca() { /* chegou ao fim: o outro vídeo (parado no quadro 1, já pronto) assume na hora */
       var V = VCUR, O = V === VID ? VID2 : VID, d = V.duration || 20;
